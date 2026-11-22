@@ -15,6 +15,12 @@ from fastapi import APIRouter, Request
 
 from persistence.checkpointer import checkpointer_report
 from persistence.db import connectivity_report
+from persistence.migrations import current_version, discover
+
+
+def latest_version() -> int:
+    migrations = discover()
+    return migrations[-1].version if migrations else 0
 
 health_router = APIRouter(tags=["Observability"])
 
@@ -34,7 +40,13 @@ async def ready(request: Request) -> dict[str, Any]:
 
     try:
         report = connectivity_report(state.app_db)
-        ok = report["select_1"] and report["journal_mode"] == "wal" and report["foreign_keys"]
+        report["schema_version"] = current_version(state.app_db)
+        ok = (
+            report["select_1"]
+            and report["journal_mode"] == "wal"
+            and report["foreign_keys"]
+            and report["schema_version"] == latest_version()
+        )
         components["database"] = {"status": "ok" if ok else "error", **report}
     except Exception as exc:  # report, never raise
         components["database"] = {"status": "error", "detail": type(exc).__name__}

@@ -16,6 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from config.settings import LLM_PROVIDER, Settings, get_settings
 from persistence.checkpointer import open_checkpointer
 from persistence.db import connect
+from persistence.migrations import apply_migrations
 from routers.health_routes import health_router
 
 logger = logging.getLogger("supply_chain_agent")
@@ -29,6 +30,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         settings.storage_dir.mkdir(parents=True, exist_ok=True)
         app.state.settings = settings
         app.state.app_db = connect(settings.app_db_path)
+        apply_migrations(app.state.app_db)  # forward-only, checksum-verified (persistence/migrations.py)
         app.state.checkpointer, app.state.checkpoint_db = open_checkpointer(settings.checkpoint_db_path)
         logger.info("Started: provider=%s model=%s", LLM_PROVIDER, settings.groq_model)  # never the key
         try:
