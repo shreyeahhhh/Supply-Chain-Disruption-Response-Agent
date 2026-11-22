@@ -1,0 +1,10 @@
+.venv/
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+storage/*
+!storage/.gitkeep
+*.db
+*.db-wal
+*.db-shm
