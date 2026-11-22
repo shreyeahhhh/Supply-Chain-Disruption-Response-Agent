@@ -1,0 +1,1965 @@
+Order_ID,lane,is_event_disruption,is_late,is_active_exception,predicted_probability,predicted_label
+ORD-113CD5AB,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-C6B65B99,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-B5E7E96D,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-BB2427A8,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-589AD0E2,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-28189C73,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-2F57A3C6,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-0660A71E,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-05E3E5EE,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-CD46E977,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-B8E7CF2F,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-4F7D5A42,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-5449C469,"Santos, BR -> Shanghai, CN",0,0,0,0.045155294,0
+ORD-3DB21608,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-CEF2BCCA,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-CFAA7C2E,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-4E7617D6,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-817DFF49,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019982057,0
+ORD-24A2830A,"Santos, BR -> Shanghai, CN",0,0,0,0.020409437,0
+ORD-86BEAFAD,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-8B089865,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-E0C2AA87,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-472D41A1,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-63BA676A,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-7603D1EE,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-579C48A4,"Hamburg, DE -> New York, US",0,0,0,0.017782647,0
+ORD-61622BC3,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01839363,0
+ORD-F07691D6,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-C36BAE07,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-AFFF6715,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-D4520D55,"Shanghai, CN -> Los Angeles, US",0,0,0,0.017543871,0
+ORD-A74272C2,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-3CF505B8,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-DF23C966,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-3F3DE9CB,"Shanghai, CN -> Los Angeles, US",0,0,0,0.044303406,0
+ORD-AB7308EE,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-63C33106,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-A2028CCC,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-88B04212,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-5279AD57,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-E3EC57D4,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-B463AFB8,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-2EF3AFD3,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01839363,0
+ORD-E72EDFC5,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-3D5B5B06,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-6A606CC3,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-085DAB00,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-60B324EE,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-418E4C6E,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-24BF2A34,"Shanghai, CN -> Los Angeles, US",0,0,0,0.02014659,0
+ORD-B538360A,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.017543871,0
+ORD-C4F0DD44,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-520FE85A,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-5B3694A7,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-9FC05EF9,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-E603652C,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01720351,0
+ORD-E1BB728F,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-EAB9BCE7,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-DE13FF8F,"Hamburg, DE -> New York, US",0,0,0,0.017782647,0
+ORD-D057DEEF,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-48F805C9,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-E0DAE87D,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-20016473,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-BA04E21A,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-74A7FDCB,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-5510C66D,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-A473B9CA,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-F0F3D6E7,"Tokyo, JP -> Singapore, SG",0,0,0,0.023327764,0
+ORD-8D988892,"Hamburg, DE -> New York, US",0,0,0,0.045155294,0
+ORD-84A4405A,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-4090D2B8,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-04DB02BE,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-4A17C9DC,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-0D10945D,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.02014659,0
+ORD-08728612,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-A54E0953,"Shanghai, CN -> Los Angeles, US",0,0,0,0.020409437,0
+ORD-16E1DEB0,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-EFDE128E,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-CDA49DA1,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-2B832AFC,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-7DDA5BDF,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-336461B6,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-432B1610,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-3C8C9FDB,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-4941EC9D,"Santos, BR -> Shanghai, CN",0,0,0,0.01720351,0
+ORD-6452F034,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-2D8C96B4,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019616107,0
+ORD-32875741,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-5FCF1CA6,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-AD5C3565,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.026775377,0
+ORD-EE64CA63,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-80D8FE60,"Santos, BR -> Shanghai, CN",0,0,0,0.02784407,0
+ORD-54AF7E6E,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-0B295565,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-A552B445,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-077D4430,"Santos, BR -> Shanghai, CN",0,0,0,0.03254083,0
+ORD-FA0138DA,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-8C11188E,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-90B6BCEF,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-18FCAE96,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-79E8D910,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-D4389821,"Shanghai, CN -> Los Angeles, US",0,0,0,0.044303406,0
+ORD-291BD756,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-58C46282,"Tokyo, JP -> Singapore, SG",0,0,0,0.074149,0
+ORD-03FCAD5E,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-490A6932,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-D1A3F437,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-F2E659A6,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-8E83DDDB,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-38786331,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-422982A8,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-0A7BCC65,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-549CB39C,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01839363,0
+ORD-5173575D,"Santos, BR -> Shanghai, CN",0,0,0,0.021119695,0
+ORD-9A69901B,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-5047258C,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-1938D053,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-C7A6E39D,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-C3DC15A9,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.026775377,0
+ORD-1DC0A812,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-2CC28E8C,"Hamburg, DE -> New York, US",0,0,0,0.045155294,0
+ORD-EA58A367,"Hamburg, DE -> New York, US",0,0,0,0.017782647,0
+ORD-E2E22006,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-978098C7,"Santos, BR -> Shanghai, CN",0,0,0,0.02784407,0
+ORD-D06D9D64,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-D8ED4D39,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-3010B425,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-AFA7CBC1,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.026775377,0
+ORD-CD481240,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-A5899794,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-493FFADD,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01720351,0
+ORD-3FA5619F,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-1DDEC964,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-87DD9424,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-ECA7ABC4,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-F71F708A,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-8AAFD587,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-64D9D2D9,"Santos, BR -> Shanghai, CN",0,0,0,0.03254083,0
+ORD-24A34BFA,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-147AFA16,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-C3A097DD,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-DE55CCE8,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-78DCEA36,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-972D62E1,"Hamburg, DE -> New York, US",0,0,0,0.017782647,0
+ORD-84208565,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-90089716,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-0D4CC642,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-E6027677,"Santos, BR -> Shanghai, CN",0,0,0,0.020409437,0
+ORD-52836704,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-C9F26F2B,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-0DBFE2C3,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-CC98247B,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-DAC669C8,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-5DAB94A9,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-43457DBD,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-5E2160B9,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-03381380,"Mumbai, IN -> Felixstowe, UK",0,1,1,0.98417073,1
+ORD-80DEBE98,"Tokyo, JP -> Singapore, SG",0,0,0,0.052806865,0
+ORD-263A5423,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-F0F8217E,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.02014659,0
+ORD-3E49CA17,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-54B3FB79,"Shanghai, CN -> Los Angeles, US",0,0,0,0.044303406,0
+ORD-CB411CF0,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-6A9804DD,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-63A58141,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-EAE750E2,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-F0A99221,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-331FA8C5,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-4C1B1F5E,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-94DF3B32,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-26AD6826,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-6A5DD271,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-DA464454,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-633ED085,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-F2EA2669,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-F1D9478C,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-5D9DE082,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-3B897346,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-52A0FB2E,"Hamburg, DE -> New York, US",0,0,0,0.017782647,0
+ORD-1BF12396,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-96CC622F,"Tokyo, JP -> Singapore, SG",0,0,0,0.052806865,0
+ORD-AD70AB33,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-A376A216,"Santos, BR -> Shanghai, CN",0,0,0,0.02014659,0
+ORD-71520796,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.017543871,0
+ORD-BE824FEE,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-FFCB228C,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.037240893,0
+ORD-C8DE1107,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-0486DC40,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-8F862D99,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-4BC44F85,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-678C374A,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-8964E163,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-EB72672F,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-01B92C6B,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-CA0B1D69,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-00E0A115,"Santos, BR -> Shanghai, CN",0,0,0,0.02014659,0
+ORD-A2337929,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-5F5D3A45,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-C652DA78,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01720351,0
+ORD-8DC2C022,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-4E7D1500,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-DFE89411,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01839363,0
+ORD-E4D96AC9,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-43D29C57,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-8BC1DB50,"Shenzhen, CN -> Rotterdam, NL",0,1,1,0.98417073,1
+ORD-13796E44,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-51213504,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-211E7F83,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-3013AEEB,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-D005E60E,"Hamburg, DE -> New York, US",0,0,0,0.045155294,0
+ORD-B372628D,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-5E73188C,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-D3950875,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-8553E9E9,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-9B6BD7DB,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-568F47DD,"Tokyo, JP -> Singapore, SG",1,0,1,0.8852489,1
+ORD-5B694F66,"Santos, BR -> Shanghai, CN",0,0,0,0.020409437,0
+ORD-81D3095D,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-DA4EAD84,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-AAC36105,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-FC642F95,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-DBB72294,"Tokyo, JP -> Singapore, SG",0,0,0,0.023327764,0
+ORD-45E82263,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-24004609,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-DB5EFDB7,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-71CD5F7A,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-151FB70E,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-874F0E31,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-97FF6B76,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-8611A7AB,"Santos, BR -> Shanghai, CN",0,0,0,0.02784407,0
+ORD-3316F7BF,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-FCC564E6,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-815930D1,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-7E9560D4,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-8CE88C13,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-7A7E1478,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-4CD76452,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-1D26955E,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-4F3B8C55,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-57E6A32C,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.026775377,0
+ORD-26420179,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-6ABFA865,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-34AE8E70,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-62956574,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.037240893,0
+ORD-DD756AB7,"Hamburg, DE -> New York, US",0,0,0,0.017782647,0
+ORD-F14F6D9D,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-55402E44,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-8B5DBDF4,"Hamburg, DE -> New York, US",0,0,0,0.021406079,0
+ORD-FD712CF4,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-E68F737C,"Shanghai, CN -> Los Angeles, US",0,0,0,0.044303406,0
+ORD-DCE2B248,"Santos, BR -> Shanghai, CN",0,0,0,0.01839363,0
+ORD-6AE29616,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-8D64A249,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-A6056199,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.017543871,0
+ORD-02F57514,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-899BE640,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-4B4844D4,"Santos, BR -> Shanghai, CN",0,0,0,0.020409437,0
+ORD-C828902E,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-4A6C9960,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01720351,0
+ORD-123D01B7,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-B9F7BACC,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-1E529034,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-7991D503,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-C20ED496,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-D9B77C5D,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-3067149E,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-A65A6EEF,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-2ABA0740,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-6073A292,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-BA76B62A,"Hamburg, DE -> New York, US",0,0,0,0.021406079,0
+ORD-693DE399,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-64435F02,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-9FBECBE9,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-45647F02,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-F86FF01B,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-520EDF33,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-55828A0E,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-4796BE6A,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-CB9CD33A,"Hamburg, DE -> New York, US",0,0,0,0.017782647,0
+ORD-29382830,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-6D7BC7E1,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-E46BA9D3,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-9DF48226,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-B9059C89,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-B32C630E,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-194942CC,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-E4A0121B,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-C816E335,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-9C5B7666,"Santos, BR -> Shanghai, CN",0,0,0,0.02784407,0
+ORD-AC278569,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-55F38BCB,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-201EF532,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-77ECFA66,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-194E76E9,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01720351,0
+ORD-4B9C18D1,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-70F9255A,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-D6983732,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-CA90777C,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-7E5DEF7E,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-71CD6D54,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.02014659,0
+ORD-6D99800C,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-26B0D287,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-89369764,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-20BCE5C7,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-3850B3B1,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-5CBCAA1A,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-95362640,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-4464FA7C,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-348EFE71,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-71BBCA3F,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-E43B0F62,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-67BF8026,"Santos, BR -> Shanghai, CN",0,0,0,0.02784407,0
+ORD-E942A6FD,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-DEA62A93,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-6879E617,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-C6E14EBF,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-7B656A45,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-7CA23334,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.057184096,0
+ORD-E58BDBB2,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-A95E8985,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-27A7FC77,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-472339B6,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-0729B6D6,"Shanghai, CN -> Los Angeles, US",0,0,0,0.045155294,0
+ORD-50534240,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-1F14AF13,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-DCB1BC2A,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-9FD4AB90,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.026775377,0
+ORD-0B880D81,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-B3A595E9,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-71F99A5F,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-27BCCEF3,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-7DFEDC87,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-FF717E27,"Santos, BR -> Shanghai, CN",0,0,0,0.03254083,0
+ORD-A71FEF51,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-38193B93,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-4C7D8B33,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-9955D03E,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-06534179,"Tokyo, JP -> Singapore, SG",0,0,0,0.06256504,0
+ORD-6767ADE0,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-EFAC65BA,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-660FC175,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-3A08E980,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-6FDFAA71,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-6ECD1CD2,"Hamburg, DE -> New York, US",0,0,0,0.017782647,0
+ORD-8D38422B,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-59101345,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-48E97C50,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-A64A00A5,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-734C6AF3,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-15800252,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-E2ED28A5,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-2515CD46,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-38A5C052,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-17151C00,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-8A1F4855,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-D767FA55,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-84A586DA,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-2C84DFEB,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-7930FEFC,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-B066BC39,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-16AC4A22,"Hamburg, DE -> New York, US",0,0,0,0.021406079,0
+ORD-CA073F5E,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-C0CAA43F,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-F4EA88D9,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.026775377,0
+ORD-D95F214F,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-836B09A7,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019982057,0
+ORD-4FAE28B5,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-D352FC98,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-07C3F75B,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-4B787304,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-2D763DDD,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-E4152FFB,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-C2869A76,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-A5C8933D,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-3C18D76D,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-909C0E25,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-77599981,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-50DB6F5E,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-93079F5C,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-0C033C86,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-4A7B4552,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-7B402895,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-B0A2BB29,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-132D7552,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-21C56B86,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.37000987,0
+ORD-0FAF4A7B,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-9D62F0E2,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-2A6F2746,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-DD7315F3,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-A91C2D3E,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01839363,0
+ORD-BBD039F2,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-FB4D0DC0,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-2856D9D7,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-6B23BDE1,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-CD60ACD5,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-53FA600F,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-2880C28E,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-E19698B8,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-09EAF3F3,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-852E33AF,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-663CFE5C,"Hamburg, DE -> New York, US",0,1,1,0.98417073,1
+ORD-5528F6D4,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-8B78A10F,"Hamburg, DE -> New York, US",0,0,0,0.017782647,0
+ORD-1B6B5C14,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-2201049B,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-6E00B86D,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-9FC9F078,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-52AC040B,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-6BA2FC2E,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-353ABBDA,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-39086682,"Hamburg, DE -> New York, US",0,0,0,0.045155294,0
+ORD-1F13C8CF,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01720351,0
+ORD-56F29172,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01720351,0
+ORD-00FF8915,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-42381566,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-B551E2B5,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-80B933E4,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-F116E355,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-64CFF798,"Tokyo, JP -> Singapore, SG",0,0,0,0.074149,0
+ORD-03356441,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-C3A94403,"Hamburg, DE -> New York, US",0,0,0,0.021406079,0
+ORD-E2F7C32C,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01839363,0
+ORD-0C25F878,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019982057,0
+ORD-AA3A2929,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-16569B21,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-FF4EAD79,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-1B5E8BF2,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-0CDA342D,"Hamburg, DE -> New York, US",0,0,0,0.067652196,0
+ORD-3F216C60,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-A6388618,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-ECDE684E,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-60320AA6,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-7999E22B,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-8554DC75,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-DB7A0E5D,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-9385551D,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-E8FD6266,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019616107,0
+ORD-F9CFBE9D,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-B544FB05,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-BA8C252D,"Hamburg, DE -> New York, US",0,0,0,0.045155294,0
+ORD-820257C3,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01720351,0
+ORD-2A554547,"Santos, BR -> Shanghai, CN",0,0,0,0.02784407,0
+ORD-2ED4BFC1,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-D79F9F25,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-5815C11E,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-3B708B48,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-9CE5EC8B,"Mumbai, IN -> Felixstowe, UK",0,1,1,0.98417073,1
+ORD-1909FC1D,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-E54C6383,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01839363,0
+ORD-0E571673,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-4AD3E9DC,"Santos, BR -> Shanghai, CN",0,0,0,0.01720351,0
+ORD-9B6CD67F,"Hamburg, DE -> New York, US",0,0,0,0.045155294,0
+ORD-1DAEC189,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-8A269DBF,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-E6B57529,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-AD30F7C2,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-F6FE0D43,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-F05CB704,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-FCEA7177,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-6518C15C,"Hamburg, DE -> New York, US",0,0,0,0.017782647,0
+ORD-895FD23B,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-12B66A41,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-2EF8BFF3,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-98469526,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-CF31978B,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-14C20F89,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-6B2B4CD2,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019616107,0
+ORD-1B56E0C8,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-736D09CD,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-E99AEA06,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-9648A866,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-F86B301D,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-D34AD1B7,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019982057,0
+ORD-388737D7,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-4EFF44D2,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-8333A46C,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-AB60C398,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-718D77E2,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-3DB25AB3,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-56175095,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-0F1636A8,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-9D274126,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01839363,0
+ORD-9D8DEB36,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-85FF1BDD,"Santos, BR -> Shanghai, CN",0,0,0,0.44434565,0
+ORD-3F5B24D8,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-F6C0385F,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-7AE84B53,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-AB90F083,"Santos, BR -> Shanghai, CN",0,0,0,0.020409437,0
+ORD-52CA8370,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-9A2C7F7A,"Santos, BR -> Shanghai, CN",0,0,0,0.020409437,0
+ORD-E0CF9C93,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-4AAC2655,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-70887936,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-42102A0C,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-AC5153F2,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-4CD80794,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-4510D689,"Santos, BR -> Shanghai, CN",0,0,0,0.03254083,0
+ORD-361D2250,"Santos, BR -> Shanghai, CN",0,0,0,0.01720351,0
+ORD-6FFC71D5,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-B40E7C6B,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-3925074E,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.02014659,0
+ORD-58CFBC34,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-2BCF1127,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-0EA915A6,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-727C91E8,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-C78C513F,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01839363,0
+ORD-36D61730,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-9DFA0C73,"Tokyo, JP -> Singapore, SG",0,0,0,0.074149,0
+ORD-425AA8FF,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-84957495,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-B2C6AAF5,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-8DE97CE5,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-7EF9E932,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-783A8394,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-B0D1FF88,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-719999CB,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-93E79BA5,"Shanghai, CN -> Los Angeles, US",0,0,0,0.045155294,0
+ORD-F7D8A432,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-463B4BC7,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-77057541,"Santos, BR -> Shanghai, CN",0,0,0,0.01839363,0
+ORD-73867E65,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-8AB231EB,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019616107,0
+ORD-70300A68,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-15B8064F,"Shanghai, CN -> Los Angeles, US",0,0,0,0.044303406,0
+ORD-7BFFF9FC,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01720351,0
+ORD-F318D2D0,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-B4B725D0,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-FA513702,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-0B212AA7,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-B6F1FD0C,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-D10AD383,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-E70FA177,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-53100B33,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-26EC6585,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-9246ED0E,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-F92271BB,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-F2EF4826,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-5E65C1D4,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-E1EE3F35,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-A2A97218,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01720351,0
+ORD-EB0FE94A,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-F5A15153,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-B0D75EC2,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-383E1ED0,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-CF3AED40,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-6D5DE988,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-31AC3189,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-E51663D0,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-166742C8,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.026775377,0
+ORD-109F196C,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-A4E11778,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-0839F399,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-B13F2A47,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-DBF697B6,"Santos, BR -> Shanghai, CN",0,0,0,0.01839363,0
+ORD-C1CC7134,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-2B78B83C,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-95D07F6C,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-D427A958,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-224E58B7,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.37000987,0
+ORD-ACFF6A5C,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-F5E9767E,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019982057,0
+ORD-8A016859,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-3DF9882D,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-C51CFD41,"Shanghai, CN -> Los Angeles, US",0,0,0,0.044303406,0
+ORD-43977629,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.02014659,0
+ORD-474488FC,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-DF7E7360,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-C0E103F1,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-366FFACD,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-B38C2015,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-770B822D,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-39D699F1,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.02014659,0
+ORD-DB0AEAE0,"Tokyo, JP -> Singapore, SG",0,0,0,0.023327764,0
+ORD-8A3BF5FD,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-8B1EFE5F,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-06960FDB,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-E91FD8B7,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.037240893,0
+ORD-EDF2B774,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-7A16D31A,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-E84D0895,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-48712250,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-EA815B90,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-A6A52949,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-B209CB91,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-1A55A9D2,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-6F2C83FD,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-CBD09282,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-3587775C,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-4EA3DD6B,"Shenzhen, CN -> Rotterdam, NL",0,1,1,0.98417073,1
+ORD-5B25FF5F,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-E8C993F9,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-E26678DC,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-DDC338BB,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-1C308BF5,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-DB5BB3F0,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-8B27B136,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-8CF8996C,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-CB318C7F,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-71137B52,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019982057,0
+ORD-DFBBB9C1,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-30F5E707,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-1F734159,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-B313BE20,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-42A86E99,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-702831EF,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-9E3C0F31,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-DBFD3B7E,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-8245F4FD,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-DC35EFAD,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-B96F3CC1,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-66AEB524,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-89795E5D,"Santos, BR -> Shanghai, CN",0,0,0,0.01839363,0
+ORD-4C60727B,"Tokyo, JP -> Singapore, SG",1,0,1,0.8852489,1
+ORD-8ED286CE,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-9EAB9B7F,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-54B32B2B,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-3C9668FD,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-04C39FB5,"Shanghai, CN -> Los Angeles, US",0,0,0,0.044303406,0
+ORD-ACE98795,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-22933C18,"Shanghai, CN -> Los Angeles, US",0,0,0,0.044303406,0
+ORD-2E06F6FE,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-15F8CB2F,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-BBCE1B86,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01839363,0
+ORD-CAFC0545,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01839363,0
+ORD-81C631F1,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-9E6B3255,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-DA6A8F58,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-FFA9B6C6,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-CEDA6225,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-6FDD1596,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-13A45EA6,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-74193397,"Hamburg, DE -> New York, US",0,0,0,0.045155294,0
+ORD-B2717271,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-3120F356,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-F7D56284,"Santos, BR -> Shanghai, CN",0,0,0,0.02784407,0
+ORD-45048209,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-15DC3F7C,"Shanghai, CN -> Los Angeles, US",0,0,0,0.044303406,0
+ORD-1A2F6733,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-45885775,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-B4DD9F61,"Shanghai, CN -> Los Angeles, US",0,0,0,0.021119695,0
+ORD-E539CFB6,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-98CC41C5,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-D6C29B2A,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-6552ED2E,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-1264612F,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-DDE128BB,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-0EAD9D42,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-E8807B27,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-A9474367,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-BB8420DE,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-E194A7DB,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-1AD1CD76,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-B6F5145F,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01720351,0
+ORD-83A151CF,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-D0829560,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.026775377,0
+ORD-F4564DCD,"Santos, BR -> Shanghai, CN",0,0,0,0.03254083,0
+ORD-FD024080,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-A09367A5,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.02014659,0
+ORD-7E143342,"Tokyo, JP -> Singapore, SG",0,0,0,0.023327764,0
+ORD-075C3478,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-DF76407D,"Tokyo, JP -> Singapore, SG",0,0,0,0.023327764,0
+ORD-857BFA5B,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-62C6D285,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-3D3FC6EC,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-BBBF25F6,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-33F77AC3,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-6E3A987B,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-44AF5E55,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-B9AE59B8,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-88D92680,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-5B156CBC,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-D54DCA6D,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-18F7E833,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-3A412A91,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-04828C83,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-39161044,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-993A57D8,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-792D8485,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-642A83BA,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-E2F3B916,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-ABADE781,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01720351,0
+ORD-0FBC2BB2,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-994081A5,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-530D747E,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-42BC9061,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-081AA949,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-7E1B53FB,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-E5235BC4,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-D6881CB8,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-7E573864,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-A4017971,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-85696BC7,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-BF077D62,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-D23C88AD,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-266B15CA,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-A337850A,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-ACCCFDE8,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.037240893,0
+ORD-AC2CCC80,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-7DA6B134,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-3FF8156F,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-C2C9AB32,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-EFAD060F,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-E50B734B,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-912BB522,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-7B593C35,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-9C38A161,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-36987D20,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-45ECA9DE,"Shanghai, CN -> Los Angeles, US",0,0,0,0.044303406,0
+ORD-C26D4B23,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-9503B108,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-A096F9AE,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-2CE59213,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-A211CB9F,"Shanghai, CN -> Los Angeles, US",0,0,0,0.020409437,0
+ORD-B5DD156C,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-8E02D08A,"Shanghai, CN -> Los Angeles, US",0,0,0,0.020409437,0
+ORD-D4EABF46,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.026775377,0
+ORD-49B9AEC0,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-3DDA2F57,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-23EC2D8A,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-A046BEB3,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-9EC7F33C,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-48D3A5E4,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-4920F649,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-2BEC51E5,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-3685B4EE,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-B241076D,"Santos, BR -> Shanghai, CN",0,0,0,0.021119695,0
+ORD-EC915D31,"Santos, BR -> Shanghai, CN",0,0,0,0.020409437,0
+ORD-35ECCB98,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-50F72FC9,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-B38AF22F,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-2B6EDE03,"Santos, BR -> Shanghai, CN",0,0,0,0.027361363,0
+ORD-2D931DE3,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-8FE3D918,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-48A6098F,"Santos, BR -> Shanghai, CN",0,0,0,0.02014659,0
+ORD-83C47C7A,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-0AA7D98B,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-585E0D8A,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-5D909895,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-1C1E49A2,"Hamburg, DE -> New York, US",0,0,0,0.017782647,0
+ORD-6720FF10,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-38250632,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-0D0A5B84,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-FAF70326,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-AA984EB8,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-189FD425,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-FD9F922F,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-FFF524AD,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-553C2FF5,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-8D2A28CA,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-1897A39F,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-1D0EF966,"Shanghai, CN -> Los Angeles, US",0,0,0,0.045155294,0
+ORD-B7B134DA,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-7C00CADE,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-BF390FEA,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-13A4CDDF,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-69313F14,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-9414A203,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-9899CDCD,"Shanghai, CN -> Los Angeles, US",0,0,0,0.020409437,0
+ORD-95070478,"Santos, BR -> Shanghai, CN",0,0,0,0.02014659,0
+ORD-F8F23E4B,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-C1E40F04,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-6597A1AA,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-FEDFFDBC,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.02014659,0
+ORD-068FEEE5,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-C6AFC617,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-ACB96151,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-71ABD5C6,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-49A8C06E,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-3F510BEA,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-32757F41,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-29724894,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-4B01CE1D,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-30C40271,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-D0E2AFE2,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-934D8BD3,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-969D3A3B,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-13D04D86,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-E66E9CF2,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-B03661E2,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-5762ED18,"Tokyo, JP -> Singapore, SG",0,0,0,0.023327764,0
+ORD-51858F3B,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-BB4586DF,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-C9311785,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-78E0043B,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-D2A6D6D8,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01839363,0
+ORD-C17B6F56,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-8DE81B14,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-38CDFC87,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-0A525FA1,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-618EE896,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-C635D670,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01720351,0
+ORD-9288A16E,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-A080D9C4,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-697C03F1,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-0E547BCD,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-30EF9AC0,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.054211397,0
+ORD-ED4894FF,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-096D449F,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-0CC8BBEA,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01839363,0
+ORD-E8050067,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-BA3E828A,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-9B7EBFA9,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-4E2F3ED6,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-AF36A0E4,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-E42BAADC,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-AF327ABF,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-0B2A96E7,"Hamburg, DE -> New York, US",0,0,0,0.021406079,0
+ORD-C5186DD4,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01839363,0
+ORD-08B2E27C,"Santos, BR -> Shanghai, CN",0,0,0,0.017543871,0
+ORD-74A817BE,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-53878218,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-23C1DA62,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-D9876843,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-46C3A73E,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-CFEE52FC,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019982057,0
+ORD-3EBE8F24,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-65AD2A9E,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-F1B5B861,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-644551F2,"Shanghai, CN -> Los Angeles, US",0,0,0,0.020409437,0
+ORD-DF8D18FA,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-D285C397,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-7395F4CE,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-792D7E9A,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-C529D9EB,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-4BA152A3,"Tokyo, JP -> Singapore, SG",0,0,0,0.06256504,0
+ORD-92ECF59B,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-50E7903A,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-D9A98BBB,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-77AE1113,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-4F4A3266,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-2684DEE5,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-1CBC45CF,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-FD3F82AC,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-AAE297C5,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-B8BA0ECE,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-26398C16,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-8BDE03DB,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-A83120FA,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-8000AAE1,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-D2EC078A,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-9C92833C,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-FFFC8B47,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-1EACA3D3,"Santos, BR -> Shanghai, CN",0,0,0,0.017543871,0
+ORD-0F74ADBE,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.054211397,0
+ORD-FB049255,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-F31DE818,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-61E726CD,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-269F28F3,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-8D4F1063,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-1C870F03,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-07751AA7,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01720351,0
+ORD-ECF878D6,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-A9F42269,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-DB961230,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-06FD3141,"Tokyo, JP -> Singapore, SG",0,0,0,0.074149,0
+ORD-AD4B2C8D,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-8DF16B53,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-FE0FA607,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-C3AEB3DB,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-F72D3634,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-1044BFB2,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-84B68D1B,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-2A22DC87,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.02014659,0
+ORD-2401FF7A,"Santos, BR -> Shanghai, CN",0,0,0,0.020409437,0
+ORD-CACAF266,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-532DBC80,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01839363,0
+ORD-6F242BA5,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-81E78C5B,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-9C04DFE3,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-F7882B23,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.02014659,0
+ORD-FBE17FA9,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-4EB2D4AD,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-DAB2C68D,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-03511BCC,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-4719494E,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-0979DBE1,"Shenzhen, CN -> Rotterdam, NL",0,1,1,0.98417073,1
+ORD-1231AFDB,"Hamburg, DE -> New York, US",1,0,1,0.8662001,1
+ORD-709EEE4E,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-13AD97DA,"Shanghai, CN -> Los Angeles, US",0,0,0,0.02014659,0
+ORD-B622E025,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01839363,0
+ORD-BAE2F747,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-58852231,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-CF021D3E,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-521780E2,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-29E510D0,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-B6713388,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-D7D34F9C,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-D09D9AC4,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-FB86E6FD,"Tokyo, JP -> Singapore, SG",0,0,0,0.052806865,0
+ORD-41959C26,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-71C331AA,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-47B5AC9C,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-669AF7B7,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-3EE963A6,"Shanghai, CN -> Los Angeles, US",0,0,0,0.045155294,0
+ORD-119C05A8,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-FA7DF4C5,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-37146A08,"Tokyo, JP -> Singapore, SG",0,0,0,0.074149,0
+ORD-27168FCF,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-89C9FB1E,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-10B18CC7,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-CFA8A2B7,"Hamburg, DE -> New York, US",0,0,0,0.067652196,0
+ORD-540FCBE6,"Santos, BR -> Shanghai, CN",0,0,0,0.027361363,0
+ORD-1884A2CC,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-91BC7FA5,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-B2A5EFBE,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-68AEC98B,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-B66730B7,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-56B04D5A,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-35FA6BA8,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-AEA99B53,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-A26C90DF,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-DC7560D3,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.021119695,0
+ORD-1147AF7E,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-7CD58BCF,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-397D3D2E,"Santos, BR -> Shanghai, CN",0,0,0,0.01839363,0
+ORD-5064C4C0,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-5B97914A,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-693FE859,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-9923AAE5,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-71FBE9CC,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-A1971997,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-996662C1,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-63B8B89E,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-66B47D99,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-88AEB803,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-CB870706,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-AB0DD53D,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-EC733601,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-A517AADF,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01839363,0
+ORD-A1EEAA0F,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-3884EF97,"Santos, BR -> Shanghai, CN",0,0,0,0.02784407,0
+ORD-6660CFBE,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-3B78CD8C,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01720351,0
+ORD-BD19E099,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-4BA8D475,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.026775377,0
+ORD-1E4C58A3,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-0381B5BF,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-8CDC280B,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-DD105116,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-81C5F1CB,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-3C40621B,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-645F6255,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-F1A8590F,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-4AA1BF51,"Hamburg, DE -> New York, US",0,0,0,0.021406079,0
+ORD-E817C083,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-FEC42692,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-65EBDFC4,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-8FA32A4F,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-85C4699D,"Santos, BR -> Shanghai, CN",0,0,0,0.01720351,0
+ORD-79384561,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-B4CF455A,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-AA9F5D1C,"Tokyo, JP -> Singapore, SG",0,0,0,0.023327764,0
+ORD-6A8ED9D6,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-CBB14905,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-6E4334B1,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-7F922C6A,"Tokyo, JP -> Singapore, SG",1,0,1,0.59700364,1
+ORD-161A7E3B,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-DD65ECD2,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-CB09B9D7,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01839363,0
+ORD-1E25DF22,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-60D2D1EF,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-5757886A,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-FFA545B2,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-C1D9832E,"Santos, BR -> Shanghai, CN",1,0,1,0.8889959,1
+ORD-342EE420,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-790A9B24,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01839363,0
+ORD-6EAE1683,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-40C03723,"Hamburg, DE -> New York, US",0,0,0,0.021406079,0
+ORD-92C6A93F,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-8026C436,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.02014659,0
+ORD-72B6F094,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-6EF25B7F,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-1246C61C,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-2181B445,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-B36ABEF9,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-E02F3CD1,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-6E64842B,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-9B7CF757,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-0C008795,"Shanghai, CN -> Los Angeles, US",0,0,0,0.02014659,0
+ORD-43553736,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-0A8AB9AF,"Santos, BR -> Shanghai, CN",0,0,0,0.020409437,0
+ORD-1DB0A96F,"Tokyo, JP -> Singapore, SG",0,0,0,0.052806865,0
+ORD-B0D7ECD2,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-D413FC5F,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-0B09B8E7,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-BBF0C6C6,"Santos, BR -> Shanghai, CN",0,0,0,0.020409437,0
+ORD-760B7373,"Shanghai, CN -> Los Angeles, US",0,0,0,0.020409437,0
+ORD-2E416A8C,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-6E999668,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-53E1CF0F,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-913AC986,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-49A4C81B,"Shanghai, CN -> Los Angeles, US",1,0,1,0.8437218,1
+ORD-09C1B672,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-82A19E88,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-7FB6511F,"Hamburg, DE -> New York, US",0,0,0,0.045155294,0
+ORD-72ADA877,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-7E541B59,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-381A7641,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-C8084E00,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01839363,0
+ORD-5ABC6A7F,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-6B26304F,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-4535952A,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-B47F32DC,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-FB3C06E5,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-EE0A3AF3,"Santos, BR -> Shanghai, CN",0,0,0,0.02784407,0
+ORD-B89E0A5B,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-90460F4A,"Hamburg, DE -> New York, US",0,1,1,0.98417073,1
+ORD-95A59549,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-40CA4262,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-7096B0CB,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-49370080,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.021119695,0
+ORD-B9746943,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-D0FD3C4C,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-1446F61F,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-AB661655,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-2C2BD679,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-18D64F8B,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-19361940,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-07172072,"Santos, BR -> Shanghai, CN",0,0,0,0.027361363,0
+ORD-D3A6F8BC,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-BE69B1C1,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.02014659,0
+ORD-48059A53,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-35DC4BB7,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-FA86259D,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-B92D42A3,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-1D67F9AF,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-CC673F19,"Santos, BR -> Shanghai, CN",0,0,0,0.01720351,0
+ORD-C34B9735,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-2A8338BD,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-8177FFC4,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-3E485E0C,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-BE561ECE,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-77D3E099,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-D6A4ADA8,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-7F93E863,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-4E952E0B,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-5DC5B75E,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-5B179B84,"Hamburg, DE -> New York, US",0,0,0,0.021406079,0
+ORD-D530D33B,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-7781E151,"Santos, BR -> Shanghai, CN",0,0,0,0.020409437,0
+ORD-89420C7A,"Santos, BR -> Shanghai, CN",0,0,0,0.01839363,0
+ORD-16298C01,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-6B669ADB,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-3CD0BEA1,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-4A8DC679,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-D8115145,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01720351,0
+ORD-C178B586,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-72BEDCB7,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-542A7533,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-EED2E27C,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-C0876C54,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-866C1F41,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019982057,0
+ORD-4A489DF6,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-6F1BEF0A,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-2D304F5C,"Shanghai, CN -> Los Angeles, US",0,0,0,0.02014659,0
+ORD-37BBA91C,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.02014659,0
+ORD-BA9C9AC8,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-DF2617B1,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-371EB778,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-E5DF2720,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-C6CF2A69,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-8F02AFE1,"Shanghai, CN -> Los Angeles, US",0,0,0,0.02014659,0
+ORD-C63FC7AA,"Hamburg, DE -> New York, US",0,0,0,0.021406079,0
+ORD-26A07756,"Shanghai, CN -> Los Angeles, US",0,0,0,0.02014659,0
+ORD-07769845,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-81166555,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-58D521CF,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-0D5F504D,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-1F3F2E75,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-3C91B0DF,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-D27A5C63,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-6168C7AE,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-9FEC1DFB,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-15E1170A,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.02014659,0
+ORD-D9AF0D56,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-2184B774,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-1E2613B7,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-B6425408,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-0AC28F61,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-46970BBC,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-3F5D8731,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-F8953EEE,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-87B2ED21,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-5D5606DC,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-6356A496,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-F57B664C,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-27C1C4C7,"Santos, BR -> Shanghai, CN",0,0,0,0.021119695,0
+ORD-70336EEB,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-E63C0042,"Shanghai, CN -> Los Angeles, US",0,0,0,0.044303406,0
+ORD-EA4D5F0C,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-09FAB31C,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-83E19567,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-A092B208,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-B9B7C514,"Tokyo, JP -> Singapore, SG",0,0,0,0.052806865,0
+ORD-8FA38F9F,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.026775377,0
+ORD-053EEAF2,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-04FE0B1D,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-54902BA0,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.02014659,0
+ORD-662CF2E2,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-CB0F2F08,"Santos, BR -> Shanghai, CN",0,0,0,0.020409437,0
+ORD-12BA9EF9,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.026775377,0
+ORD-6F80050C,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-22515C28,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-72F2B77A,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-B8C8A863,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-6DD70F63,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-A8DF806B,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01720351,0
+ORD-F4F2CE65,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-17F53D6A,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-A789FCE8,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-6F2F067B,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-194090BC,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-877A9740,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-3DA5D6E4,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-B500B5EA,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-8BD3BF3A,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.37000987,0
+ORD-1E554755,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-FBE24FFF,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01720351,0
+ORD-1F9BADCD,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-8A74A4CB,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-8116EE12,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-D7696833,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-2E3E5118,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-4C3566EA,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-A64B3F21,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01720351,0
+ORD-39FF3B55,"Shanghai, CN -> Los Angeles, US",0,0,0,0.044303406,0
+ORD-AA998190,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-AB50DEC2,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-79150446,"Santos, BR -> Shanghai, CN",0,0,0,0.45187065,0
+ORD-4ABFEFC8,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-4990D437,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019616107,0
+ORD-2830B2AB,"Shanghai, CN -> Los Angeles, US",0,1,1,0.98417073,1
+ORD-E6D602B9,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-353BFECF,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-68BD8CF7,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-32E9CC49,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-4A2A6370,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-E0889345,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-DAF43019,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-4F6246C9,"Shanghai, CN -> Los Angeles, US",0,0,0,0.020409437,0
+ORD-557AEFDA,"Shanghai, CN -> Los Angeles, US",0,0,0,0.056323465,0
+ORD-24E8FD1B,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-8AF4C71B,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-96B1DD13,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-F1B55909,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-A8825462,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-EA74F7DF,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-A81756F6,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-59934FB8,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-4B5A0350,"Hamburg, DE -> New York, US",0,0,0,0.045155294,0
+ORD-C21CD7AB,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-14AE4F39,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-22905D2D,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-D37DCFB1,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-CA93F240,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-CB9C0094,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-036B83C0,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-F3E237EB,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-7C90A848,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-0B38B623,"Tokyo, JP -> Singapore, SG",0,0,0,0.023327764,0
+ORD-BDFDEFBA,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-01F68A84,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-787FFAE5,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-FE188A6D,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-D745051E,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-DF431ED6,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-3247F452,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-F893F15F,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-75FA5C22,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-050CDF73,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-CDFE5109,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019982057,0
+ORD-0DDE30B9,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-7E5B926F,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-E60D275A,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-B0208ADA,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-231D868F,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-D69E8051,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-7D2FBD67,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01839363,0
+ORD-4A0649B6,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-3719C02F,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-F5635571,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-F5C1EAFC,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.026775377,0
+ORD-8CE6D750,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-06EE9C09,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-ADF43E60,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-3901C29B,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-1C9334A8,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-3C22A7B6,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-1E45B8FF,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-6FEAD069,"Santos, BR -> Shanghai, CN",0,0,0,0.03254083,0
+ORD-66B11B69,"Hamburg, DE -> New York, US",0,0,0,0.021406079,0
+ORD-A10BA3A0,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-C5777E01,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-668DDD89,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-1F76E7A1,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-A4BB8265,"Santos, BR -> Shanghai, CN",0,0,0,0.020409437,0
+ORD-05D19B62,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-E95A15BB,"Tokyo, JP -> Singapore, SG",0,0,0,0.052806865,0
+ORD-F97CBBBE,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-E1ED0F51,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01720351,0
+ORD-E102EF5D,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-E1344B61,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.02014659,0
+ORD-D93AACF4,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-EEFC9476,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-647B180D,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-3AA3827F,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-F66E8CAE,"Hamburg, DE -> New York, US",1,0,1,0.8662001,1
+ORD-15CCB5B4,"Shanghai, CN -> Los Angeles, US",0,0,0,0.02014659,0
+ORD-0EF837A2,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-9B2C6157,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-2393C2FC,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-7156CF4C,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-AF432D75,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-18016D78,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-B0B2B5A5,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01720351,0
+ORD-AEDC9D6F,"Hamburg, DE -> New York, US",0,0,0,0.017782647,0
+ORD-CCFA7B45,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-D265EA83,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-D5EA3C77,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-F9BB72E3,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-6E9F2E2A,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-199BE26A,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.026775377,0
+ORD-D80CEC4C,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-80FF28D4,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-DDC40649,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-3D59B86A,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-35BA9EEC,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-B4AFCEB1,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-752727E2,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-C66CD104,"Santos, BR -> Shanghai, CN",0,0,0,0.01839363,0
+ORD-68EFC517,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-21F9F812,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-FCB6255D,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-2C7AC1C1,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-1DCB9AFE,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-50DB90EC,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-98FEAA50,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-5F640DB3,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-6BFAC55A,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-D34CDBB1,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-E7FC2230,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-7209B1CF,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-27C4C0D4,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-EA5B5EE7,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-EAEB85F4,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-4C604757,"Shanghai, CN -> Los Angeles, US",0,0,0,0.044303406,0
+ORD-4A8041B9,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-5E827C17,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019616107,0
+ORD-49B6F1AA,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-B32DABC4,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-4BA05B6E,"Shanghai, CN -> Los Angeles, US",0,0,0,0.020409437,0
+ORD-6B25CE91,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-2E6412B6,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-A53DC026,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-EF736CDB,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-5DD375CC,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-7C07B2FF,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-D1AD36FB,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-995E4392,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-46FB8498,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-38E31E12,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-94865F0B,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-BB5D1C76,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-6B025A3F,"Shanghai, CN -> Los Angeles, US",0,0,0,0.020409437,0
+ORD-C9302853,"Shanghai, CN -> Los Angeles, US",0,0,0,0.020409437,0
+ORD-470F1D9D,"Santos, BR -> Shanghai, CN",0,0,0,0.01720351,0
+ORD-75EBEA74,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01720351,0
+ORD-8AB93692,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-E1F87D10,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-48AA481C,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-E2DD48D9,"Santos, BR -> Shanghai, CN",0,0,0,0.02014659,0
+ORD-E87CD5A1,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-6FF92B2C,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-97E93D23,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-3A02D1B7,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-78D65299,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019616107,0
+ORD-AED63116,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-3B701ABD,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-0681BD72,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01839363,0
+ORD-814058F2,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-5D45E7BB,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-7F0360C4,"Shanghai, CN -> Los Angeles, US",0,0,0,0.02014659,0
+ORD-B31DF083,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-35F63AC1,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-CC4F18D0,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-7C37FF97,"Santos, BR -> Shanghai, CN",0,0,0,0.045155294,0
+ORD-33CDF6B8,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-B6281A93,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-40A1BB53,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-15233CCC,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-262A204E,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-8D2010FF,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-125B428D,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-23300EE4,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-E7E5463F,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-CB9F60FA,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-9544FA83,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-2C9DF1A9,"Santos, BR -> Shanghai, CN",0,0,0,0.01839363,0
+ORD-90571BAA,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-26473D15,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-25D4FAA7,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-4F93C73E,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-90E9CC6E,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019982057,0
+ORD-78385087,"Hamburg, DE -> New York, US",0,0,0,0.017782647,0
+ORD-9C6C7AAA,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-1D72AB7C,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-12F15578,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-D6D89B05,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-DF881E32,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-AFABFE35,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-8BC1ED3F,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-0143B24E,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-CE227863,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-3AFC8216,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-E742A560,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-D91C5865,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-D192DC5B,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-DC9ED56C,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-7CAE84A4,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-606972B0,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-981599C8,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-A8C9D972,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-89F97FBC,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-A8335287,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-7E0CD74A,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-4C73C8A1,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.026775377,0
+ORD-FBC28CF9,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-4E2E9A5A,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-B8651FEA,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-4E318181,"Tokyo, JP -> Singapore, SG",0,0,0,0.59700364,1
+ORD-6D54434D,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-0DB84642,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.026775377,0
+ORD-CDB9678C,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-F2A2D300,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-F1F98CC4,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-590E3FF9,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-5C69273E,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01839363,0
+ORD-A2E77BB6,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-D6C6A865,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-D090318E,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-F62D1F7D,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-71C2F433,"Shanghai, CN -> Los Angeles, US",0,1,1,0.98417073,1
+ORD-931CEC1F,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-AC564B99,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-EA07E16C,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-64E38179,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-D187214D,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.026775377,0
+ORD-F3BB1225,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-FFA7F2F8,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-72B7BAA3,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01839363,0
+ORD-3063A069,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-AB1BC102,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-7C2A377D,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-CD9D8495,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-C9444DA2,"Hamburg, DE -> New York, US",1,0,1,0.8662001,1
+ORD-CAA3B492,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-6144E8BA,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-B10EACD7,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-AB56DBCC,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-C2643FF1,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-327D6671,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-828A21F7,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01839363,0
+ORD-DD3BDE2A,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-BC982716,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-9AE11947,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-FFE63A62,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-79C7B3A3,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-8E7F22A3,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.37000987,0
+ORD-E56F63DE,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-69CD0787,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-7767C56E,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019616107,0
+ORD-21D52413,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-F70C5437,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01839363,0
+ORD-2CC80166,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-B0FE9AB6,"Santos, BR -> Shanghai, CN",0,0,0,0.027361363,0
+ORD-7769ED74,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-B3F81BFB,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-029CDCD2,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-BF4E21B5,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-A76C9DDF,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-EEA68C2E,"Hamburg, DE -> New York, US",0,0,0,0.045155294,0
+ORD-77E9C09C,"Santos, BR -> Shanghai, CN",0,0,0,0.03254083,0
+ORD-E66C9454,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-82A672CB,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-4F56FE91,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-E2A030FD,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-F3A3E1E8,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-B0648EA3,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-53E1BECB,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01720351,0
+ORD-3634C31C,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-1C599CD7,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-7C37777D,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-5995D38F,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-CAE7CFEF,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-D1336A9F,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-245491D3,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-9FE4E511,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-FFEB08C4,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01839363,0
+ORD-B95DCB22,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-DD85B074,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-09C90E84,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-7D855074,"Hamburg, DE -> New York, US",0,0,0,0.017782647,0
+ORD-096F5255,"Hamburg, DE -> New York, US",0,0,0,0.045155294,0
+ORD-C9838E77,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-D5AA46B5,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-5525EF45,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-6551AE05,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01839363,0
+ORD-2B7DF1B0,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-9C428E9A,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-D92D0BF3,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-94FEE460,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-B1E395F1,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-C61A093D,"Santos, BR -> Shanghai, CN",0,0,0,0.01720351,0
+ORD-04D4E5C4,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-DEF6EC8D,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-EB288F54,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-DA0EB1F9,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-F7746410,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-B99DE71F,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-D2F962FA,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-06423535,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-847FC91F,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-4D126490,"Santos, BR -> Shanghai, CN",0,0,0,0.027361363,0
+ORD-FE0AFECD,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-AEC8CF90,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-23EECA27,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-55548434,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-17AE54FF,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-32EBC8AC,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-2C866BA9,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-3EE2FF50,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-5EB4A67F,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-17740D39,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-10555544,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-5BB1A215,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-2D5CA6A9,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-73786F6C,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-3641D950,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-C8A3C9E7,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01839363,0
+ORD-EFB512DB,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-AD8CFC5E,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-AA12111A,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-AFAF279D,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-F12BE422,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019616107,0
+ORD-E9E8000E,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-61500A16,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019616107,0
+ORD-EC7253BA,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.02014659,0
+ORD-4B917A46,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019982057,0
+ORD-1E77C880,"Santos, BR -> Shanghai, CN",0,0,0,0.021119695,0
+ORD-0AA72065,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01720351,0
+ORD-E1F8A44E,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-EB18DCD6,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-EB97450D,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-D5A5329F,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-50107DBF,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-B7C40939,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-9BE8275C,"Tokyo, JP -> Singapore, SG",0,0,0,0.052806865,0
+ORD-94427160,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-0D5C9A7B,"Tokyo, JP -> Singapore, SG",0,0,0,0.023327764,0
+ORD-6F2E9140,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-9D670D48,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-BD58142E,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-A38DF48A,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-71A80657,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-8EC471C2,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-D910E7F3,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-5DA3D7C7,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-574AD51B,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01839363,0
+ORD-C9EA660E,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-99D5FEB7,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-0E2F6723,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-AFD44457,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-1662F53F,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019982057,0
+ORD-AA421138,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-DDAE63B6,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-E299698F,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-19B6E48B,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-F370E5B1,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-9CC973B1,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-804598FB,"Tokyo, JP -> Singapore, SG",0,0,0,0.052806865,0
+ORD-A7125F6F,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-981F4F58,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-E7521F22,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-54AB7F93,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-5AC71D80,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-8292D38D,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-F88F199E,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-1DAA28A5,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-433B04E2,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-4B033BC2,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-6537652A,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-0C1BF65F,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-4A76D922,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-893CBC2A,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-9EAFFCD9,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-05680ADD,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-D33EAAD3,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-E8597F3F,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-8A109455,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-EB3E9132,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-2BDAF404,"Santos, BR -> Shanghai, CN",0,0,0,0.02014659,0
+ORD-5F64AFB8,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-E76E879E,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-3654A240,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-3F279086,"Shanghai, CN -> Los Angeles, US",0,0,0,0.020409437,0
+ORD-45BF1A27,"Shanghai, CN -> Los Angeles, US",0,0,0,0.044303406,0
+ORD-AA6C464E,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-CBC78712,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-5A98A549,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-355E47D7,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-18F7E1A3,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-A1C38B64,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-708AEFD6,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-BF63AE13,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-3D0E4F11,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-30C4FD7E,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-A9DA6A6D,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-3AC265F0,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-11F8F860,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-869F6BA4,"Santos, BR -> Shanghai, CN",0,0,0,0.05940472,0
+ORD-FA0C8737,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-2EAB4644,"Tokyo, JP -> Singapore, SG",0,0,0,0.052806865,0
+ORD-7FF1958A,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-0D44CD02,"Shanghai, CN -> Los Angeles, US",0,0,0,0.020409437,0
+ORD-3C8CCE17,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-CC29ECC3,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-B5C0E291,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-8A0EAEEA,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-7EFE462F,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-C4147D14,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-50A99A41,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-FC81FBF2,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-176709C6,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-61E1045C,"Santos, BR -> Shanghai, CN",0,0,0,0.020409437,0
+ORD-04B91E31,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-C3AFC349,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-4E5BA154,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-B924EB0A,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-B666DE75,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-C52DF3CA,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-E8DB95B5,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-A6436EE3,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-7E8021C8,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-A4FC66D6,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-4C0043AB,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-4832CA34,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-B25E963F,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-AB85A647,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-31C913AF,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-8D6F5FDF,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-1BFF7B54,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01839363,0
+ORD-178EA9CD,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-39BBC4C0,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01839363,0
+ORD-EBC1AE8C,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-54A40D96,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-5A5A0C05,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-E04E4D3F,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-27CDA639,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-F3960FB9,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-79F2C991,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-A3215294,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-F878F5E1,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-E7830CBF,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-2F779F2D,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-A9ABBEE0,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01720351,0
+ORD-C9597F2D,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-913F3BA7,"Tokyo, JP -> Singapore, SG",0,0,0,0.052806865,0
+ORD-9D417C0E,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-3B5E0382,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-490EF2DB,"Shanghai, CN -> Los Angeles, US",0,1,1,0.98417073,1
+ORD-129A1D27,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-518188FB,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01720351,0
+ORD-20D90AA6,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-B21D60F3,"Tokyo, JP -> Singapore, SG",0,0,0,0.052806865,0
+ORD-EA106A9F,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-A3EE0900,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-46E2DCAA,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-C6B3CB93,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-84BF8ED7,"Santos, BR -> Shanghai, CN",0,0,0,0.02014659,0
+ORD-2137715A,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-77502232,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-B0E4D7D0,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-391896E2,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-EA004305,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-A8A2D2D9,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-61C21D32,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-2462883F,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-7A2C1D61,"Hamburg, DE -> New York, US",0,0,0,0.017782647,0
+ORD-411FEAF0,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-5D76DA83,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-02BAF523,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-2DF334F3,"Hamburg, DE -> New York, US",0,0,0,0.017782647,0
+ORD-81D4B864,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-E31DDF9B,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.026775377,0
+ORD-2536028C,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-76C3F6C4,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-CADFB2ED,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01720351,0
+ORD-293A10A0,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-D3A0F200,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-6065D5C2,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-4D40CE9C,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-3BE830DE,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-AE2DC05E,"Shanghai, CN -> Los Angeles, US",0,0,0,0.044303406,0
+ORD-4BBF9FFE,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-3935A7B1,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-BB8C5154,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-65C8A44A,"Santos, BR -> Shanghai, CN",0,0,0,0.017543871,0
+ORD-D9521EA8,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-D7722A41,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-28BFE182,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-A79EFE36,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-160B6BB1,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-6498FFE7,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-BF0C1B30,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-ED71DD53,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019982057,0
+ORD-E5DC4A9A,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-0C4D44BF,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-328ADB9D,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-4AF74817,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019982057,0
+ORD-040F0822,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.026775377,0
+ORD-B9C372E3,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-83FAF6E3,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-23BB5B7F,"Santos, BR -> Shanghai, CN",0,0,0,0.020409437,0
+ORD-96C76244,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-006F32F6,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-07B6E370,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-FAF6BD12,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-D35FF7B1,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-0C15695A,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-C25B1699,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-7E9F56E8,"Shanghai, CN -> Los Angeles, US",0,0,0,0.044303406,0
+ORD-D4D527EE,"Santos, BR -> Shanghai, CN",0,0,0,0.01839363,0
+ORD-00562A55,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-037E2EBB,"Santos, BR -> Shanghai, CN",0,0,0,0.01839363,0
+ORD-24AA00CD,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-DAA839DD,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-72E80BEC,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-3EFC7EA9,"Santos, BR -> Shanghai, CN",0,0,0,0.02014659,0
+ORD-6DA0EE1C,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-E8CD7BBC,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-C5AEE071,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-5F777971,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-E500FCE6,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-A974F045,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-665730AC,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-38BC8242,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-0ECA859A,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-F1EDD0B6,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019616107,0
+ORD-E74FC795,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-F94C6910,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-861BF0BA,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-C02029DF,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-C009F3D2,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-126A5CBC,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-7D44AAAB,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01720351,0
+ORD-90B90D23,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-EC0A62B5,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-0F5FF8BB,"Hamburg, DE -> New York, US",0,0,0,0.017782647,0
+ORD-48FC279D,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-0CCF1D6B,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.017543871,0
+ORD-8EE90F37,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-1A543E40,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-31C2835E,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-E93AD938,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-6A3D4E22,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-2E325182,"Hamburg, DE -> New York, US",1,0,1,0.8662001,1
+ORD-47E1EF92,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-8658720D,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-6F4422DD,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-C4A03AEF,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-19DC5E71,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-8CA70957,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-A2D40A8B,"Santos, BR -> Shanghai, CN",0,0,0,0.027361363,0
+ORD-C9A2BD7B,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-A8E68D61,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-599642D6,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.02014659,0
+ORD-450EE44C,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-16C2BCD6,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-24E8B993,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-463F3374,"Tokyo, JP -> Singapore, SG",0,0,0,0.023327764,0
+ORD-63FC44E3,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-4DD4D3BD,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-B782086D,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-EE1A9E77,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-8F05A2AD,"Hamburg, DE -> New York, US",0,0,0,0.021406079,0
+ORD-AFC788E7,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-1702F9C2,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-1579DA0F,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-793F09AC,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-1E893B69,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-4BB6E521,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-D87B3C8C,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-C267EC26,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-5601BACB,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-E4C7D777,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-5785418F,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-1A6AF843,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-397CE583,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-9205FBE9,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-B3B0F790,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-A14D0407,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-FFBE2DCA,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019616107,0
+ORD-CC2C08A7,"Santos, BR -> Shanghai, CN",0,0,0,0.02784407,0
+ORD-94EA0061,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-66085F6D,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-B8A9EFA2,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-D6E2DCBE,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-31C2E917,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-9DEBF348,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-4E1DBC3B,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-D64F9F4E,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-6D66DFBA,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-05CCC5BB,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-61A996CE,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01720351,0
+ORD-9F6DE177,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-A239C88F,"Hamburg, DE -> New York, US",0,0,0,0.021406079,0
+ORD-DA3CD0F4,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-88109B53,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-E13517EE,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-BB4D5771,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-A5042604,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-6BD6FDF7,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-C2419118,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-C656BAB8,"Santos, BR -> Shanghai, CN",0,0,0,0.01720351,0
+ORD-F09386E8,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-069F8C18,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-CA9708B6,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-1C3C513A,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-A66DD62D,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-825BF346,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-443791AB,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-8EA4EE9B,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-CDE898F0,"Tokyo, JP -> Singapore, SG",0,0,0,0.023327764,0
+ORD-D8E5F95C,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-A5D5E35C,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-B53ED64D,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-7E8D830C,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-9FAC3704,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-47A033F1,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-8D482655,"Santos, BR -> Shanghai, CN",0,0,0,0.01839363,0
+ORD-13C0F697,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.026775377,0
+ORD-74842FAF,"Santos, BR -> Shanghai, CN",0,0,0,0.02014659,0
+ORD-DB1CE633,"Tokyo, JP -> Singapore, SG",0,0,0,0.052806865,0
+ORD-820F2466,"Santos, BR -> Shanghai, CN",0,0,0,0.01839363,0
+ORD-EE618D58,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-C6FA62CD,"Hamburg, DE -> New York, US",0,0,0,0.542687,1
+ORD-7AA714F6,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-DB4DD349,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-386594B0,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-284BEA96,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-97ACF830,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-F0BF2E8A,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-677B0194,"Hamburg, DE -> New York, US",0,0,0,0.045155294,0
+ORD-3F7BD166,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-61470CE8,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-2DF61C51,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-64947CE7,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-F70949CB,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-37516107,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-EAE61715,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-9105425B,"Shanghai, CN -> Los Angeles, US",0,0,0,0.056323465,0
+ORD-BE5471CA,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-2E192EF6,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-4398345E,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-E0613CBA,"Shanghai, CN -> Los Angeles, US",0,0,0,0.020409437,0
+ORD-BB108230,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-6A6A6554,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-F642A4E7,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-292EDF75,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-3B9EF36E,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-7713468B,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-E31653A2,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-F80D4C13,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-30A6F889,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-BFE7D6B4,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-10CACA54,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-236DBD59,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-3E4A6ECE,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.02014659,0
+ORD-69E0B603,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-5572221F,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-C2CD0169,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-8A840F94,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-6431EC9D,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-AFA08FB3,"Santos, BR -> Shanghai, CN",0,0,0,0.03254083,0
+ORD-399EB616,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-7B4C5B93,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-5DAD8401,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-14DC5EC9,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019982057,0
+ORD-D79300E2,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-809A14D0,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-90D3ED81,"Tokyo, JP -> Singapore, SG",0,0,0,0.023327764,0
+ORD-58C6BADD,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-E215A4A5,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-E1AAE4E8,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-890A3E1F,"Santos, BR -> Shanghai, CN",0,0,0,0.020409437,0
+ORD-30AA10D9,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-94E6442F,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019982057,0
+ORD-60DAB9C4,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-649781E7,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-1C6EB015,"Shanghai, CN -> Los Angeles, US",0,0,0,0.02014659,0
+ORD-2F3F1216,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-9612CED6,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.017543871,0
+ORD-47983C0D,"Santos, BR -> Shanghai, CN",0,0,0,0.020409437,0
+ORD-BDD42E6D,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-9D75A166,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-2CBABD19,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-D56BED55,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-7D72E72C,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019982057,0
+ORD-9469714C,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-92EFB46A,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-9A3B73AF,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-7E66F3A6,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-1A2162E9,"Tokyo, JP -> Singapore, SG",0,0,0,0.074149,0
+ORD-CF7E7C64,"Hamburg, DE -> New York, US",0,0,0,0.021406079,0
+ORD-5002D490,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.02014659,0
+ORD-A3CAF84F,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-D799952A,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-06F92AF4,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-4639B032,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-A5A7093D,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-30B163A0,"Santos, BR -> Shanghai, CN",0,0,0,0.027361363,0
+ORD-7126EFEB,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019982057,0
+ORD-84E548E3,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01839363,0
+ORD-6036FC6D,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-8716E5A0,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-C482A918,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-AADA79E0,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-DA67117B,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-330B9E08,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01720351,0
+ORD-D9BE68AE,"Shanghai, CN -> Los Angeles, US",0,0,0,0.020409437,0
+ORD-FA7F9C07,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-2E3F906C,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019982057,0
+ORD-FB37ECD2,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-0F7302DB,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-7AE816B2,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-10590AAE,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-E13E6300,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-0697FE29,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-239630C0,"Hamburg, DE -> New York, US",0,0,0,0.021406079,0
+ORD-054DDDA5,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-7BEB2105,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-1FC30BDA,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-37A9BFB0,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.054211397,0
+ORD-1CF514DC,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-62AE329A,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-D43D4C94,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-BB33A911,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-9DA9EC49,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-C55A1206,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-DCF782E2,"Santos, BR -> Shanghai, CN",0,0,0,0.019756747,0
+ORD-A867E39A,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-A4CCEAEC,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01720351,0
+ORD-D15C38C4,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-53A32EE2,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-2FDD99E2,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-E981BAC0,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-D2A2E0D1,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-C9466692,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-2E954EE8,"Shanghai, CN -> Los Angeles, US",0,0,0,0.045155294,0
+ORD-2DC08735,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-4422A423,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-263B2253,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-B893D2CD,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-0A14432E,"Hamburg, DE -> New York, US",0,0,0,0.045155294,0
+ORD-80B3D66A,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-7A2DB3C2,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-7C9AF5D7,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-95018708,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-7B263F99,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-44811386,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-BB06DC7B,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-63D1E0C9,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-EFF50490,"Shanghai, CN -> Los Angeles, US",0,0,0,0.020409437,0
+ORD-68993266,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-690A1320,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-36A22D0D,"Santos, BR -> Shanghai, CN",1,0,1,0.51152605,1
+ORD-4F0BEA70,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-B87A2534,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-5FA11A88,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-6639590A,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-C0CD2F29,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-ADE670B0,"Shanghai, CN -> Los Angeles, US",0,0,0,0.020409437,0
+ORD-93E44D7A,"Tokyo, JP -> Singapore, SG",0,0,0,0.052806865,0
+ORD-7C489729,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-D985C092,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.026775377,0
+ORD-325D6236,"Tokyo, JP -> Singapore, SG",0,0,0,0.020322606,0
+ORD-336817E9,"Hamburg, DE -> New York, US",0,0,0,0.045155294,0
+ORD-0D09D439,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-3B91DAE9,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-1AFA88AD,"Santos, BR -> Shanghai, CN",0,0,0,0.027361363,0
+ORD-C1D7C6A1,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-235ECFE8,"Santos, BR -> Shanghai, CN",0,0,0,0.027361363,0
+ORD-2FE668A7,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-B7E0B249,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-C69CCB7E,"Hamburg, DE -> New York, US",0,0,0,0.021406079,0
+ORD-34BBAC62,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.02014659,0
+ORD-858D51AC,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.018557925,0
+ORD-C00592CB,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-2518DA94,"Tokyo, JP -> Singapore, SG",1,1,1,0.98417073,1
+ORD-E18A57C4,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-564A831D,"Shenzhen, CN -> Rotterdam, NL",1,1,1,0.98417073,1
+ORD-925A31EB,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-5F536A30,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01720351,0
+ORD-6F673D09,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-AC091A13,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.021119695,0
+ORD-DEC4F451,"Tokyo, JP -> Singapore, SG",0,0,0,0.02154273,0
+ORD-2D6B610E,"Hamburg, DE -> New York, US",0,0,0,0.045155294,0
+ORD-13D097A7,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-6151F312,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-046504AB,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-4FCE42FB,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-0EA4C404,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-6B4E3819,"Tokyo, JP -> Singapore, SG",0,0,0,0.023327764,0
+ORD-1EABD5A2,"Santos, BR -> Shanghai, CN",0,0,0,0.01720351,0
+ORD-A5F46638,"Hamburg, DE -> New York, US",1,1,1,0.98417073,1
+ORD-C2675B9D,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-D7AAACAD,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-82EB9B3F,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-723FCBA8,"Santos, BR -> Shanghai, CN",0,0,0,0.03254083,0
+ORD-CAAAD6DA,"Santos, BR -> Shanghai, CN",0,0,0,0.0193093,0
+ORD-AA974A2A,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-CDBE7861,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-515CFAB3,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-CDF841F3,"Shanghai, CN -> Los Angeles, US",0,0,0,0.019756747,0
+ORD-5D2FB1E8,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-61CB7A32,"Tokyo, JP -> Singapore, SG",0,0,0,0.019385504,0
+ORD-56E430CB,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-8EDF3106,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-4B75CBF4,"Hamburg, DE -> New York, US",1,0,1,0.8662001,1
+ORD-9C4D1CCC,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01839363,0
+ORD-7A1B10D0,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019616107,0
+ORD-8A4EDCF5,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-5D07CCB4,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.01740022,0
+ORD-A8B5A374,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.01740022,0
+ORD-DBDDBC67,"Shanghai, CN -> Los Angeles, US",0,0,0,0.0193093,0
+ORD-D37BCEA7,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-A4EA8B8B,"Santos, BR -> Shanghai, CN",1,1,1,0.98417073,1
+ORD-1B0FF1AB,"Santos, BR -> Shanghai, CN",0,0,0,0.027361363,0
+ORD-62E63A82,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-65B4D6A7,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.019756747,0
+ORD-E7DF3972,"Hamburg, DE -> New York, US",0,0,0,0.020420052,0
+ORD-1546E8A3,"Hamburg, DE -> New York, US",0,0,0,0.021406079,0
+ORD-EDE73AA3,"Shanghai, CN -> Los Angeles, US",1,1,1,0.98417073,1
+ORD-9A89E0D6,"Tokyo, JP -> Singapore, SG",0,0,0,0.022255234,0
+ORD-5C8D0114,"Mumbai, IN -> Felixstowe, UK",1,1,1,0.98417073,1
+ORD-6EC18771,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-E2DDF346,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-5D041B59,"Mumbai, IN -> Felixstowe, UK",0,0,0,0.019756747,0
+ORD-ABBE8686,"Santos, BR -> Shanghai, CN",0,0,0,0.02014659,0
+ORD-DB9702DF,"Santos, BR -> Shanghai, CN",0,0,0,0.02014659,0
+ORD-EFDE94FF,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-C6F9476E,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-75F103A9,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-29E076B8,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.02014659,0
+ORD-3C51F6A8,"Santos, BR -> Shanghai, CN",0,0,0,0.01740022,0
+ORD-E6E4FD74,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-0582842D,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-63AC22DC,"Shanghai, CN -> Los Angeles, US",0,0,0,0.01740022,0
+ORD-8D533EF6,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-59B9EB21,"Hamburg, DE -> New York, US",0,0,0,0.020686382,0
+ORD-2F132A82,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0
+ORD-A1109FD8,"Shanghai, CN -> Los Angeles, US",0,0,0,0.02014659,0
+ORD-77393BD7,"Shenzhen, CN -> Rotterdam, NL",0,0,0,0.018557925,0
+ORD-DAEE9CDE,"Hamburg, DE -> New York, US",0,0,0,0.018643744,0

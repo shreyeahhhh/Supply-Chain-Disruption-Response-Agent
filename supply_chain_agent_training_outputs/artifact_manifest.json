@@ -1,0 +1,38 @@
+{
+  "bundle_version": "v3_artifact_contract",
+  "created_at_utc": "2026-10-02T22:35:18.807350+00:00",
+  "training_data_sha256": "c660cb96deafd615e377f1e4c32dcc4747b683a6b475533b843654073e4b31c0",
+  "training_library_versions": {
+    "python": "3.13.7",
+    "numpy": "2.3.2",
+    "pandas": "2.3.2",
+    "scikit_learn": "1.8.0",
+    "xgboost": "3.2.0",
+    "joblib": "1.5.3"
+  },
+  "files": {
+    "knowledge_base/mitigation_playbook.txt": "5723c95c0603a47473edd6c33f6330c6a8582a37993db12df488b19f8d6927f6",
+    "models/active_exception_detector.pkl": "c7f54a9a65d1c70674e23e54b9e6b47bdfa33089630aefd9ab700d2c4d28a725",
+    "models/cost_predictor.pkl": "dbba45b274fd479a595f51427ee1161cafd2b9b1e59c398dd06603e122457968",
+    "models/cost_predictor_enhanced.pkl": "a716407912512e7c93b1e4de3244648beff3124a815652b0c73b8937c831d73c",
+    "models/disruption_classifier.pkl": "33e6d4c11f5d1825199738f91b2cf98ce1c53aae5af503c6f9facdb5076f827b",
+    "models/disruption_classifier_base_xgb.pkl": "ad1b738cbf73961ade4b8685cc7a7f53c5bff6d9bc43ca59f6fe8e92c7cc2a5f",
+    "models/disruption_classifier_calibrated.pkl": "33e6d4c11f5d1825199738f91b2cf98ce1c53aae5af503c6f9facdb5076f827b",
+    "models/feature_config.json": "8e705f4a461365bbae15018d1d9e51ba24d1d7d7341b312450dc36407abd8b89",
+    "reports/active_exception_feature_importance.csv": "ad30079b0bfac3978ba1ebb403e301a55e0d96282cf50121278e0d37f01d35c7",
+    "reports/active_exception_final_test_predictions.csv": "f7da28495cf29ebb0653cd85a6506a4bdc3094c1b6ec584edd4e5563339a6d94",
+    "reports/agent_compatible_cost_action_mode_diagnostics.csv": "8ee98e3d6cdc4602c4f1d24f9e76fc47c8772378575615af28ab5958831eab14",
+    "reports/agent_compatible_cost_feature_importance.csv": "05b9195cb1ff423554bd4e349958f45fee5337559bca0f30b1aa8d0492f0d413",
+    "reports/agent_compatible_cost_final_test_predictions.csv": "30b8813c1c389df8abbd7dd59b4d3befb16ff10232afb8d47656c535eceed10d",
+    "reports/classifier_candidate_selection_validation_only.csv": "0db9b84aa0a68de3102737efe320ff27d4465fad8c68d86a9846da085c570229",
+    "reports/classifier_feature_importance.csv": "161d462556e4c5e996ccbb8f239a9b011232bfbdc50129eec4039bc8c0f69363",
+    "reports/classifier_final_test_predictions.csv": "f017be7d39b9a34a6cec6924bd194e2d5e55f8a325e4d22447e8adae3b93817a",
+    "reports/classifier_validation_threshold_sweep.csv": "04dfc23f7f1e3791bb72e1417544c0b155374a3873292e8ff1f81c8f5c84c7fd",
+    "reports/data_quality_report.json": "93973ad0477ada04184d79523a3898f10c6e4063e1732326c48d15472ad818d5",
+    "reports/enhanced_cost_action_mode_diagnostics.csv": "badd30073cce07346cca4ff414a7f922341db7b23f5b394107e52a900a2ddb11",
+    "reports/enhanced_cost_feature_importance.csv": "a5e7e4531ae8be489af493f909769002a05008ccc194a9cfaee4f15cae1c5756",
+    "reports/enhanced_cost_final_test_predictions.csv": "9c692cb777498fa2c7fb80e1d07a16c617e1dde135d9fd93fdf63eb47eca6d79",
+    "reports/metrics.json": "cda56051bfe82b843c13c6cb236a2c4d60c5b4f42f4a20f9703c38798e625f3b",
+    "reports/metrics_summary.csv": "ef36796b3fce62e531b609cb2f23caaea0a7856d0f36b2059846c42cb9c376e0"
+  }
+}

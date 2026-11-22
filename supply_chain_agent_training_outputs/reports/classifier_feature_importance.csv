@@ -1,0 +1,27 @@
+feature,importance
+lane_disruption_rate,0.061414823
+route_risk_score,0.06104359
+route_Commodity,0.060359
+route_Suez,0.057909068
+route_Intra-Asia,0.057386667
+product_Pharmaceuticals,0.049071576
+geo_weather_interaction,0.047945574
+product_criticality,0.044995025
+Scheduled_Lead_Time_Days,0.044302236
+order_month,0.04418285
+Inflation_Rate_Pct,0.04302209
+composite_risk_score,0.04209925
+order_quarter,0.041356277
+lead_time_buffer,0.04123289
+product_Auto Parts,0.03871505
+Weather_Severity_Index,0.036887072
+route_Atlantic,0.03615772
+Geopolitical_Risk_Index,0.035537202
+is_typhoon_season,0.034025256
+product_Perishable Foods,0.03240775
+mode_Sea,0.03130983
+route_Pacific,0.028891794
+is_lunar_new_year_window,0.023406962
+product_Semiconductors,0.006340501
+mode_Air,0.0
+is_peak_shipping,0.0

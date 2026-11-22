@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+.env
+*.log
+.cache/
+.huggingface/
+sentence_transformers/
+notebooks/
+*.md
+.git/
+.gitignore

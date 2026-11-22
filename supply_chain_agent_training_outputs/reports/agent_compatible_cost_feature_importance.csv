@@ -1,0 +1,12 @@
+feature,importance
+mode_Sea,0.49931532
+mode_Air,0.2772638
+Scheduled_Lead_Time_Days,0.113282345
+Geopolitical_Risk_Index,0.020232296
+geo_weather_interaction,0.015510258
+Weather_Severity_Index,0.013363928
+product_criticality,0.012831356
+route_Atlantic,0.012505041
+route_Suez,0.012022224
+route_Pacific,0.011983892
+route_risk_score,0.011689528

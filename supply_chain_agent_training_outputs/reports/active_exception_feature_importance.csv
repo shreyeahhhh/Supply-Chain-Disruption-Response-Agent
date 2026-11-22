@@ -1,0 +1,15 @@
+feature,importance
+delivery_status_late,0.49335206
+observed_delay_days,0.39674294
+raw_lead_time_delta_days,0.07720885
+lead_time_buffer,0.016839119
+route_Suez,0.004541149
+route_Intra-Asia,0.004292296
+Actual_Lead_Time_Days,0.0034901781
+Scheduled_Lead_Time_Days,0.0027742581
+route_Atlantic,0.0007591481
+delay_ratio,0.0
+mode_Air,0.0
+mode_Sea,0.0
+route_Pacific,0.0
+route_Commodity,0.0

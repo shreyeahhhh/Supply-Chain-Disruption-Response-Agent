@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+*.key
+kaggle.json
+
+# Logs
+*.log
+
+# Local caches
+.pytest_cache/
+.cache/
+.huggingface/
+sentence_transformers/
+
+# FAISS indexes can be rebuilt locally
+supply_chain_agent_training_outputs/knowledge_base/faiss_index/
+
+
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Generated run output and feedback records (re-create with run_demo.py / the feedback endpoint)
+demo_output/
+artifact_backups/
+supply_chain_agent_training_outputs/outcomes/
+*.tmp

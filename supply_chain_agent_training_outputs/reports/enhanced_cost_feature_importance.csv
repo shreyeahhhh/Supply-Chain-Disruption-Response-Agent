@@ -1,0 +1,29 @@
+feature,importance
+mode_Air,0.31258544
+Order_Weight_Kg,0.15440083
+mode_Sea,0.072225034
+Scheduled_Lead_Time_Days,0.07214707
+Base_Lead_Time_Days,0.061642826
+Geopolitical_Risk_Index,0.044879716
+geo_weather_interaction,0.020574989
+route_Intra-Asia,0.019449914
+route_Suez,0.019299157
+Weather_Severity_Index,0.01844373
+route_risk_score,0.017550353
+lead_time_buffer,0.017090503
+product_Semiconductors,0.015376927
+is_peak_shipping,0.013374631
+route_Commodity,0.01324321
+product_criticality,0.012437734
+product_Textiles,0.010465932
+is_lunar_new_year_window,0.010461705
+product_Raw Materials,0.010428637
+order_month,0.010126278
+product_Consumer Electronics,0.009992843
+route_Pacific,0.009964613
+product_Auto Parts,0.009838985
+product_Pharmaceuticals,0.009248432
+order_quarter,0.009208362
+is_typhoon_season,0.008907418
+route_Atlantic,0.008460261
+product_Perishable Foods,0.008174504
