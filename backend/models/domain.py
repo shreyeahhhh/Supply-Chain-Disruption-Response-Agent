@@ -11,7 +11,8 @@ from __future__ import annotations
 import json
 from datetime import date, datetime
 from enum import Enum
-from typing import Annotated, Any
+from functools import lru_cache
+from typing import Annotated, Any, get_args, get_origin
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
@@ -64,12 +65,11 @@ def to_db_row(model: BaseModel, *, exclude: tuple[str, ...] = (), extra: dict[st
     not columns of the target table; ``extra`` adds columns (e.g. a parent key).
     """
     row: dict[str, Any] = {}
+    json_fields = _container_fields(type(model))
     for name, value in model:
         if name in exclude:
             continue
-        if isinstance(value, (list, tuple, dict)) or (
-            value is None and name in _JSON_FIELDS
-        ):
+        if name in json_fields:
             row[f"{name}_json"] = None if value is None else json.dumps(
                 _plain(value), sort_keys=True, separators=(",", ":")
             )
@@ -100,10 +100,19 @@ def from_db_row(model_cls: type[BaseModel], row: dict[str, Any], *, extra: dict[
     return model_cls.model_validate({k: v for k, v in data.items() if k in fields})
 
 
-# Optional container fields that map to *_json columns even when None.
-_JSON_FIELDS = frozenset(
-    {"detail", "scope_supplier_ids", "scope_modes", "rate_limit_headers"}
-)
+def _is_container(annotation: Any) -> bool:
+    origin = get_origin(annotation)
+    if origin in (list, tuple, dict):
+        return True
+    if annotation in (list, tuple, dict):
+        return True
+    return any(_is_container(arg) for arg in get_args(annotation)) if origin is not None else False
+
+
+@lru_cache(maxsize=None)
+def _container_fields(model_cls: type[BaseModel]) -> frozenset[str]:
+    """Fields whose declared type is (optionally) a list/tuple/dict: stored as ``<field>_json``."""
+    return frozenset(name for name, info in model_cls.model_fields.items() if _is_container(info.annotation))
 
 
 def _plain(value: Any) -> Any:
@@ -623,6 +632,18 @@ class ManagerDecision(_Model):
             if self.grants_new_budget != grants:
                 raise ValueError("exactly retry_retrieval and regenerate grant a new budget")
         return self
+
+
+class ReviewConsultation(_Model):
+    """Domain Expert consultation during manual review (BRD §4/§6). Advisory only:
+    the Supply-Chain Manager (``recorded_by``) remains the decision-maker."""
+
+    run_id: RunId
+    review_seq: PositiveInt
+    consulted_user_id: EntityId
+    recorded_by: EntityId
+    notes: Rationale
+    consulted_at: AwareDatetime
 
 
 class ScenarioSelection(_Model):

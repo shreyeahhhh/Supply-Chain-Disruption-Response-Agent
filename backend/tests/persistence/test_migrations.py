@@ -20,7 +20,7 @@ EXPECTED_TABLES = {
     "run_errors", "retrieved_evidence", "evidence_assessments", "generation_budgets", "generation_attempts",
     "response_scenarios", "scenario_actions", "constraint_results", "evidence_checks", "scenario_evidence",
     "comparisons", "manual_review_cases", "manager_decisions", "scenario_selections", "reports",
-    "schema_migrations",
+    "schema_migrations", "review_consultations",
 }
 
 
@@ -30,13 +30,13 @@ def objects(conn, kind):
 
 def test_fresh_database_gets_full_schema(tmp_path):
     conn = connect(tmp_path / "app.db")
-    assert apply_migrations(conn) == [1]
+    assert apply_migrations(conn) == [1, 2]
     assert objects(conn, "table") == EXPECTED_TABLES
     assert "chunk_tags" in objects(conn, "view")
     assert {"one_active_index", "one_open_review_per_run"} <= objects(conn, "index")
     assert len(objects(conn, "trigger")) >= 60
-    assert current_version(conn) == 1
-    row = conn.execute("SELECT version, name, sha256 FROM schema_migrations").fetchone()
+    assert current_version(conn) == 2
+    row = conn.execute("SELECT version, name, sha256 FROM schema_migrations WHERE version = 1").fetchone()
     assert (row[0], row[1]) == (1, "initial_schema") and row[2] == discover()[0].sha256
     conn.close()
 
@@ -47,7 +47,7 @@ def test_reapplying_is_a_no_op(tmp_path):
     before = conn.execute("SELECT COUNT(*) FROM sqlite_master").fetchone()[0]
     assert apply_migrations(conn) == []
     assert conn.execute("SELECT COUNT(*) FROM sqlite_master").fetchone()[0] == before
-    assert conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0] == 1
+    assert conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0] == 2
     conn.close()
 
 
@@ -57,7 +57,7 @@ def test_persisted_across_reconnect(tmp_path):
     apply_migrations(conn)
     conn.close()
     conn = connect(path)
-    assert apply_migrations(conn) == [] and current_version(conn) == 1
+    assert apply_migrations(conn) == [] and current_version(conn) == 2
     conn.close()
 
 
@@ -76,14 +76,14 @@ def test_modified_applied_migration_is_detected(tmp_path):
 def test_failed_migration_rolls_back_completely(tmp_path):
     mig_dir = tmp_path / "migrations"
     shutil.copytree(MIGRATIONS_DIR, mig_dir)
-    (mig_dir / "0002_broken.sql").write_text(
+    (mig_dir / "0003_broken.sql").write_text(
         "CREATE TABLE half_done (x INTEGER) STRICT;\nTHIS IS NOT SQL;\n", encoding="utf-8")
     conn = connect(tmp_path / "app.db")
     with pytest.raises(MigrationError):
         apply_migrations(conn, mig_dir)
     assert "half_done" not in objects(conn, "table")
-    assert current_version(conn) == 1  # 0001 committed, 0002 rolled back
-    assert conn.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0] == 1
+    assert current_version(conn) == 2  # 0001-0002 committed, 0003 rolled back
+    assert conn.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0] == 2
     conn.close()
 
 
