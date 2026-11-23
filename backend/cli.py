@@ -1,10 +1,11 @@
 """Administrator CLI (local).
 
-    python cli.py ingest   # validate, register and index the approved knowledge pack (backend/knowledge_pack)
+    python cli.py seed-db [--data-dir DIR] [--dry-run]   # import master data CSVs (all-or-nothing)
+    python cli.py ingest                                # validate, register and index the approved knowledge pack
 
-Ingestion requires the approving Domain Expert to exist in the users table (master data import
-is T8; until then load users with the test loader or the repositories). Test-only fixture packs
-can never be ingested from this CLI.
+Run ``seed-db`` first: ingestion requires the approving Domain Expert to exist in the users table.
+``seed-db`` exits non-zero with a row-level report and leaves the database unchanged when any
+record is invalid (plan A17). Test-only fixture packs can never be ingested from this CLI.
 """
 
 from __future__ import annotations
@@ -17,10 +18,34 @@ from config.settings import get_settings
 from persistence.database import Database
 from persistence.repositories import Repositories
 from services.embedding_service import SentenceTransformerEmbedder
+from services.case_data_service import KnowledgeReferences, MasterDataImportError, import_master_data
 from services.errors import KnowledgeError
 from services.ingestion_service import IngestionService, KnowledgeSource
 
 PACK_MANIFEST = Path(__file__).resolve().parent / "knowledge_pack" / "manifest.json"
+DATA_DIR = Path(__file__).resolve().parent / "data"
+
+
+def cmd_seed_db(args: argparse.Namespace) -> int:
+    settings = get_settings()
+    references = KnowledgeReferences.from_manifests([PACK_MANIFEST])
+    db = Database.open(settings.app_db_path)
+    try:
+        report = import_master_data(Repositories.create(db), args.data_dir, references, dry_run=args.dry_run)
+    except MasterDataImportError as exc:
+        print(f"seed-db failed: {exc}", file=sys.stderr)
+        for issue in exc.issues:
+            print(f"  - {issue}", file=sys.stderr)
+        return 1
+    finally:
+        db.close()
+    if report.dry_run:
+        print("validation passed (dry run, nothing written): "
+              + ", ".join(f"{k}={v}" for k, v in report.rows_read.items()))
+        return 0
+    for group, counts in report.counts.items():
+        print(f"{group:<18}: inserted {counts['inserted']}, already present {counts['already_present']}")
+    return 0
 
 
 def cmd_ingest(_: argparse.Namespace) -> int:
@@ -45,6 +70,10 @@ def cmd_ingest(_: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Supply Chain Disruption Response Agent administration")
     sub = parser.add_subparsers(dest="command", required=True)
+    seed = sub.add_parser("seed-db", help="import master data CSVs (all-or-nothing)")
+    seed.add_argument("--data-dir", type=Path, default=DATA_DIR)
+    seed.add_argument("--dry-run", action="store_true", help="validate only; write nothing")
+    seed.set_defaults(func=cmd_seed_db)
     sub.add_parser("ingest", help="index the approved knowledge pack").set_defaults(func=cmd_ingest)
     args = parser.parse_args(argv)
     return args.func(args)
