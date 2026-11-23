@@ -33,6 +33,7 @@ from services.errors import GenerationPreconditionError, ModelOutputError, Model
 from services.evidence_validator import EvidenceIndex, supporting_chunks
 from services.llm_service import GroqStructuredClient, LlmCallResult
 from services.scenario_calculator import ProposalInput
+from services.scenario_identity import first_occurrences, proposal_identity
 
 SCHEMA_NAME = "ScenarioProposalSet"
 
@@ -174,11 +175,11 @@ class ScenarioGenerator:
             try:
                 result = self.llm.complete_json(messages, schema, schema_name=SCHEMA_NAME, deadline=deadline)
                 wire = validate_proposals(result.parsed, pctx)
-                _require_distinct(wire)
-                proposals = [ProposalInput.from_wire(s) for s in wire.scenarios]
+                keep, notes = _distinct_plans(wire)
+                proposals = [ProposalInput.from_wire(wire.scenarios[i]) for i in keep]
                 return GenerationResult(proposals=proposals, raw=result.parsed, llm=result, reasks=reasks,
                                         evidence_chunk_count=len(allowed["chunk_ids"]), allowed=allowed,
-                                        validation_errors=errors)
+                                        validation_errors=errors + notes)
             except (ProposalValidationError, ModelOutputError) as exc:
                 problems = exc.errors if hasattr(exc, "errors") else [str(exc)]
                 errors.extend(problems)
@@ -191,14 +192,23 @@ class ScenarioGenerator:
                     + "\nReturn a corrected ScenarioProposalSet that follows every rule.")}]
 
 
-def _require_distinct(wire) -> None:
-    keys = []
-    for scenario in wire.scenarios:
-        key = (scenario.use_on_hand_units,
-               tuple(sorted((a.supplier_id, a.quantity, a.logistics_option_id) for a in scenario.actions)))
-        keys.append(key)
-    if len(set(keys)) != len(keys):
-        raise ProposalValidationError(["scenarios must be distinct (two scenarios have identical actions)"])
+def _distinct_plans(wire) -> tuple[list[int], list[str]]:
+    """Keep the first proposal of each canonical plan (services.scenario_identity); drop equivalent repeats.
+
+    Splitting a leg (600 = 300 + 300) or reordering actions does not make a new plan. If fewer than two distinct
+    plans remain, the output does not meet the BRD minimum of two scenarios: ProposalValidationError (one re-ask,
+    then ModelOutputError -> manual review). Dropped repeats are recorded as notes on the attempt.
+    """
+    keys = [proposal_identity(s) for s in wire.scenarios]
+    keep, duplicates = first_occurrences(keys)
+    if len(keep) < 2:
+        raise ProposalValidationError([
+            f"scenarios must be distinct plans: {len(wire.scenarios)} proposals describe only {len(keep)} plan(s) "
+            "once quantities are combined per supplier and logistics option (reordering actions or splitting a "
+            "quantity does not create a new scenario)"])
+    notes = [f"dropped proposal {wire.scenarios[d].proposal_key!r}: same plan as {wire.scenarios[o].proposal_key!r}"
+             for d, o in sorted(duplicates.items())]
+    return keep, notes
 
 
 def record_generation_outcome(repos: Repositories, attempt: GenerationAttempt, *,

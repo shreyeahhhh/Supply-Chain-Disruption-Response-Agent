@@ -260,20 +260,24 @@ class WorkflowNodes:
                            "supporting_chunk_ids": list(e.supporting_chunk_ids), "failure_reason": e.failure_reason}
                           for e in v.evidence.checks]
         feasible = av.feasible_ids
+        distinct = av.distinct_feasible_ids  # equivalent plans count once (services.scenario_identity)
         update = {"scenarios": scenarios, "constraint_results": results, "evidence_checks": ev_checks,
                   "feasible_scenario_ids": feasible,
-                  "_event_detail": {"feasible": len(feasible), "scenarios": len(scenarios)}}
-        decision = next_step(len(feasible), attempt, self._max_attempts(state))  # T6 rule
+                  "_event_detail": {"feasible": len(feasible), "distinct_feasible": len(distinct),
+                                    "scenarios": len(scenarios)}}
+        decision = next_step(len(distinct), attempt, self._max_attempts(state))  # T6 rule on distinct plans
         if decision == NextStep.RISK_COMPARISON:
             return {"route": "ok", **update}
         if decision == NextStep.REGENERATE:
             feedback = list(state["generation_feedback"]) + [{
                 "source": GenerationTrigger.AUTO_RETRY_INSUFFICIENT_FEASIBLE.value, "budget_seq": budget,
-                "attempt_in_budget": attempt, "feasible_count": len(feasible), "scenarios": av.feedback()}]
+                "attempt_in_budget": attempt, "feasible_count": len(feasible),
+                "distinct_feasible_count": len(distinct), "scenarios": av.feedback()}]
             return {"route": "regenerate", **update, "generation_feedback": feedback,
                     "pending_generation_trigger": GenerationTrigger.AUTO_RETRY_INSUFFICIENT_FEASIBLE.value}
         return to_manual_review(ManualReviewReason.INSUFFICIENT_FEASIBLE_SCENARIOS.value,
-                                {"feasible_count": len(feasible), "budget_seq": budget, "attempt_in_budget": attempt,
+                                {"feasible_count": len(feasible), "distinct_feasible_count": len(distinct),
+                                 "budget_seq": budget, "attempt_in_budget": attempt,
                                  "feedback": av.feedback()}, **update)
 
     # ---- 6. Risk Comparison ------------------------------------------------------------------------------

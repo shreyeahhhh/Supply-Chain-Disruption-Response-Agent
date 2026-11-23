@@ -25,6 +25,7 @@ from services.comparison_service import RankInput
 from services.constraint_service import CheckOutcome, run_checks
 from services.evidence_validator import EvidenceIndex, EvidenceValidation, validate_evidence
 from services.scenario_calculator import ProposalInput, ScenarioFigures, calculate
+from services.scenario_identity import first_occurrences, proposal_identity
 
 MIN_SCENARIOS = 2
 MIN_FEASIBLE = 2
@@ -76,11 +77,32 @@ class AttemptValidation:
         return [s.scenario_id for s in self.scenarios if s.feasible]
 
     @property
+    def distinct_feasible_ids(self) -> list[str]:
+        """Feasible scenarios that are distinct plans (services.scenario_identity); the first of each plan is kept.
+
+        Routing counts these, so equivalent plans (a split quantity, reordered actions) can never make up the
+        BRD minimum of two feasible scenarios. Feasibility of each scenario is unchanged.
+        """
+        feasible = [s for s in self.scenarios if s.feasible]
+        keep, _ = first_occurrences([proposal_identity(s.proposal) for s in feasible])
+        return [feasible[i].scenario_id for i in keep]
+
+    @property
     def meets_minimum(self) -> bool:
-        return len(self.feasible_ids) >= MIN_FEASIBLE
+        return len(self.distinct_feasible_ids) >= MIN_FEASIBLE
 
     def feedback(self) -> list[dict]:
-        return [s.feedback() for s in self.scenarios if not s.feasible]
+        out = [s.feedback() for s in self.scenarios if not s.feasible]
+        distinct = set(self.distinct_feasible_ids)
+        keys = {s.scenario_id: proposal_identity(s.proposal) for s in self.scenarios}
+        for s in self.scenarios:
+            if s.feasible and s.scenario_id not in distinct:
+                same = next(d for d in self.distinct_feasible_ids if keys[d] == keys[s.scenario_id])
+                out.append({"scenario_id": s.scenario_id, "failed_checks": {}, "unsupported_claims": [],
+                            "equivalent_to": same,
+                            "reason": "same plan as another scenario once quantities are combined per supplier "
+                                      "and logistics option; propose a genuinely different plan"})
+        return out
 
 
 def next_step(feasible_count: int, attempt_in_budget: int, max_attempts: int) -> NextStep:
