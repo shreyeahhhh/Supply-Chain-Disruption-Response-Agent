@@ -27,6 +27,7 @@ from persistence.database import Database
 from persistence.repositories import Repositories
 from routers.errors import install_error_handlers
 from routers.health_routes import health_router
+from routers.identity_routes import router as identity_router
 from routers.knowledge_routes import router as knowledge_router
 from routers.workflow_routes import RunLocks, router as workflow_router
 from services.document_qa_service import DocumentQaService
@@ -95,6 +96,7 @@ def create_app(settings: Settings | None = None, *, embedder=None, llm=None,
     )
     install_error_handlers(app)
     app.include_router(health_router)
+    app.include_router(identity_router)
     app.include_router(workflow_router)
     app.include_router(knowledge_router)
     return app

@@ -1,0 +1,6 @@
+.back { display: inline-flex; align-items: center; gap: 4px; margin-bottom: var(--nx-space-3); font-size: var(--nx-fs-sm); font-weight: var(--nx-fw-medium); }
+.badges { display: flex; gap: var(--nx-space-2); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--nx-space-5); align-items: start; }
+.muted { color: var(--nx-text-secondary); font-size: var(--nx-fs-sm); }
+.stageNote { margin-top: var(--nx-space-4); border-top: 1px solid var(--nx-border); }
+@media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }

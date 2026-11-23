@@ -1,0 +1,189 @@
+/**
+ * Pure helpers for the Overview. They only count, filter, order and label values returned by the backend
+ * (GET /runs, GET /runs/{id}/history, GET /knowledge/sources). No business result (feasibility, ranking,
+ * selection, cost) is computed here, and nothing is invented: an empty input gives empty output.
+ */
+import type { KnowledgeSource, RunHistory, RunSummary, WorkflowStatus } from "@/api/types";
+import { nodeLabel, OPEN_STATUSES, SEVERITY_META, STATUS_META, type Severity } from "@/lib/status";
+
+export type Period = "all" | "7d" | "30d";
+
+export interface QueueFilters {
+  status: "all" | "open" | WorkflowStatus;
+  severity: "all" | Severity;
+  supplier: "all" | string;
+  period: Period;
+  search: string;
+  mineOnly: boolean;
+}
+
+export const DEFAULT_FILTERS: QueueFilters = {
+  status: "all", severity: "all", supplier: "all", period: "all", search: "", mineOnly: false,
+};
+
+export function withinPeriod(iso: string, period: Period, now: Date = new Date()): boolean {
+  if (period === "all") return true;
+  const days = period === "7d" ? 7 : 30;
+  return now.getTime() - new Date(iso).getTime() <= days * 86_400_000;
+}
+
+export function filterRuns(runs: RunSummary[], f: QueueFilters, userId: string | null, now?: Date): RunSummary[] {
+  const q = f.search.trim().toLowerCase();
+  return runs.filter((r) => {
+    if (f.mineOnly && r.submitted_by !== userId) return false;
+    if (f.status === "open" && !OPEN_STATUSES.includes(r.status)) return false;
+    if (f.status !== "all" && f.status !== "open" && r.status !== f.status) return false;
+    if (f.severity !== "all" && r.severity !== f.severity) return false;
+    if (f.supplier !== "all" && r.affected_supplier_id !== f.supplier) return false;
+    if (!withinPeriod(r.created_at, f.period, now)) return false;
+    if (q) {
+      const hay = [r.case_id, r.affected_supplier_id, r.affected_supplier_name, r.affected_item_id,
+        r.affected_item_description, r.disruption_type, r.run_id].filter(Boolean).join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+/** Queue order: cases needing action first (by workflow status), then severity, then most recently updated. */
+export function queueOrder(a: RunSummary, b: RunSummary): number {
+  const s = STATUS_META[a.status].order - STATUS_META[b.status].order;
+  if (s !== 0) return s;
+  const sa = a.severity && a.severity in SEVERITY_META ? SEVERITY_META[a.severity as Severity].order : 9;
+  const sb = b.severity && b.severity in SEVERITY_META ? SEVERITY_META[b.severity as Severity].order : 9;
+  if (sa !== sb) return sa - sb;
+  return b.updated_at.localeCompare(a.updated_at);
+}
+
+export function countBy<T extends string>(values: Array<T | null | undefined>): Map<T, number> {
+  const out = new Map<T, number>();
+  for (const v of values) if (v) out.set(v, (out.get(v) ?? 0) + 1);
+  return out;
+}
+
+export function suppliersOf(runs: RunSummary[]): Array<{ id: string; name: string }> {
+  const map = new Map<string, string>();
+  for (const r of runs) {
+    if (r.affected_supplier_id) map.set(r.affected_supplier_id, r.affected_supplier_name ?? r.affected_supplier_id);
+  }
+  return [...map].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// ---- knowledge health -----------------------------------------------------------------------------------
+export interface KnowledgeHealth {
+  total: number;
+  approved: number;
+  usable: number;
+  notUsable: Array<{ doc_id: string; version: number; name: string; validity: string }>;
+  indexed: number;
+}
+
+export function knowledgeHealth(sources: KnowledgeSource[]): KnowledgeHealth {
+  return {
+    total: sources.length,
+    approved: sources.filter((s) => s.approval_status === "approved").length,
+    usable: sources.filter((s) => s.validity === "usable").length,
+    notUsable: sources.filter((s) => s.approval_status === "approved" && s.validity !== "usable")
+      .map((s) => ({ doc_id: s.doc_id, version: s.version, name: s.name, validity: s.validity })),
+    indexed: sources.filter((s) => s.indexed).length,
+  };
+}
+
+// ---- activity derived from run histories -------------------------------------------------------------------
+export type ActivityTone = "neutral" | "info" | "success" | "warning" | "danger" | "accent";
+
+export interface ActivityItem {
+  id: string;
+  at: string;
+  runId: string;
+  caseId: string | null;
+  kind: "submission" | "workflow" | "decision" | "consultation" | "error";
+  title: string;
+  detail?: string;
+  actorId?: string;
+  tone: ActivityTone;
+}
+
+const DECISION_TITLES: Record<string, string> = {
+  approve: "Scenario approved",
+  reject: "Scenarios rejected",
+  request_changes: "Changes requested",
+  regenerate: "Manual review: regeneration authorised",
+  retry_retrieval: "Manual review: evidence retrieval retried",
+  close: "Manual review: case closed",
+  escalate: "Manual review: case escalated",
+};
+
+function str(v: unknown): string | undefined {
+  return typeof v === "string" ? v : undefined;
+}
+
+export function activityFromHistory(h: RunHistory): ActivityItem[] {
+  const runId = h.run.run_id;
+  const caseId = h.run.case_id;
+  const items: ActivityItem[] = [{
+    id: `${runId}:submitted`, at: h.run.created_at, runId, caseId, kind: "submission", title: "Disruption submitted",
+    actorId: h.run.submitted_by, tone: "neutral",
+  }];
+  for (const e of h.node_events) {
+    const node = str(e.node) ?? "";
+    const status = str(e.status);
+    const route = str(e.route);
+    const at = str(e.finished_at) ?? str(e.started_at) ?? h.run.created_at;
+    const detail = (e.detail ?? {}) as Record<string, unknown>;
+    const id = `${runId}:${String(e.step)}:${node}`;
+    if (status === "interrupted") {
+      items.push({ id, at, runId, caseId, kind: "workflow", tone: "warning",
+        title: node === "manager_approval" ? "Paused for manager approval" : "Paused for manual review" });
+    } else if (status === "failed" && node !== "signal_intake") { // intake rejections come from run errors below
+      items.push({ id, at, runId, caseId, kind: "error", tone: "danger", title: `${nodeLabel(node)} failed`,
+        detail: str(detail.error_code) });
+    } else if (status === "succeeded") {
+      if (route === "manual_review") {
+        items.push({ id, at, runId, caseId, kind: "workflow", tone: "danger", title: `${nodeLabel(node)} routed the case to manual review` });
+      } else if (node === "scenario_generation") {
+        items.push({ id, at, runId, caseId, kind: "workflow", tone: "info", title: "Scenarios generated",
+          detail: typeof detail.scenarios === "number" ? `${detail.scenarios} scenarios · attempt ${String(detail.attempt_in_budget ?? "")}` : undefined });
+      } else if (node === "constraint_validation") {
+        const feasible = detail.feasible, total = detail.scenarios;
+        items.push({ id, at, runId, caseId, kind: "workflow", tone: route === "regenerate" ? "warning" : "info",
+          title: route === "regenerate" ? "Validation: fewer than two feasible scenarios, regenerating" : "Constraint validation completed",
+          detail: typeof feasible === "number" && typeof total === "number" ? `${feasible} of ${total} scenarios feasible` : undefined });
+      } else if (node === "risk_comparison") {
+        items.push({ id, at, runId, caseId, kind: "workflow", tone: "info", title: "Feasible scenarios compared" });
+      } else if (node === "reporting") {
+        items.push({ id, at, runId, caseId, kind: "workflow", tone: "success", title: "Final report issued" });
+      }
+    }
+  }
+  for (const d of h.decisions) {
+    const decision = str(d.decision) ?? "";
+    items.push({ id: `${runId}:decision:${String(d.decision_seq)}`, at: str(d.decided_at) ?? h.run.updated_at, runId, caseId,
+      kind: "decision", title: DECISION_TITLES[decision] ?? "Decision recorded", detail: str(d.rationale),
+      actorId: str(d.actor_id), tone: decision === "approve" ? "success" : decision === "reject" ? "danger" : "accent" });
+  }
+  for (const c of h.consultations) {
+    items.push({ id: `${runId}:consult:${String(c.consulted_user_id)}:${String(c.review_seq)}`, at: str(c.consulted_at) ?? h.run.updated_at,
+      runId, caseId, kind: "consultation", title: "Domain expert consulted", detail: str(c.notes), actorId: str(c.recorded_by),
+      tone: "accent" });
+  }
+  for (const err of h.errors) {
+    if (str(err.node) === "signal_intake") {
+      items.push({ id: `${runId}:error:${String(err.step)}`, at: str(err.created_at) ?? h.run.updated_at, runId, caseId,
+        kind: "error", title: "Signal rejected at intake", detail: str(err.error_code), tone: "danger" });
+    }
+  }
+  return items;
+}
+
+export function mergeActivity(histories: RunHistory[], limit = 8): ActivityItem[] {
+  const seen = new Set<string>();
+  return histories.flatMap(activityFromHistory)
+    .filter((i) => (seen.has(i.id) ? false : (seen.add(i.id), true)))
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, limit);
+}
+
+export function statusLabel(s: WorkflowStatus): string {
+  return STATUS_META[s].label;
+}

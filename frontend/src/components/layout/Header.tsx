@@ -1,0 +1,87 @@
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Bell, ChevronDown, Menu, ShieldAlert, UserRoundCog } from "lucide-react";
+import { navItemForPath } from "@/app/navigation";
+import { usePendingActions } from "@/app/usePendingActions";
+import { useIdentity } from "@/auth/IdentityProvider";
+import { ROLE_LABELS } from "@/auth/permissions";
+import { Badge, Button } from "@/components/ui";
+import { cx } from "@/lib/cx";
+import { initials, personName } from "@/lib/format";
+import s from "./layout.module.css";
+
+export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
+  const { user, signOut } = useIdentity();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const pending = usePendingActions();
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const page = location.pathname.startsWith("/cases/") && location.pathname !== "/cases/new"
+    ? { label: "Case" } : navItemForPath(location.pathname);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !menuRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", close); };
+  }, [open]);
+
+  if (!user) return null;
+  const switchAccount = () => { setOpen(false); signOut(); navigate("/identify"); };
+  return (
+    <header className={s.header}>
+      <Button variant="ghost" iconOnly icon={<Menu size={18} />} aria-label="Open navigation" className={s.menuButton}
+              onClick={onOpenMenu} />
+      <div className={s.headerContext}>
+        <span className={s.headerProduct}>Disruption Response &amp; Decision Platform</span>
+        {page && <span className={s.headerDivider} aria-hidden="true" />}
+        {page && <span className={s.headerPage}>{page.label}</span>}
+      </div>
+      <div className={s.headerActions}>
+        {pending.enabled && pending.ready && (
+          <Link to="/approvals" className={cx(s.pending, pending.total > 0 && s.pendingActive)}
+                aria-label={`${pending.total} cases need your attention`}>
+            <Bell size={16} aria-hidden="true" />
+            {pending.total > 0
+              ? <span><span className={s.pendingCount}>{pending.total}</span> need attention</span>
+              : <span>No pending actions</span>}
+          </Link>
+        )}
+        <Badge tone="outline" title="All data in this environment is synthetic">Synthetic data</Badge>
+        <div className={s.userMenuWrap} ref={menuRef}>
+          <button type="button" className={cx(s.userButton, open && s.userButtonOpen)} aria-haspopup="menu"
+                  aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+            <span className={s.avatar} aria-hidden="true">{initials(user.display_name)}</span>
+            <span className={s.userText}>
+              <span className={s.userName}>{personName(user.display_name)}</span>
+              <span className={s.userRole}>{ROLE_LABELS[user.role]}</span>
+            </span>
+            <ChevronDown size={14} aria-hidden="true" />
+          </button>
+          {open && (
+            <div className={s.userMenu} role="menu">
+              <div className={s.userMenuSection}>
+                <div className={s.userMenuLabel}>Signed in as</div>
+                <div className={s.userName} style={{ marginTop: 4 }}>{personName(user.display_name)}</div>
+                <div className={s.userRole}>{ROLE_LABELS[user.role]} · <span className="nx-mono">{user.user_id}</span></div>
+                <p className={s.userMenuNote}>
+                  <ShieldAlert size={12} aria-hidden="true" /> Account selection identifies you to the backend; it is not
+                  authentication. The backend checks this account's permissions on every request.
+                </p>
+              </div>
+              <div className={s.userMenuSection}>
+                <button type="button" role="menuitem" className={s.menuItem} onClick={switchAccount}>
+                  <UserRoundCog size={16} aria-hidden="true" /> Switch account
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}

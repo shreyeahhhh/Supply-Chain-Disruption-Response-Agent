@@ -8,7 +8,7 @@ RUN = "00000000-0000-4000-8000-000000000000"
 DECISION = {"decision": "reject", "rationale": "Rejecting for test purposes only."}
 REVIEW = {"action": "close", "rationale": "Closing for test purposes only."}
 ENDPOINTS = [  # (method, path, body)
-    ("GET", "/ready", None), ("GET", "/runs", None), ("GET", f"/runs/{RUN}", None),
+    ("GET", "/ready", None), ("GET", "/me", None), ("GET", "/runs", None), ("GET", f"/runs/{RUN}", None),
     ("GET", f"/runs/{RUN}/history", None), ("GET", f"/runs/{RUN}/report", None), ("GET", "/knowledge/sources", None),
     ("POST", "/knowledge/ask", {"question": "What is the spend approval policy?"}),
     ("POST", f"/runs/{RUN}/decision", DECISION), ("POST", f"/runs/{RUN}/manual-review", REVIEW),
@@ -73,7 +73,9 @@ def test_route_inventory_has_no_bypass_endpoints(api):
         "/runs/{run_id}/history": {"get"}, "/runs/{run_id}/report": {"get"},
         "/runs/{run_id}/decision": {"post"}, "/runs/{run_id}/manual-review": {"post"},
         "/runs/{run_id}/manual-review/consultations": {"post"}, "/knowledge/sources": {"get"},
-        "/knowledge/ask": {"post"}}
+        "/knowledge/ask": {"post"},
+        # frontend additions (docs/frontend_api_additions.md A1, A2): read-only
+        "/me": {"get"}, "/identities": {"get"}}
 
 
 def test_validation_errors_do_not_echo_input_and_have_locations(api):

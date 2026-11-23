@@ -14,11 +14,34 @@ from persistence.repositories import Repositories
 TERMINAL = {"completed", "closed", "escalated", "failed"}
 
 
-def run_summary(run: WorkflowRun, case_id: str | None) -> RunSummary:
+def run_summary(run: WorkflowRun, case_id: str | None, repos: Repositories | None = None) -> RunSummary:
+    """Run identity and status, plus (A4) case fields copied from the stored disruption when ``repos`` is given."""
+    case: dict = {}
+    if repos is not None:
+        try:
+            d = repos.runs.get_disruption(run.run_id)
+        except RecordNotFoundError:
+            d = None  # rejected at Signal Intake: no disruption was stored
+        if d is not None:
+            case_id = d.case_id
+            case = {"severity": d.severity.value, "disruption_type": d.disruption_type,
+                    "affected_supplier_id": d.affected_supplier_id, "affected_item_id": d.affected_item_id,
+                    "signal_date": d.signal_date.isoformat(), "required_by_date": d.required_by_date.isoformat(),
+                    "required_demand_units": d.required_demand_units,
+                    "affected_supplier_name": _name(repos.reference.get_supplier, d.affected_supplier_id, "name"),
+                    "affected_item_description": _name(repos.reference.get_inventory_item, d.affected_item_id,
+                                                       "description")}
     return RunSummary(run_id=run.run_id, case_id=case_id, status=run.status,
                       current_node=None if run.current_node is None else run.current_node.value,
                       submitted_by=run.submitted_by, created_at=run.created_at.isoformat(),
-                      updated_at=run.updated_at.isoformat())
+                      updated_at=run.updated_at.isoformat(), **case)
+
+
+def _name(getter, key: str, attr: str) -> str | None:
+    try:
+        return getattr(getter(key), attr)
+    except RecordNotFoundError:
+        return None
 
 
 def pending_action(runner: WorkflowRunner, snap: RunSnapshot) -> PendingAction | None:
@@ -32,11 +55,6 @@ def pending_action(runner: WorkflowRunner, snap: RunSnapshot) -> PendingAction |
     # recomputed now (a knowledge correction made during the pause can enable retry_retrieval)
     return PendingAction(kind="manual_review", allowed_actions=tuple(runner.allowed_review_actions(snap.run_id)),
                          review_seq=p["review_seq"], reason_code=p["reason_code"], detail=p.get("detail") or {})
-
-
-def _case_id(repos: Repositories, run_id: str) -> str | None:
-    h = repos.audit.get_history(run_id)
-    return None if h.disruption is None else h.disruption.case_id
 
 
 def run_detail(runner: WorkflowRunner, repos: Repositories, run_id: str) -> RunDetail:
@@ -56,7 +74,7 @@ def run_detail(runner: WorkflowRunner, repos: Repositories, run_id: str) -> RunD
     report_available = run.status == WorkflowStatus.COMPLETED and repos.reports_exists(run_id) \
         if hasattr(repos, "reports_exists") else run.status == WorkflowStatus.COMPLETED
     return RunDetail(
-        **run_summary(run, _case_id(repos, run_id)).model_dump(),
+        **run_summary(run, None, repos).model_dump(),
         counters={"budget_seq": run.budget_seq, "attempt_in_budget": run.attempt_in_budget,
                   "total_generation_attempts": run.total_generation_attempts,
                   "manual_review_retries_used": run.manual_review_retries_used,

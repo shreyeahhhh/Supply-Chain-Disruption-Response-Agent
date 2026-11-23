@@ -1,0 +1,85 @@
+/* NEXUS design tokens. Every colour, size and spacing value used by the app comes from here. */
+:root {
+  /* brand */
+  --nx-navy-900: #0f1f33;
+  --nx-navy-800: #172c46; /* primary */
+  --nx-navy-700: #223b5c;
+  --nx-navy-600: #2f4a6e;
+  --nx-teal-700: #1f6669;
+  --nx-teal-600: #287f83; /* accent */
+  --nx-teal-100: #e3f0f0;
+  --nx-teal-50: #f1f7f7;
+
+  /* neutrals */
+  --nx-bg: #f7f8fa; /* warm white page background */
+  --nx-surface: #ffffff;
+  --nx-surface-sunken: #f1f3f6;
+  --nx-border: #dde2e8;
+  --nx-border-strong: #c5ccd5;
+  --nx-text: #1b2430;
+  --nx-text-secondary: #5b6675;
+  --nx-text-muted: #7c8794;
+  --nx-text-inverse: #ffffff;
+
+  /* status (restrained) */
+  --nx-success: #2f7d4f;
+  --nx-success-bg: #e8f3ec;
+  --nx-warning: #9a6512; /* amber text, AA on its background */
+  --nx-warning-strong: #b7791f;
+  --nx-warning-bg: #fbf1df;
+  --nx-danger: #b4443a;
+  --nx-danger-bg: #f8e7e5;
+  --nx-info: #2f5d8a;
+  --nx-info-bg: #e7eef6;
+  --nx-neutral-bg: #eceff3;
+
+  /* typography */
+  --nx-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --nx-font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+  --nx-fs-xs: 12px;
+  --nx-fs-sm: 13px;
+  --nx-fs-base: 14px;
+  --nx-fs-md: 16px;
+  --nx-fs-lg: 20px;
+  --nx-fs-xl: 24px;
+  --nx-fs-2xl: 30px;
+  --nx-fw-regular: 400;
+  --nx-fw-medium: 500;
+  --nx-fw-semibold: 600;
+  --nx-fw-bold: 700;
+  --nx-lh-tight: 1.25;
+  --nx-lh-base: 1.5;
+
+  /* spacing: 4-point grid */
+  --nx-space-1: 4px;
+  --nx-space-2: 8px;
+  --nx-space-3: 12px;
+  --nx-space-4: 16px;
+  --nx-space-5: 20px;
+  --nx-space-6: 24px;
+  --nx-space-8: 32px;
+  --nx-space-10: 40px;
+  --nx-space-12: 48px;
+
+  /* shape and depth: subtle borders over shadows */
+  --nx-radius-sm: 4px;
+  --nx-radius: 6px;
+  --nx-shadow-overlay: 0 8px 24px rgba(15, 31, 51, 0.14), 0 2px 6px rgba(15, 31, 51, 0.08);
+  --nx-focus: 0 0 0 3px rgba(40, 127, 131, 0.35);
+
+  /* layout */
+  --nx-sidebar-width: 232px;
+  --nx-sidebar-collapsed: 64px;
+  --nx-header-height: 56px;
+  --nx-content-max: 1440px;
+
+  /* motion: short and restrained */
+  --nx-ease: cubic-bezier(0.2, 0, 0, 1);
+  --nx-duration: 140ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --nx-duration: 0ms;
+  }
+}

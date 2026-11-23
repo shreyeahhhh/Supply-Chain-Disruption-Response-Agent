@@ -46,6 +46,8 @@ class Settings(BaseModel):
     # --- API ---------------------------------------------------------------
     cors_origins: tuple[str, ...] = DEFAULT_CORS_ORIGINS
     max_upload_bytes: int = Field(default=65_536, gt=0, le=1_048_576)
+    # Frontend demo identity directory (GET /identities). Identification only, not authentication (A9).
+    demo_identity_directory: bool = True
 
     # --- LLM (Groq only) ---------------------------------------------------
     groq_api_key: SecretStr | None = None
@@ -130,6 +132,7 @@ class Settings(BaseModel):
             "max_scenario_attempts": self.max_scenario_attempts,
             "max_manual_review_retries": self.max_manual_review_retries,
             "max_upload_bytes": self.max_upload_bytes,
+            "demo_identity_directory": self.demo_identity_directory,
         }
 
 
@@ -137,6 +140,7 @@ _ENV_MAP = {
     "SUPPLY_CHAIN_STORAGE_DIR": "storage_dir",
     "SUPPLY_CHAIN_CORS_ORIGINS": "cors_origins",
     "MAX_UPLOAD_BYTES": "max_upload_bytes",
+    "DEMO_IDENTITY_DIRECTORY": "demo_identity_directory",
     "GROQ_API_KEY": "groq_api_key",
     "GROQ_MODEL": "groq_model",
     "GROQ_REASONING_EFFORT": "groq_reasoning_effort",

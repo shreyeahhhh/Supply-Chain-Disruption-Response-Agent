@@ -111,6 +111,16 @@ class RunSummary(BaseModel):
     submitted_by: str
     created_at: str
     updated_at: str
+    # A4 (docs/frontend_api_additions.md): optional case fields copied from the stored disruption / master data
+    severity: str | None = None
+    disruption_type: str | None = None
+    affected_supplier_id: str | None = None
+    affected_supplier_name: str | None = None
+    affected_item_id: str | None = None
+    affected_item_description: str | None = None
+    signal_date: str | None = None
+    required_by_date: str | None = None
+    required_demand_units: int | None = None
 
 
 class RunDetail(RunSummary):

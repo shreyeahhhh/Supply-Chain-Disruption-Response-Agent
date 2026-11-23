@@ -1,0 +1,67 @@
+.wrap { display: flex; flex-direction: column; min-width: 0; }
+.scroll { overflow-x: auto; }
+.table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--nx-fs-sm); }
+.table th {
+  position: sticky;
+  top: 0;
+  padding: 0 var(--nx-space-3);
+  height: 36px;
+  background: var(--nx-surface-sunken);
+  border-bottom: 1px solid var(--nx-border);
+  color: var(--nx-text-secondary);
+  font-size: var(--nx-fs-xs);
+  font-weight: var(--nx-fw-semibold);
+  letter-spacing: 0.02em;
+  text-align: left;
+  white-space: nowrap;
+}
+.table th:first-child, .table td:first-child { padding-left: var(--nx-space-5); }
+.table th:last-child, .table td:last-child { padding-right: var(--nx-space-5); }
+.table td {
+  padding: 0 var(--nx-space-3);
+  height: 48px;
+  border-bottom: 1px solid var(--nx-border);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.table tbody tr:last-child td { border-bottom: 0; }
+.clickable { cursor: pointer; transition: background var(--nx-duration) var(--nx-ease); }
+.clickable:hover td { background: #f8fafb; }
+.clickable:focus-visible { outline: none; }
+.clickable:focus-visible td { background: var(--nx-teal-50); box-shadow: inset 0 1px 0 var(--nx-teal-600), inset 0 -1px 0 var(--nx-teal-600); }
+.right { text-align: right; }
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.sortButton svg { opacity: 0.45; }
+.sortActive { color: var(--nx-text); }
+.sortActive svg { opacity: 1; }
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--nx-space-2);
+  padding: var(--nx-space-2) var(--nx-space-5);
+  border-top: 1px solid var(--nx-border);
+}
+.pagerInfo { margin-right: var(--nx-space-2); font-size: var(--nx-fs-xs); color: var(--nx-text-secondary); }
+.pagerButton {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: var(--nx-surface);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-sm);
+  cursor: pointer;
+}
+.pagerButton:disabled { opacity: 0.4; cursor: not-allowed; }
+@media (max-width: 900px) { .secondary { display: none; } }

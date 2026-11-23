@@ -83,12 +83,14 @@ def submit_case(request: Request, file: UploadFile = File(...),
 @router.get("/runs", response_model=list[RunSummary], responses=ERRORS, summary="List recent runs")
 def list_runs(request: Request, status_filter: WorkflowStatus | None = Query(default=None, alias="status"),
               case_id: str | None = Query(default=None, max_length=64), limit: int = Query(default=50, ge=1, le=200),
+              offset: int = Query(default=0, ge=0, le=800),
               _: User = Depends(require_roles(ALL_ROLES))) -> list[RunSummary]:
     repos = request.app.state.repos
-    runs = repos.runs.list_runs_for_case(case_id) if case_id else repos.runs.list_runs(status=status_filter, limit=limit)
+    runs = (repos.runs.list_runs_for_case(case_id) if case_id
+            else repos.runs.list_runs(status=status_filter, limit=offset + limit))
     if case_id and status_filter:
         runs = [r for r in runs if r.status == status_filter]
-    return [views.run_summary(r, views._case_id(repos, r.run_id)) for r in runs[:limit]]
+    return [views.run_summary(r, None, repos) for r in runs[offset:offset + limit]]
 
 
 @router.get("/runs/{run_id}", response_model=RunDetail, responses=ERRORS,
