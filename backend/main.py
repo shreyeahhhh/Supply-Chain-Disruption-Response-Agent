@@ -1,8 +1,12 @@
 """FastAPI application for the Supply Chain Disruption Response Agent (BRD v1.3).
 
-T1 scope: application skeleton, configuration, SQLite connectivity, LangGraph
-checkpointer initialisation, and health/readiness endpoints. Workflow endpoints
-arrive in T10.
+T1: application skeleton, configuration, SQLite connectivity, LangGraph checkpointer, health/readiness.
+T10: identity and role checks, workflow endpoints on ``graph/runner.py``, knowledge sources and read-only
+document Q&A, and consistent error responses.
+
+Services are created once per application in the lifespan. ``create_app`` accepts optional ``embedder``,
+``llm`` and ``knowledge_manifests`` so tests can supply deterministic doubles; production uses the real
+MiniLM embedder (loaded lazily on first use) and the Groq client.
 """
 
 from __future__ import annotations
@@ -13,17 +17,44 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from config.settings import LLM_PROVIDER, Settings, get_settings
+from pathlib import Path
+
+from config.settings import BACKEND_ROOT, LLM_PROVIDER, Settings, get_settings
+from graph.deps import GraphDeps
+from graph.runner import WorkflowRunner
 from persistence.checkpointer import open_checkpointer
 from persistence.database import Database
 from persistence.repositories import Repositories
+from routers.errors import install_error_handlers
 from routers.health_routes import health_router
+from routers.knowledge_routes import router as knowledge_router
+from routers.workflow_routes import RunLocks, router as workflow_router
+from services.document_qa_service import DocumentQaService
+from services.embedding_service import SentenceTransformerEmbedder
+from services.errors import ModelProviderError
+from services.ingestion_service import KnowledgeSource
+from services.llm_service import GroqStructuredClient
+from services.retrieval_service import RetrievalService
+from services.scenario_generator import ScenarioGenerator
+
+DEFAULT_MANIFESTS = (BACKEND_ROOT / "knowledge_pack" / "manifest.json",)
+
+
+class UnconfiguredLlm:
+    """Used when GROQ_API_KEY is missing: generation goes to manual review (provider_error) and Q&A returns 503."""
+
+    model = None
+
+    def complete_json(self, *args, **kwargs):
+        raise ModelProviderError("GROQ_API_KEY is not configured", kind="auth")
 
 logger = logging.getLogger("supply_chain_agent")
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, *, embedder=None, llm=None,
+               knowledge_manifests: list[Path] | tuple[Path, ...] | None = None) -> FastAPI:
     settings = settings or get_settings()
+    manifests = tuple(knowledge_manifests or DEFAULT_MANIFESTS)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -33,6 +64,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.app_db = app.state.db.connection  # diagnostics for /ready only
         app.state.repos = Repositories.create(app.state.db)
         app.state.checkpointer, app.state.checkpoint_db = open_checkpointer(settings.checkpoint_db_path)
+        app.state.knowledge_manifests = manifests
+        model = llm or (GroqStructuredClient(settings) if settings.groq_api_key_configured else UnconfiguredLlm())
+        retrieval = RetrievalService(app.state.repos, embedder or SentenceTransformerEmbedder(), settings,
+                                     [KnowledgeSource(m) for m in manifests])
+        app.state.runner = WorkflowRunner(GraphDeps(repos=app.state.repos, settings=settings, retrieval=retrieval,
+                                                    generator=ScenarioGenerator(model, settings)),
+                                          app.state.checkpointer)
+        app.state.document_qa = DocumentQaService(retrieval, model, settings)
+        app.state.run_locks = RunLocks()
         logger.info("Started: provider=%s model=%s", LLM_PROVIDER, settings.groq_model)  # never the key
         try:
             yield
@@ -53,7 +93,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )
+    install_error_handlers(app)
     app.include_router(health_router)
+    app.include_router(workflow_router)
+    app.include_router(knowledge_router)
     return app
 
 

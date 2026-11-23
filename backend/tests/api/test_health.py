@@ -2,6 +2,17 @@ from __future__ import annotations
 
 from fastapi.middleware.cors import CORSMiddleware
 
+from models.domain import User
+
+ADMIN = {"X-User-Id": "U-ADM-01"}
+
+
+def admin_client(client):
+    """/ready is administrator-only since T10 (plan §11.2): seed the administrator, then call with its id."""
+    client.app.state.repos.reference.add_master_data(
+        users=[User(user_id="U-ADM-01", display_name="Demo Administrator (synthetic)", role="administrator")])
+    return client
+
 SENTINEL_KEY = "gsk_TEST_SENTINEL_DO_NOT_LEAK_1234567890"
 
 
@@ -13,7 +24,7 @@ def test_health_is_ok(client_factory):
 
 
 def test_ready_reports_components_and_is_not_ready_without_key(client_factory):
-    body = client_factory().get("/ready").json()
+    body = admin_client(client_factory()).get("/ready", headers=ADMIN).json()
     comps = body["components"]
     assert comps["database"]["status"] == "ok"
     assert comps["database"]["journal_mode"] == "wal"
@@ -25,7 +36,7 @@ def test_ready_reports_components_and_is_not_ready_without_key(client_factory):
 
 
 def test_ready_with_key_is_ready_and_never_leaks_it(client_factory):
-    resp = client_factory(GROQ_API_KEY=SENTINEL_KEY).get("/ready")
+    resp = admin_client(client_factory(GROQ_API_KEY=SENTINEL_KEY)).get("/ready", headers=ADMIN)
     assert resp.status_code == 200
     assert resp.json()["ready"] is True
     assert SENTINEL_KEY not in resp.text
@@ -42,6 +53,14 @@ def test_cors_never_uses_wildcard_with_credentials(client_factory):
     middleware = next(m for m in app.user_middleware if m.cls is CORSMiddleware)
     assert middleware.kwargs["allow_credentials"] is True
     assert "*" not in middleware.kwargs["allow_origins"]
+
+
+def test_ready_requires_an_administrator(client_factory):
+    client = admin_client(client_factory())
+    assert client.get("/ready").status_code == 401
+    client.app.state.repos.reference.add_master_data(
+        users=[User(user_id="U-BIZ-01", display_name="Demo Business User (synthetic)", role="business_user")])
+    assert client.get("/ready", headers={"X-User-Id": "U-BIZ-01"}).status_code == 403
 
 
 def test_only_t1_routes_are_registered(client_factory):

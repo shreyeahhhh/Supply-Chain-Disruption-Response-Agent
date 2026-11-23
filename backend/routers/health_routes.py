@@ -3,7 +3,7 @@
 ``/ready`` reports each component separately and never returns secret values.
 Components implemented in later milestones are reported as ``not_implemented``
 and do not count towards readiness until they exist.
-Role restriction of ``/ready`` (administrator) arrives with the identity service in T10.
+``/ready`` is restricted to administrators (T10, plan §11.2); ``/health`` needs no identity.
 """
 
 from __future__ import annotations
@@ -11,9 +11,11 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 
 from config.settings import EMBEDDING_MODEL_NAME
+from models.domain import User
+from routers.security import ADMINS, require_roles
 from persistence.checkpointer import checkpointer_report
 from services.vector_index import file_sha256
 from persistence.db import connectivity_report
@@ -49,7 +51,7 @@ async def health() -> dict[str, str]:
 
 
 @health_router.get("/ready")
-async def ready(request: Request) -> dict[str, Any]:
+def ready(request: Request, _: User = Depends(require_roles(ADMINS))) -> dict[str, Any]:
     state = request.app.state
     settings = state.settings
     components: dict[str, dict[str, Any]] = {}
