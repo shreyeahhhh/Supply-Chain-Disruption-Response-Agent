@@ -116,6 +116,13 @@ def _supports(ref: EvidenceRef | None, tag: EvidenceTag, *, supplier_id: str | N
     return "MODE_OUT_OF_SCOPE"
 
 
+def supporting_chunks(index: EvidenceIndex, tag: EvidenceTag, *, supplier_id: str | None,
+                      mode: TransportMode | None, severity: Severity) -> list[str]:
+    """Usable chunks that would validly support ``tag`` for this supplier/mode/severity (same rules as validation)."""
+    return [cid for cid in index.usable_ids
+            if _supports(index.get(cid), tag, supplier_id=supplier_id, mode=mode, severity=severity) is None]
+
+
 def _claim_check(scenario_id: str, claim_ref: str, tag: EvidenceTag, refs: tuple[str, ...], index: EvidenceIndex,
                  *, supplier_id, mode, severity) -> EvidenceCheck:
     if not refs:

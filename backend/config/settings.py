@@ -54,6 +54,12 @@ class Settings(BaseModel):
     groq_timeout_s: float = Field(default=30.0, gt=0, le=120)
     groq_llm_time_budget_s: float = Field(default=45.0, gt=0, le=300)
     groq_max_rate_limit_waits: int = Field(default=1, ge=0, le=1)
+    # Pre-flight prompt budget (plan §5.5a). Calibrated in T7 from Groq-reported usage; a prompt whose
+    # conservative estimate exceeds it is never sent (manual review: context_budget_exceeded).
+    # Default 6000: the live account limit measured in T7 is 8000 tokens/minute; ~2000 are reserved for completion.
+    groq_max_prompt_tokens: int = Field(default=6000, ge=1000, le=120000)
+    # Largest live completion observed in T7: 2,055 tokens (reasoning included); 3,000 leaves margin.
+    groq_max_completion_tokens: int = Field(default=3000, ge=256, le=32768)
 
     # --- RAG ---------------------------------------------------------------
     chunk_size: int = Field(default=700, ge=500, le=800)
@@ -112,6 +118,8 @@ class Settings(BaseModel):
             "groq_timeout_s": self.groq_timeout_s,
             "groq_llm_time_budget_s": self.groq_llm_time_budget_s,
             "groq_max_rate_limit_waits": self.groq_max_rate_limit_waits,
+            "groq_max_prompt_tokens": self.groq_max_prompt_tokens,
+            "groq_max_completion_tokens": self.groq_max_completion_tokens,
             "groq_api_key_configured": self.groq_api_key_configured,
             "embedding_model": EMBEDDING_MODEL_NAME,
             "embedding_dimension": EMBEDDING_DIMENSION,
@@ -135,6 +143,8 @@ _ENV_MAP = {
     "GROQ_TIMEOUT_S": "groq_timeout_s",
     "GROQ_LLM_TIME_BUDGET_S": "groq_llm_time_budget_s",
     "GROQ_MAX_RATE_LIMIT_WAITS": "groq_max_rate_limit_waits",
+    "GROQ_MAX_PROMPT_TOKENS": "groq_max_prompt_tokens",
+    "GROQ_MAX_COMPLETION_TOKENS": "groq_max_completion_tokens",
     "CHUNK_SIZE": "chunk_size",
     "CHUNK_OVERLAP": "chunk_overlap",
     "RETRIEVAL_MIN_SIMILARITY": "retrieval_min_similarity",
