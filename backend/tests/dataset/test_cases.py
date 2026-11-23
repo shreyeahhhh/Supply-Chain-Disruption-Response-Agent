@@ -63,6 +63,16 @@ def test_ids_in_cases_and_golden_proposals_exist_in_master_data(paths, expected,
                 assert action["logistics_option_id"] in options
 
 
+def test_exactly_five_official_mvp_cases(expected):
+    """BRD §3/§5: 3-5 synthetic cases. DEMO-006/007 are negative-test fixtures only."""
+    scope = expected["dataset_scope"]
+    assert scope["official_mvp_cases"] == ["DEMO-001", "DEMO-002", "DEMO-003", "DEMO-004", "DEMO-005"]
+    assert scope["negative_test_fixtures"] == ["DEMO-006", "DEMO-007"]
+    roles = {c["case_id"]: c["dataset_role"] for c in expected["cases"]}
+    assert [k for k, v in roles.items() if v == "official_mvp_case"] == scope["official_mvp_cases"]
+    assert [k for k, v in roles.items() if v == "negative_test_fixture"] == scope["negative_test_fixtures"]
+
+
 def test_all_mandatory_routes_are_covered(expected):
     assert {c["expected_route"] for c in expected["cases"]} == MANDATORY_ROUTES
 

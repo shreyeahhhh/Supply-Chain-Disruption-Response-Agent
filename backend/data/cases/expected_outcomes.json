@@ -273,7 +273,8 @@
       "expected_feasible_golden": [
         "G1",
         "G2"
-      ]
+      ],
+      "dataset_role": "official_mvp_case"
     },
     {
       "case_id": "DEMO-002",
@@ -554,7 +555,8 @@
           }
         }
       },
-      "expected_feasible_golden": []
+      "expected_feasible_golden": [],
+      "dataset_role": "official_mvp_case"
     },
     {
       "case_id": "DEMO-003",
@@ -753,7 +755,8 @@
           }
         }
       },
-      "expected_feasible_golden": []
+      "expected_feasible_golden": [],
+      "dataset_role": "official_mvp_case"
     },
     {
       "case_id": "DEMO-004",
@@ -951,7 +954,8 @@
           }
         }
       },
-      "expected_feasible_golden": []
+      "expected_feasible_golden": [],
+      "dataset_role": "official_mvp_case"
     },
     {
       "case_id": "DEMO-005",
@@ -1182,7 +1186,8 @@
       },
       "expected_feasible_golden": [
         "G2"
-      ]
+      ],
+      "dataset_role": "official_mvp_case"
     },
     {
       "case_id": "DEMO-006",
@@ -1220,7 +1225,8 @@
       ],
       "route_rationale": "Stale evidence cannot be fixed by regenerating; retrieval may be retried only after a reviewed SOP version is approved and indexed.",
       "golden_scenarios": {},
-      "expected_feasible_golden": []
+      "expected_feasible_golden": [],
+      "dataset_role": "negative_test_fixture"
     },
     {
       "case_id": "DEMO-007",
@@ -1238,7 +1244,22 @@
       "expected_failed_node": "signal_intake",
       "route_rationale": "Schema validation fails at Signal Intake; the run ends with status failed.",
       "golden_scenarios": {},
-      "expected_feasible_golden": []
+      "expected_feasible_golden": [],
+      "dataset_role": "negative_test_fixture"
     }
-  ]
+  ],
+  "dataset_scope": {
+    "official_mvp_cases": [
+      "DEMO-001",
+      "DEMO-002",
+      "DEMO-003",
+      "DEMO-004",
+      "DEMO-005"
+    ],
+    "negative_test_fixtures": [
+      "DEMO-006",
+      "DEMO-007"
+    ],
+    "note": "BRD v1.3 \u00a73/\u00a75 limit the MVP to 3-5 synthetic cases. Only DEMO-001..005 are official demonstration cases; DEMO-006 (stale evidence) and DEMO-007 (invalid signal) are additional negative-test fixtures kept for test coverage and are not presented as MVP demonstration cases."
+  }
 }

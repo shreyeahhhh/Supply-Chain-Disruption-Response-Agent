@@ -1,0 +1,18 @@
+{
+  "synthetic": true,
+  "notice": "Golden retrieval targets for the synthetic knowledge pack. For each query the target is the section whose manifest tag the query asks for. Expected per-query assessments per case are in data/cases/expected_outcomes.json (evidence.expected_assessment).",
+  "targets": {
+    "Q-ALT": {"doc_id": "CTR-AURORA-2026", "version": 2, "section_id": "s3", "tag": "alternate_supplier_sourcing"},
+    "Q-AIR": {"doc_id": "SOP-DISR-001", "version": 1, "section_id": "s5", "tag": "expedited_air_freight"},
+    "Q-STD": {"doc_id": "SOP-DISR-001", "version": 1, "section_id": "s4", "tag": "standard_freight"},
+    "Q-INV": {"doc_id": "SOP-DISR-001", "version": 1, "section_id": "s3", "tag": "use_on_hand_inventory"},
+    "Q-ALLOW": {"doc_id": "POL-SUPPLIER-003", "version": 3, "section_id": "s2", "tag": "supplier_allowlist_policy"},
+    "Q-SPEND": {"doc_id": "POL-SUPPLIER-003", "version": 3, "section_id": "s3", "tag": "spend_approval_policy"}
+  },
+  "metrics": {
+    "hit_at_1": "target section is rank 1",
+    "hit_at_3": "target section is within the top 3",
+    "mrr": "mean reciprocal rank of the target section (0 if absent)",
+    "assessment_agreement": "per-query assessment status equals the documented expectation"
+  }
+}

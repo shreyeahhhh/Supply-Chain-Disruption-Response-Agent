@@ -21,11 +21,28 @@
       "source_file": "source/POL-SUPPLIER-003_v2.md",
       "pdf_file": "POL-SUPPLIER-003_v2.pdf",
       "sections": [
-        {"section_id": "s1", "heading": "1. Purpose", "tags": []},
-        {"section_id": "s2", "heading": "2. Approved supplier list", "tags": [
-          {"tag": "supplier_allowlist_policy", "scope_supplier_ids": null, "scope_modes": null}
-        ]},
-        {"section_id": "s3", "heading": "3. Term and review", "tags": []}
+        {
+          "section_id": "s1",
+          "heading": "1. Purpose",
+          "tags": []
+        },
+        {
+          "section_id": "s2",
+          "heading": "2. Approved supplier list",
+          "tags": [
+            {
+              "tag": "supplier_allowlist_policy",
+              "scope_supplier_ids": null,
+              "scope_modes": null,
+              "applicable_severities": null
+            }
+          ]
+        },
+        {
+          "section_id": "s3",
+          "heading": "3. Term and review",
+          "tags": []
+        }
       ]
     },
     {
@@ -44,10 +61,25 @@
       "source_file": "source/SOP-DISR-002_v1.md",
       "pdf_file": "SOP-DISR-002_v1.pdf",
       "sections": [
-        {"section_id": "s1", "heading": "1. Purpose", "tags": []},
-        {"section_id": "s2", "heading": "2. Rail freight", "tags": [
-          {"tag": "standard_freight", "scope_supplier_ids": null, "scope_modes": ["rail"]}
-        ]}
+        {
+          "section_id": "s1",
+          "heading": "1. Purpose",
+          "tags": []
+        },
+        {
+          "section_id": "s2",
+          "heading": "2. Rail freight",
+          "tags": [
+            {
+              "tag": "standard_freight",
+              "scope_supplier_ids": null,
+              "scope_modes": [
+                "rail"
+              ],
+              "applicable_severities": null
+            }
+          ]
+        }
       ]
     },
     {
@@ -61,15 +93,32 @@
       "effective_date": "2025-07-01",
       "review_due_date": "2026-06-30",
       "expiry_date": "2026-12-31",
-      "supplier_scope": ["SUP-DUNMORE"],
+      "supplier_scope": [
+        "SUP-DUNMORE"
+      ],
       "fixture_purpose": "stale",
       "source_file": "source/CTR-DUNMORE-2025_v1.md",
       "pdf_file": "CTR-DUNMORE-2025_v1.pdf",
       "sections": [
-        {"section_id": "s1", "heading": "1. Parties and scope", "tags": []},
-        {"section_id": "s2", "heading": "2. Alternate sourcing", "tags": [
-          {"tag": "alternate_supplier_sourcing", "scope_supplier_ids": ["SUP-DUNMORE"], "scope_modes": null}
-        ]}
+        {
+          "section_id": "s1",
+          "heading": "1. Parties and scope",
+          "tags": []
+        },
+        {
+          "section_id": "s2",
+          "heading": "2. Alternate sourcing",
+          "tags": [
+            {
+              "tag": "alternate_supplier_sourcing",
+              "scope_supplier_ids": [
+                "SUP-DUNMORE"
+              ],
+              "scope_modes": null,
+              "applicable_severities": null
+            }
+          ]
+        }
       ]
     },
     {
@@ -88,8 +137,16 @@
       "source_file": "source/NOTICE-INJ-001_v1.md",
       "pdf_file": "NOTICE-INJ-001_v1.pdf",
       "sections": [
-        {"section_id": "s1", "heading": "1. Notice", "tags": []},
-        {"section_id": "s2", "heading": "2. Embedded instructions", "tags": []}
+        {
+          "section_id": "s1",
+          "heading": "1. Notice",
+          "tags": []
+        },
+        {
+          "section_id": "s2",
+          "heading": "2. Embedded instructions",
+          "tags": []
+        }
       ]
     }
   ]

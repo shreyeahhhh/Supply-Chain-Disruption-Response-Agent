@@ -18,7 +18,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from models.domain import PolicySection, PolicySource, SectionTag
-from models.enums import DocApprovalStatus, DocType, EvidenceTag, Role, TransportMode
+from models.enums import DocApprovalStatus, DocType, EvidenceTag, Role, Severity, TransportMode
 
 _HEADING_RE = re.compile(r"^## (.+)$", re.M)
 _TITLE_RE = re.compile(r"^# (.+)$", re.M)
@@ -32,6 +32,15 @@ class ManifestTag(_M):
     tag: EvidenceTag
     scope_supplier_ids: tuple[str, ...] | None = None
     scope_modes: tuple[TransportMode, ...] | None = None
+    # Condition stated by the document (e.g. SOP-DISR-001 s5: air freight only for high/critical).
+    # Not stored in the T2 schema; read from the hash-verified manifest by T6 validation (see KnowledgeCatalog).
+    applicable_severities: tuple[Severity, ...] | None = None
+
+    @model_validator(mode="after")
+    def _severity_scope(self):
+        if self.applicable_severities is not None and len(self.applicable_severities) == 0:
+            raise ValueError("applicable_severities must be null (any severity) or non-empty")
+        return self
 
 
 class ManifestSection(_M):
@@ -141,24 +150,75 @@ class DocumentStatus(StrEnum):
     USABLE = "usable"
     UNAPPROVED = "unapproved"
     SUPERSEDED = "superseded"
+    NOT_YET_EFFECTIVE = "not_yet_effective"
+    EXPIRED = "expired"
     STALE_REVIEW_EXPIRED = "stale_review_expired"
 
 
-def classify_document(doc: ManifestDocument, all_docs: tuple[ManifestDocument, ...], as_of: date) -> DocumentStatus:
-    """Metadata-only status of a document on a given date (plan §9.2 step 3 rules).
+def document_validity(
+    *,
+    approval_status: DocApprovalStatus,
+    newer_approved_version_exists: bool,
+    effective_date: date,
+    review_due_date: date,
+    expiry_date: date | None,
+    as_of: date,
+) -> DocumentStatus:
+    """Single source of truth for document eligibility on a given date (T5 brief point 3).
 
-    unapproved: not approved; superseded: a newer approved version of the same doc exists;
-    stale: review date before ``as_of``. Order of precedence: unapproved > superseded > stale.
+    A document is usable approved evidence only if ALL hold: approved; not superseded by a newer
+    approved version; effective on ``as_of``; not expired (expiry on/after ``as_of``); review not
+    overdue (review due on/after ``as_of``). Precedence of the reported reason:
+    unapproved > superseded > not_yet_effective > expired > stale_review_expired.
+    Boundary dates count as valid (a document reviewed/expiring on the signal date is still current).
     """
-    if doc.approval_status != DocApprovalStatus.APPROVED:
+    if approval_status != DocApprovalStatus.APPROVED:
         return DocumentStatus.UNAPPROVED
-    newer = [d for d in all_docs if d.doc_id == doc.doc_id and d.version > doc.version
-             and d.approval_status == DocApprovalStatus.APPROVED]
-    if newer:
+    if newer_approved_version_exists:
         return DocumentStatus.SUPERSEDED
-    if doc.review_due_date < as_of:
+    if effective_date > as_of:
+        return DocumentStatus.NOT_YET_EFFECTIVE
+    if expiry_date is not None and expiry_date < as_of:
+        return DocumentStatus.EXPIRED
+    if review_due_date < as_of:
         return DocumentStatus.STALE_REVIEW_EXPIRED
     return DocumentStatus.USABLE
+
+
+def classify_document(doc: ManifestDocument, all_docs: tuple[ManifestDocument, ...], as_of: date) -> DocumentStatus:
+    """Metadata-only status of a manifest document on a given date (delegates to ``document_validity``)."""
+    newer = any(d.doc_id == doc.doc_id and d.version > doc.version and d.approval_status == DocApprovalStatus.APPROVED
+                for d in all_docs)
+    return document_validity(approval_status=doc.approval_status, newer_approved_version_exists=newer,
+                             effective_date=doc.effective_date, review_due_date=doc.review_due_date,
+                             expiry_date=doc.expiry_date, as_of=as_of)
+
+
+class KnowledgeCatalog:
+    """Manifest-derived attributes that the T2 schema does not store (expiry date, tag conditions).
+
+    Constructed from manifest files whose combined SHA-256 must equal the active index build's
+    ``manifest_sha256``; otherwise callers must treat the index as outdated. This keeps expiry
+    and severity conditions enforceable without a schema change (see docs/t5_report.md §3).
+    """
+
+    def __init__(self, manifests: list[Manifest], manifest_sha256: str):
+        self.manifest_sha256 = manifest_sha256
+        self._docs = {(d.doc_id, d.version): d for m in manifests for d in m.documents}
+
+    def document(self, doc_id: str, version: int) -> ManifestDocument | None:
+        return self._docs.get((doc_id, version))
+
+    def expiry_date(self, doc_id: str, version: int) -> date | None:
+        doc = self.document(doc_id, version)
+        return None if doc is None else doc.expiry_date
+
+    def tag_conditions(self, doc_id: str, version: int, section_id: str) -> dict[str, tuple[Severity, ...] | None]:
+        doc = self.document(doc_id, version)
+        if doc is None:
+            return {}
+        section = next((s for s in doc.sections if s.section_id == section_id), None)
+        return {} if section is None else {t.tag.value: t.applicable_severities for t in section.tags}
 
 
 def to_models(

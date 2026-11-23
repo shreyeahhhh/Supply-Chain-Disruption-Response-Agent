@@ -13,7 +13,9 @@ from typing import Any
 
 from fastapi import APIRouter, Request
 
+from config.settings import EMBEDDING_MODEL_NAME
 from persistence.checkpointer import checkpointer_report
+from services.vector_index import file_sha256
 from persistence.db import connectivity_report
 from persistence.migrations import current_version, discover
 
@@ -23,6 +25,20 @@ def latest_version() -> int:
     return migrations[-1].version if migrations else 0
 
 health_router = APIRouter(tags=["Observability"])
+
+
+def _vector_index_status(state) -> dict[str, Any]:
+    """Active index build present and its file matches the recorded checksum (no model load)."""
+    try:
+        build = state.repos.knowledge.get_active_index_build()
+        if build is None:
+            return {"status": "missing", "detail": "run `python cli.py ingest`"}
+        path = state.settings.index_dir / f"{build.index_build_id}.faiss"
+        if not path.exists() or file_sha256(path) != build.index_file_sha256:
+            return {"status": "error", "index_build_id": build.index_build_id, "detail": "index file missing or modified"}
+        return {"status": "ok", "index_build_id": build.index_build_id, "embedding_model": build.embedding_model}
+    except Exception as exc:
+        return {"status": "error", "detail": type(exc).__name__}
 
 REQUIRED_COMPONENTS = ("database", "checkpointer", "groq_api_key")
 
@@ -64,8 +80,9 @@ async def ready(request: Request) -> dict[str, Any]:
         "status": "ok" if settings.groq_api_key_configured else "missing",
         "model": settings.groq_model,
     }
-    components["embedding_model"] = {"status": "not_implemented", "milestone": "T5"}
-    components["vector_index"] = {"status": "not_implemented", "milestone": "T5"}
+    components["embedding_model"] = {"status": "configured", "model": EMBEDDING_MODEL_NAME,
+                                     "detail": "loaded lazily on first use"}
+    components["vector_index"] = _vector_index_status(state)
 
     is_ready = all(components[name]["status"] == "ok" for name in REQUIRED_COMPONENTS)
     return {"ready": is_ready, "components": components, "config": settings.public_dict()}

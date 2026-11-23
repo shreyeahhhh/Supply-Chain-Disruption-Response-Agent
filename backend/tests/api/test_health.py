@@ -19,8 +19,8 @@ def test_ready_reports_components_and_is_not_ready_without_key(client_factory):
     assert comps["database"]["journal_mode"] == "wal"
     assert comps["checkpointer"]["status"] == "ok"
     assert comps["groq_api_key"]["status"] == "missing"
-    assert comps["embedding_model"]["status"] == "not_implemented"
-    assert comps["vector_index"]["status"] == "not_implemented"
+    assert comps["embedding_model"]["status"] == "configured"
+    assert comps["vector_index"]["status"] == "missing"  # no index has been ingested in this temp storage
     assert body["ready"] is False
 
 

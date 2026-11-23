@@ -16,16 +16,44 @@
       "effective_date": "2026-01-01",
       "review_due_date": "2027-06-30",
       "expiry_date": "2027-12-31",
-      "supplier_scope": ["SUP-AURORA", "SUP-BRIGHTON", "SUP-CALDERA"],
+      "supplier_scope": [
+        "SUP-AURORA",
+        "SUP-BRIGHTON",
+        "SUP-CALDERA"
+      ],
       "source_file": "source/CTR-AURORA-2026_v2.md",
       "pdf_file": "CTR-AURORA-2026_v2.pdf",
       "sections": [
-        {"section_id": "s1", "heading": "1. Parties and scope", "tags": []},
-        {"section_id": "s2", "heading": "2. Price, capacity and lead time", "tags": []},
-        {"section_id": "s3", "heading": "3. Force majeure and alternate sourcing", "tags": [
-          {"tag": "alternate_supplier_sourcing", "scope_supplier_ids": ["SUP-BRIGHTON", "SUP-CALDERA"], "scope_modes": null}
-        ]},
-        {"section_id": "s4", "heading": "4. Term and review", "tags": []}
+        {
+          "section_id": "s1",
+          "heading": "1. Parties and scope",
+          "tags": []
+        },
+        {
+          "section_id": "s2",
+          "heading": "2. Price, capacity and lead time",
+          "tags": []
+        },
+        {
+          "section_id": "s3",
+          "heading": "3. Force majeure and alternate sourcing",
+          "tags": [
+            {
+              "tag": "alternate_supplier_sourcing",
+              "scope_supplier_ids": [
+                "SUP-BRIGHTON",
+                "SUP-CALDERA"
+              ],
+              "scope_modes": null,
+              "applicable_severities": null
+            }
+          ]
+        },
+        {
+          "section_id": "s4",
+          "heading": "4. Term and review",
+          "tags": []
+        }
       ]
     },
     {
@@ -43,19 +71,70 @@
       "source_file": "source/SOP-DISR-001_v1.md",
       "pdf_file": "SOP-DISR-001_v1.pdf",
       "sections": [
-        {"section_id": "s1", "heading": "1. Purpose and applicability", "tags": []},
-        {"section_id": "s2", "heading": "2. Decision control and manual review", "tags": []},
-        {"section_id": "s3", "heading": "3. Allocation of on-hand inventory", "tags": [
-          {"tag": "use_on_hand_inventory", "scope_supplier_ids": null, "scope_modes": null}
-        ]},
-        {"section_id": "s4", "heading": "4. Standard freight", "tags": [
-          {"tag": "standard_freight", "scope_supplier_ids": null, "scope_modes": ["road", "sea"]}
-        ]},
-        {"section_id": "s5", "heading": "5. Expedited air freight", "tags": [
-          {"tag": "expedited_air_freight", "scope_supplier_ids": null, "scope_modes": ["air"]}
-        ]},
-        {"section_id": "s6", "heading": "6. Delivery dates and freight cost accounting", "tags": []},
-        {"section_id": "s7", "heading": "7. Term and review", "tags": []}
+        {
+          "section_id": "s1",
+          "heading": "1. Purpose and applicability",
+          "tags": []
+        },
+        {
+          "section_id": "s2",
+          "heading": "2. Decision control and manual review",
+          "tags": []
+        },
+        {
+          "section_id": "s3",
+          "heading": "3. Allocation of on-hand inventory",
+          "tags": [
+            {
+              "tag": "use_on_hand_inventory",
+              "scope_supplier_ids": null,
+              "scope_modes": null,
+              "applicable_severities": null
+            }
+          ]
+        },
+        {
+          "section_id": "s4",
+          "heading": "4. Standard freight",
+          "tags": [
+            {
+              "tag": "standard_freight",
+              "scope_supplier_ids": null,
+              "scope_modes": [
+                "road",
+                "sea"
+              ],
+              "applicable_severities": null
+            }
+          ]
+        },
+        {
+          "section_id": "s5",
+          "heading": "5. Expedited air freight",
+          "tags": [
+            {
+              "tag": "expedited_air_freight",
+              "scope_supplier_ids": null,
+              "scope_modes": [
+                "air"
+              ],
+              "applicable_severities": [
+                "high",
+                "critical"
+              ]
+            }
+          ]
+        },
+        {
+          "section_id": "s6",
+          "heading": "6. Delivery dates and freight cost accounting",
+          "tags": []
+        },
+        {
+          "section_id": "s7",
+          "heading": "7. Term and review",
+          "tags": []
+        }
       ]
     },
     {
@@ -73,14 +152,40 @@
       "source_file": "source/POL-SUPPLIER-003_v3.md",
       "pdf_file": "POL-SUPPLIER-003_v3.pdf",
       "sections": [
-        {"section_id": "s1", "heading": "1. Purpose", "tags": []},
-        {"section_id": "s2", "heading": "2. Approved supplier list", "tags": [
-          {"tag": "supplier_allowlist_policy", "scope_supplier_ids": null, "scope_modes": null}
-        ]},
-        {"section_id": "s3", "heading": "3. Spend control for disruption responses", "tags": [
-          {"tag": "spend_approval_policy", "scope_supplier_ids": null, "scope_modes": null}
-        ]},
-        {"section_id": "s4", "heading": "4. Term and review", "tags": []}
+        {
+          "section_id": "s1",
+          "heading": "1. Purpose",
+          "tags": []
+        },
+        {
+          "section_id": "s2",
+          "heading": "2. Approved supplier list",
+          "tags": [
+            {
+              "tag": "supplier_allowlist_policy",
+              "scope_supplier_ids": null,
+              "scope_modes": null,
+              "applicable_severities": null
+            }
+          ]
+        },
+        {
+          "section_id": "s3",
+          "heading": "3. Spend control for disruption responses",
+          "tags": [
+            {
+              "tag": "spend_approval_policy",
+              "scope_supplier_ids": null,
+              "scope_modes": null,
+              "applicable_severities": null
+            }
+          ]
+        },
+        {
+          "section_id": "s4",
+          "heading": "4. Term and review",
+          "tags": []
+        }
       ]
     }
   ]

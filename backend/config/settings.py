@@ -58,6 +58,9 @@ class Settings(BaseModel):
     # --- RAG ---------------------------------------------------------------
     chunk_size: int = Field(default=700, ge=500, le=800)
     chunk_overlap: int = Field(default=80, ge=50, le=100)
+    # Minimum cosine score for a retrieved chunk to count as usable evidence (calibrated in T5,
+    # see docs/t5_report.md §5). Below it the chunk is kept but marked below_threshold.
+    retrieval_min_similarity: float = Field(default=0.30, ge=0.0, le=1.0)
 
     # --- workflow limits ---------------------------------------------------
     max_scenario_attempts: int = Field(default=2, ge=1, le=5)
@@ -115,6 +118,7 @@ class Settings(BaseModel):
             "top_k": TOP_K,
             "chunk_size": self.chunk_size,
             "chunk_overlap": self.chunk_overlap,
+            "retrieval_min_similarity": self.retrieval_min_similarity,
             "max_scenario_attempts": self.max_scenario_attempts,
             "max_manual_review_retries": self.max_manual_review_retries,
             "max_upload_bytes": self.max_upload_bytes,
@@ -133,6 +137,7 @@ _ENV_MAP = {
     "GROQ_MAX_RATE_LIMIT_WAITS": "groq_max_rate_limit_waits",
     "CHUNK_SIZE": "chunk_size",
     "CHUNK_OVERLAP": "chunk_overlap",
+    "RETRIEVAL_MIN_SIMILARITY": "retrieval_min_similarity",
     "MAX_SCENARIO_ATTEMPTS": "max_scenario_attempts",
     "MAX_MANUAL_REVIEW_RETRIES": "max_manual_review_retries",
 }
