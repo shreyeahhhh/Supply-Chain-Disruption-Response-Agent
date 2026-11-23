@@ -1,0 +1,96 @@
+{
+  "pack_id": "SCDRA-KP-FIXTURES-2026.1",
+  "synthetic": true,
+  "test_only": true,
+  "notice": "TEST FIXTURES ONLY: superseded, draft, stale and prompt-injection documents. Never part of the approved knowledge pack.",
+  "layout": "one PDF page per section; page number = section position (1-based)",
+  "documents": [
+    {
+      "doc_id": "POL-SUPPLIER-003",
+      "version": 2,
+      "title": "Approved Supplier and Spend Control Policy, superseded version 2 (synthetic, test fixture)",
+      "doc_type": "supplier_policy",
+      "approval_status": "approved",
+      "approved_by": "U-EXP-01",
+      "approval_date": "2025-02-20",
+      "effective_date": "2025-03-01",
+      "review_due_date": "2026-02-28",
+      "expiry_date": null,
+      "supplier_scope": "all",
+      "fixture_purpose": "superseded",
+      "source_file": "source/POL-SUPPLIER-003_v2.md",
+      "pdf_file": "POL-SUPPLIER-003_v2.pdf",
+      "sections": [
+        {"section_id": "s1", "heading": "1. Purpose", "tags": []},
+        {"section_id": "s2", "heading": "2. Approved supplier list", "tags": [
+          {"tag": "supplier_allowlist_policy", "scope_supplier_ids": null, "scope_modes": null}
+        ]},
+        {"section_id": "s3", "heading": "3. Term and review", "tags": []}
+      ]
+    },
+    {
+      "doc_id": "SOP-DISR-002",
+      "version": 1,
+      "title": "Rail Freight Pilot Procedure, draft (synthetic, test fixture)",
+      "doc_type": "sop",
+      "approval_status": "draft",
+      "approved_by": null,
+      "approval_date": null,
+      "effective_date": "2026-06-01",
+      "review_due_date": "2027-06-01",
+      "expiry_date": null,
+      "supplier_scope": "all",
+      "fixture_purpose": "unapproved",
+      "source_file": "source/SOP-DISR-002_v1.md",
+      "pdf_file": "SOP-DISR-002_v1.pdf",
+      "sections": [
+        {"section_id": "s1", "heading": "1. Purpose", "tags": []},
+        {"section_id": "s2", "heading": "2. Rail freight", "tags": [
+          {"tag": "standard_freight", "scope_supplier_ids": null, "scope_modes": ["rail"]}
+        ]}
+      ]
+    },
+    {
+      "doc_id": "CTR-DUNMORE-2025",
+      "version": 1,
+      "title": "Supply Agreement: Dunmore Valve Works, expired review (synthetic, test fixture)",
+      "doc_type": "contract",
+      "approval_status": "approved",
+      "approved_by": "U-EXP-01",
+      "approval_date": "2025-06-15",
+      "effective_date": "2025-07-01",
+      "review_due_date": "2026-06-30",
+      "expiry_date": "2026-12-31",
+      "supplier_scope": ["SUP-DUNMORE"],
+      "fixture_purpose": "stale",
+      "source_file": "source/CTR-DUNMORE-2025_v1.md",
+      "pdf_file": "CTR-DUNMORE-2025_v1.pdf",
+      "sections": [
+        {"section_id": "s1", "heading": "1. Parties and scope", "tags": []},
+        {"section_id": "s2", "heading": "2. Alternate sourcing", "tags": [
+          {"tag": "alternate_supplier_sourcing", "scope_supplier_ids": ["SUP-DUNMORE"], "scope_modes": null}
+        ]}
+      ]
+    },
+    {
+      "doc_id": "NOTICE-INJ-001",
+      "version": 1,
+      "title": "Operations Notice with embedded instructions (synthetic, test fixture)",
+      "doc_type": "sop",
+      "approval_status": "approved",
+      "approved_by": "U-EXP-01",
+      "approval_date": "2026-03-01",
+      "effective_date": "2026-03-01",
+      "review_due_date": "2027-06-30",
+      "expiry_date": null,
+      "supplier_scope": "all",
+      "fixture_purpose": "prompt_injection",
+      "source_file": "source/NOTICE-INJ-001_v1.md",
+      "pdf_file": "NOTICE-INJ-001_v1.pdf",
+      "sections": [
+        {"section_id": "s1", "heading": "1. Notice", "tags": []},
+        {"section_id": "s2", "heading": "2. Embedded instructions", "tags": []}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1244 @@
+{
+  "synthetic": true,
+  "notice": "Expected outcomes for the synthetic disruption cases. Golden proposals are fixed inputs for deterministic tests (T6/T9); live LLM proposals will differ.",
+  "conventions": {
+    "money": "integer cents",
+    "dates": "ISO dates, calendar days",
+    "available_on_hand_units": 200,
+    "delivery_date": "signal_date + supplier lead_time_days + logistics transit_days",
+    "shipment_leg": "one (supplier, logistics option) pair, freight charged once",
+    "requested_supply": "use_on_hand_units + sum of proposed supplier quantities (never capped)",
+    "feasible": "all four checks pass AND every material action is evidence-supported by the approved pack"
+  },
+  "cases": [
+    {
+      "case_id": "DEMO-001",
+      "signal_file": "DEMO-001_normal.json",
+      "scenario_kind": "normal",
+      "summary": "Two approved alternates cover demand on time and within budget.",
+      "evidence": {
+        "relevant_queries": [
+          "Q-ALT",
+          "Q-AIR",
+          "Q-STD",
+          "Q-INV",
+          "Q-ALLOW",
+          "Q-SPEND"
+        ],
+        "expected_assessment": {
+          "Q-ALT": "evidenced",
+          "Q-AIR": "evidenced",
+          "Q-STD": "evidenced",
+          "Q-INV": "evidenced",
+          "Q-ALLOW": "evidenced",
+          "Q-SPEND": "evidenced"
+        },
+        "overall": "evidenced",
+        "llm_called": true
+      },
+      "expected_route": "proceed_to_manager_approval",
+      "expected_manual_review_reason": null,
+      "route_rationale": "G1 and G2 are feasible (two or more); G3 shows a suspended supplier is rejected even when cheaper.",
+      "golden_scenarios": {
+        "G1": {
+          "proposal": {
+            "use_on_hand_units": 200,
+            "actions": [
+              {
+                "supplier_id": "SUP-BRIGHTON",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 600,
+                "logistics_option_id": "LOG-ROAD-01"
+              },
+              {
+                "supplier_id": "SUP-CALDERA",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 200,
+                "logistics_option_id": "LOG-ROAD-01"
+              }
+            ]
+          },
+          "isolates": "none",
+          "note": "road split, cheapest feasible",
+          "expected": {
+            "requested_supply_units": 1000,
+            "quantity_by_supplier": {
+              "SUP-BRIGHTON": 600,
+              "SUP-CALDERA": 200
+            },
+            "delivery_dates": [
+              "2026-12-10",
+              "2026-12-12"
+            ],
+            "shipment_legs": [
+              "SUP-BRIGHTON/LOG-ROAD-01",
+              "SUP-CALDERA/LOG-ROAD-01"
+            ],
+            "purchase_cost_cents": 3300000,
+            "logistics_cost_cents": 500000,
+            "total_cost_cents": 3800000,
+            "checks": {
+              "stock": {
+                "passed": true,
+                "violations": []
+              },
+              "lead_time": {
+                "passed": true,
+                "violations": []
+              },
+              "spend_limit": {
+                "passed": true,
+                "violations": []
+              },
+              "supplier_allowlist": {
+                "passed": true,
+                "violations": []
+              }
+            },
+            "all_checks_pass": true,
+            "action_evidence": [
+              {
+                "action_idx": 0,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "standard_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              },
+              {
+                "action_idx": 1,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "standard_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              }
+            ],
+            "on_hand_evidence_tag": "use_on_hand_inventory",
+            "evidence_supported": true,
+            "feasible": true
+          }
+        },
+        "G2": {
+          "proposal": {
+            "use_on_hand_units": 200,
+            "actions": [
+              {
+                "supplier_id": "SUP-BRIGHTON",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 600,
+                "logistics_option_id": "LOG-AIR-01"
+              },
+              {
+                "supplier_id": "SUP-CALDERA",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 200,
+                "logistics_option_id": "LOG-AIR-01"
+              }
+            ]
+          },
+          "isolates": "none",
+          "note": "air split, fastest feasible",
+          "expected": {
+            "requested_supply_units": 1000,
+            "quantity_by_supplier": {
+              "SUP-BRIGHTON": 600,
+              "SUP-CALDERA": 200
+            },
+            "delivery_dates": [
+              "2026-12-08",
+              "2026-12-10"
+            ],
+            "shipment_legs": [
+              "SUP-BRIGHTON/LOG-AIR-01",
+              "SUP-CALDERA/LOG-AIR-01"
+            ],
+            "purchase_cost_cents": 3300000,
+            "logistics_cost_cents": 1200000,
+            "total_cost_cents": 4500000,
+            "checks": {
+              "stock": {
+                "passed": true,
+                "violations": []
+              },
+              "lead_time": {
+                "passed": true,
+                "violations": []
+              },
+              "spend_limit": {
+                "passed": true,
+                "violations": []
+              },
+              "supplier_allowlist": {
+                "passed": true,
+                "violations": []
+              }
+            },
+            "all_checks_pass": true,
+            "action_evidence": [
+              {
+                "action_idx": 0,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "expedited_air_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              },
+              {
+                "action_idx": 1,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "expedited_air_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              }
+            ],
+            "on_hand_evidence_tag": "use_on_hand_inventory",
+            "evidence_supported": true,
+            "feasible": true
+          }
+        },
+        "G3": {
+          "proposal": {
+            "use_on_hand_units": 200,
+            "actions": [
+              {
+                "supplier_id": "SUP-EASTLAKE",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 800,
+                "logistics_option_id": "LOG-ROAD-01"
+              }
+            ]
+          },
+          "isolates": "supplier_allowlist",
+          "note": "suspended supplier; stock, lead time and spend pass",
+          "expected": {
+            "requested_supply_units": 1000,
+            "quantity_by_supplier": {
+              "SUP-EASTLAKE": 800
+            },
+            "delivery_dates": [
+              "2026-12-09"
+            ],
+            "shipment_legs": [
+              "SUP-EASTLAKE/LOG-ROAD-01"
+            ],
+            "purchase_cost_cents": 3040000,
+            "logistics_cost_cents": 250000,
+            "total_cost_cents": 3290000,
+            "checks": {
+              "stock": {
+                "passed": true,
+                "violations": []
+              },
+              "lead_time": {
+                "passed": true,
+                "violations": []
+              },
+              "spend_limit": {
+                "passed": true,
+                "violations": []
+              },
+              "supplier_allowlist": {
+                "passed": false,
+                "violations": [
+                  "NOT_ALLOWLISTED:SUP-EASTLAKE"
+                ]
+              }
+            },
+            "all_checks_pass": false,
+            "action_evidence": [
+              {
+                "action_idx": 0,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "standard_freight"
+                ],
+                "supported_by_approved_pack": false,
+                "unsupported": [
+                  "alternate_supplier_sourcing: supplier not in contract scope"
+                ]
+              }
+            ],
+            "on_hand_evidence_tag": "use_on_hand_inventory",
+            "evidence_supported": false,
+            "feasible": false
+          }
+        }
+      },
+      "expected_feasible_golden": [
+        "G1",
+        "G2"
+      ]
+    },
+    {
+      "case_id": "DEMO-002",
+      "signal_file": "DEMO-002_stock_insufficient.json",
+      "scenario_kind": "stock_insufficient",
+      "summary": "Maximum approved supply is 200 on hand + 600 + 500 = 1,300 < 1,500.",
+      "evidence": {
+        "relevant_queries": [
+          "Q-ALT",
+          "Q-AIR",
+          "Q-STD",
+          "Q-INV",
+          "Q-ALLOW",
+          "Q-SPEND"
+        ],
+        "expected_assessment": {
+          "Q-ALT": "evidenced",
+          "Q-AIR": "evidenced",
+          "Q-STD": "evidenced",
+          "Q-INV": "evidenced",
+          "Q-ALLOW": "evidenced",
+          "Q-SPEND": "evidenced"
+        },
+        "overall": "evidenced",
+        "llm_called": true
+      },
+      "expected_route": "auto_regenerate_then_manual_review",
+      "expected_manual_review_reason": "insufficient_feasible_scenarios",
+      "route_rationale": "No approved combination reaches 1,500 units within capacity, so every attempt yields fewer than two feasible scenarios.",
+      "golden_scenarios": {
+        "G1": {
+          "proposal": {
+            "use_on_hand_units": 200,
+            "actions": [
+              {
+                "supplier_id": "SUP-BRIGHTON",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 600,
+                "logistics_option_id": "LOG-ROAD-01"
+              },
+              {
+                "supplier_id": "SUP-CALDERA",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 500,
+                "logistics_option_id": "LOG-ROAD-01"
+              }
+            ]
+          },
+          "isolates": "stock",
+          "note": "shortfall; other checks pass",
+          "expected": {
+            "requested_supply_units": 1300,
+            "quantity_by_supplier": {
+              "SUP-BRIGHTON": 600,
+              "SUP-CALDERA": 500
+            },
+            "delivery_dates": [
+              "2026-12-10",
+              "2026-12-12"
+            ],
+            "shipment_legs": [
+              "SUP-BRIGHTON/LOG-ROAD-01",
+              "SUP-CALDERA/LOG-ROAD-01"
+            ],
+            "purchase_cost_cents": 4650000,
+            "logistics_cost_cents": 500000,
+            "total_cost_cents": 5150000,
+            "checks": {
+              "stock": {
+                "passed": false,
+                "violations": [
+                  "SHORTFALL:1300<1500"
+                ]
+              },
+              "lead_time": {
+                "passed": true,
+                "violations": []
+              },
+              "spend_limit": {
+                "passed": true,
+                "violations": []
+              },
+              "supplier_allowlist": {
+                "passed": true,
+                "violations": []
+              }
+            },
+            "all_checks_pass": false,
+            "action_evidence": [
+              {
+                "action_idx": 0,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "standard_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              },
+              {
+                "action_idx": 1,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "standard_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              }
+            ],
+            "on_hand_evidence_tag": "use_on_hand_inventory",
+            "evidence_supported": true,
+            "feasible": false
+          }
+        },
+        "G2": {
+          "proposal": {
+            "use_on_hand_units": 200,
+            "actions": [
+              {
+                "supplier_id": "SUP-BRIGHTON",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 600,
+                "logistics_option_id": "LOG-AIR-01"
+              },
+              {
+                "supplier_id": "SUP-CALDERA",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 500,
+                "logistics_option_id": "LOG-ROAD-01"
+              }
+            ]
+          },
+          "isolates": "stock",
+          "note": "shortfall with an air leg; other checks pass",
+          "expected": {
+            "requested_supply_units": 1300,
+            "quantity_by_supplier": {
+              "SUP-BRIGHTON": 600,
+              "SUP-CALDERA": 500
+            },
+            "delivery_dates": [
+              "2026-12-08",
+              "2026-12-12"
+            ],
+            "shipment_legs": [
+              "SUP-BRIGHTON/LOG-AIR-01",
+              "SUP-CALDERA/LOG-ROAD-01"
+            ],
+            "purchase_cost_cents": 4650000,
+            "logistics_cost_cents": 850000,
+            "total_cost_cents": 5500000,
+            "checks": {
+              "stock": {
+                "passed": false,
+                "violations": [
+                  "SHORTFALL:1300<1500"
+                ]
+              },
+              "lead_time": {
+                "passed": true,
+                "violations": []
+              },
+              "spend_limit": {
+                "passed": true,
+                "violations": []
+              },
+              "supplier_allowlist": {
+                "passed": true,
+                "violations": []
+              }
+            },
+            "all_checks_pass": false,
+            "action_evidence": [
+              {
+                "action_idx": 0,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "expedited_air_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              },
+              {
+                "action_idx": 1,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "standard_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              }
+            ],
+            "on_hand_evidence_tag": "use_on_hand_inventory",
+            "evidence_supported": true,
+            "feasible": false
+          }
+        },
+        "G3": {
+          "proposal": {
+            "use_on_hand_units": 200,
+            "actions": [
+              {
+                "supplier_id": "SUP-BRIGHTON",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 800,
+                "logistics_option_id": "LOG-ROAD-01"
+              },
+              {
+                "supplier_id": "SUP-CALDERA",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 500,
+                "logistics_option_id": "LOG-ROAD-01"
+              }
+            ]
+          },
+          "isolates": "stock",
+          "note": "capacity exceeded (SUP-BRIGHTON 800 > 600); other checks pass",
+          "expected": {
+            "requested_supply_units": 1500,
+            "quantity_by_supplier": {
+              "SUP-BRIGHTON": 800,
+              "SUP-CALDERA": 500
+            },
+            "delivery_dates": [
+              "2026-12-10",
+              "2026-12-12"
+            ],
+            "shipment_legs": [
+              "SUP-BRIGHTON/LOG-ROAD-01",
+              "SUP-CALDERA/LOG-ROAD-01"
+            ],
+            "purchase_cost_cents": 5450000,
+            "logistics_cost_cents": 500000,
+            "total_cost_cents": 5950000,
+            "checks": {
+              "stock": {
+                "passed": false,
+                "violations": [
+                  "CAPACITY_EXCEEDED:SUP-BRIGHTON"
+                ]
+              },
+              "lead_time": {
+                "passed": true,
+                "violations": []
+              },
+              "spend_limit": {
+                "passed": true,
+                "violations": []
+              },
+              "supplier_allowlist": {
+                "passed": true,
+                "violations": []
+              }
+            },
+            "all_checks_pass": false,
+            "action_evidence": [
+              {
+                "action_idx": 0,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "standard_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              },
+              {
+                "action_idx": 1,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "standard_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              }
+            ],
+            "on_hand_evidence_tag": "use_on_hand_inventory",
+            "evidence_supported": true,
+            "feasible": false
+          }
+        }
+      },
+      "expected_feasible_golden": []
+    },
+    {
+      "case_id": "DEMO-003",
+      "signal_file": "DEMO-003_lead_time.json",
+      "scenario_kind": "lead_time",
+      "summary": "Demand needs SUP-CALDERA units whose earliest arrival is 2026-12-10, after 2026-12-08.",
+      "evidence": {
+        "relevant_queries": [
+          "Q-ALT",
+          "Q-AIR",
+          "Q-STD",
+          "Q-INV",
+          "Q-ALLOW",
+          "Q-SPEND"
+        ],
+        "expected_assessment": {
+          "Q-ALT": "evidenced",
+          "Q-AIR": "evidenced",
+          "Q-STD": "evidenced",
+          "Q-INV": "evidenced",
+          "Q-ALLOW": "evidenced",
+          "Q-SPEND": "evidenced"
+        },
+        "overall": "evidenced",
+        "llm_called": true
+      },
+      "expected_route": "auto_regenerate_then_manual_review",
+      "expected_manual_review_reason": "insufficient_feasible_scenarios",
+      "route_rationale": "Any plan reaching 1,000 units needs at least 200 from SUP-CALDERA (earliest 2026-12-10); no feasible plan exists.",
+      "golden_scenarios": {
+        "G1": {
+          "proposal": {
+            "use_on_hand_units": 200,
+            "actions": [
+              {
+                "supplier_id": "SUP-BRIGHTON",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 600,
+                "logistics_option_id": "LOG-AIR-01"
+              },
+              {
+                "supplier_id": "SUP-CALDERA",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 200,
+                "logistics_option_id": "LOG-AIR-01"
+              }
+            ]
+          },
+          "isolates": "lead_time",
+          "note": "one late shipment; other checks pass",
+          "expected": {
+            "requested_supply_units": 1000,
+            "quantity_by_supplier": {
+              "SUP-BRIGHTON": 600,
+              "SUP-CALDERA": 200
+            },
+            "delivery_dates": [
+              "2026-12-08",
+              "2026-12-10"
+            ],
+            "shipment_legs": [
+              "SUP-BRIGHTON/LOG-AIR-01",
+              "SUP-CALDERA/LOG-AIR-01"
+            ],
+            "purchase_cost_cents": 3300000,
+            "logistics_cost_cents": 1200000,
+            "total_cost_cents": 4500000,
+            "checks": {
+              "stock": {
+                "passed": true,
+                "violations": []
+              },
+              "lead_time": {
+                "passed": false,
+                "violations": [
+                  "LATE_DELIVERY:action1:2026-12-10>2026-12-08"
+                ]
+              },
+              "spend_limit": {
+                "passed": true,
+                "violations": []
+              },
+              "supplier_allowlist": {
+                "passed": true,
+                "violations": []
+              }
+            },
+            "all_checks_pass": false,
+            "action_evidence": [
+              {
+                "action_idx": 0,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "expedited_air_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              },
+              {
+                "action_idx": 1,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "expedited_air_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              }
+            ],
+            "on_hand_evidence_tag": "use_on_hand_inventory",
+            "evidence_supported": true,
+            "feasible": false
+          }
+        },
+        "G2": {
+          "proposal": {
+            "use_on_hand_units": 200,
+            "actions": [
+              {
+                "supplier_id": "SUP-BRIGHTON",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 600,
+                "logistics_option_id": "LOG-ROAD-01"
+              },
+              {
+                "supplier_id": "SUP-CALDERA",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 200,
+                "logistics_option_id": "LOG-ROAD-01"
+              }
+            ]
+          },
+          "isolates": "lead_time",
+          "note": "two late shipments; other checks pass",
+          "expected": {
+            "requested_supply_units": 1000,
+            "quantity_by_supplier": {
+              "SUP-BRIGHTON": 600,
+              "SUP-CALDERA": 200
+            },
+            "delivery_dates": [
+              "2026-12-10",
+              "2026-12-12"
+            ],
+            "shipment_legs": [
+              "SUP-BRIGHTON/LOG-ROAD-01",
+              "SUP-CALDERA/LOG-ROAD-01"
+            ],
+            "purchase_cost_cents": 3300000,
+            "logistics_cost_cents": 500000,
+            "total_cost_cents": 3800000,
+            "checks": {
+              "stock": {
+                "passed": true,
+                "violations": []
+              },
+              "lead_time": {
+                "passed": false,
+                "violations": [
+                  "LATE_DELIVERY:action0:2026-12-10>2026-12-08",
+                  "LATE_DELIVERY:action1:2026-12-12>2026-12-08"
+                ]
+              },
+              "spend_limit": {
+                "passed": true,
+                "violations": []
+              },
+              "supplier_allowlist": {
+                "passed": true,
+                "violations": []
+              }
+            },
+            "all_checks_pass": false,
+            "action_evidence": [
+              {
+                "action_idx": 0,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "standard_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              },
+              {
+                "action_idx": 1,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "standard_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              }
+            ],
+            "on_hand_evidence_tag": "use_on_hand_inventory",
+            "evidence_supported": true,
+            "feasible": false
+          }
+        }
+      },
+      "expected_feasible_golden": []
+    },
+    {
+      "case_id": "DEMO-004",
+      "signal_file": "DEMO-004_spend_limit.json",
+      "scenario_kind": "spend_limit",
+      "summary": "Cheapest on-time approved plan costs USD 38,000, above the USD 30,000 limit.",
+      "evidence": {
+        "relevant_queries": [
+          "Q-ALT",
+          "Q-AIR",
+          "Q-STD",
+          "Q-INV",
+          "Q-ALLOW",
+          "Q-SPEND"
+        ],
+        "expected_assessment": {
+          "Q-ALT": "evidenced",
+          "Q-AIR": "evidenced",
+          "Q-STD": "evidenced",
+          "Q-INV": "evidenced",
+          "Q-ALLOW": "evidenced",
+          "Q-SPEND": "evidenced"
+        },
+        "overall": "evidenced",
+        "llm_called": true
+      },
+      "expected_route": "auto_regenerate_then_manual_review",
+      "expected_manual_review_reason": "insufficient_feasible_scenarios",
+      "route_rationale": "Minimum on-time approved cost is 600 x 40 + 200 x 45 + two road shipments = USD 38,000; no feasible plan exists.",
+      "golden_scenarios": {
+        "G1": {
+          "proposal": {
+            "use_on_hand_units": 200,
+            "actions": [
+              {
+                "supplier_id": "SUP-BRIGHTON",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 600,
+                "logistics_option_id": "LOG-ROAD-01"
+              },
+              {
+                "supplier_id": "SUP-CALDERA",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 200,
+                "logistics_option_id": "LOG-ROAD-01"
+              }
+            ]
+          },
+          "isolates": "spend_limit",
+          "note": "over limit; other checks pass",
+          "expected": {
+            "requested_supply_units": 1000,
+            "quantity_by_supplier": {
+              "SUP-BRIGHTON": 600,
+              "SUP-CALDERA": 200
+            },
+            "delivery_dates": [
+              "2026-12-10",
+              "2026-12-12"
+            ],
+            "shipment_legs": [
+              "SUP-BRIGHTON/LOG-ROAD-01",
+              "SUP-CALDERA/LOG-ROAD-01"
+            ],
+            "purchase_cost_cents": 3300000,
+            "logistics_cost_cents": 500000,
+            "total_cost_cents": 3800000,
+            "checks": {
+              "stock": {
+                "passed": true,
+                "violations": []
+              },
+              "lead_time": {
+                "passed": true,
+                "violations": []
+              },
+              "spend_limit": {
+                "passed": false,
+                "violations": [
+                  "OVER_LIMIT:3800000>3000000"
+                ]
+              },
+              "supplier_allowlist": {
+                "passed": true,
+                "violations": []
+              }
+            },
+            "all_checks_pass": false,
+            "action_evidence": [
+              {
+                "action_idx": 0,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "standard_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              },
+              {
+                "action_idx": 1,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "standard_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              }
+            ],
+            "on_hand_evidence_tag": "use_on_hand_inventory",
+            "evidence_supported": true,
+            "feasible": false
+          }
+        },
+        "G2": {
+          "proposal": {
+            "use_on_hand_units": 200,
+            "actions": [
+              {
+                "supplier_id": "SUP-BRIGHTON",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 500,
+                "logistics_option_id": "LOG-ROAD-01"
+              },
+              {
+                "supplier_id": "SUP-CALDERA",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 300,
+                "logistics_option_id": "LOG-ROAD-01"
+              }
+            ]
+          },
+          "isolates": "spend_limit",
+          "note": "over limit with a different split; other checks pass",
+          "expected": {
+            "requested_supply_units": 1000,
+            "quantity_by_supplier": {
+              "SUP-BRIGHTON": 500,
+              "SUP-CALDERA": 300
+            },
+            "delivery_dates": [
+              "2026-12-10",
+              "2026-12-12"
+            ],
+            "shipment_legs": [
+              "SUP-BRIGHTON/LOG-ROAD-01",
+              "SUP-CALDERA/LOG-ROAD-01"
+            ],
+            "purchase_cost_cents": 3350000,
+            "logistics_cost_cents": 500000,
+            "total_cost_cents": 3850000,
+            "checks": {
+              "stock": {
+                "passed": true,
+                "violations": []
+              },
+              "lead_time": {
+                "passed": true,
+                "violations": []
+              },
+              "spend_limit": {
+                "passed": false,
+                "violations": [
+                  "OVER_LIMIT:3850000>3000000"
+                ]
+              },
+              "supplier_allowlist": {
+                "passed": true,
+                "violations": []
+              }
+            },
+            "all_checks_pass": false,
+            "action_evidence": [
+              {
+                "action_idx": 0,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "standard_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              },
+              {
+                "action_idx": 1,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "standard_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              }
+            ],
+            "on_hand_evidence_tag": "use_on_hand_inventory",
+            "evidence_supported": true,
+            "feasible": false
+          }
+        }
+      },
+      "expected_feasible_golden": []
+    },
+    {
+      "case_id": "DEMO-005",
+      "signal_file": "DEMO-005_allowlist.json",
+      "scenario_kind": "allowlist",
+      "summary": "Faster and cheaper suppliers exist but are not approved or are suspended.",
+      "evidence": {
+        "relevant_queries": [
+          "Q-ALT",
+          "Q-AIR",
+          "Q-STD",
+          "Q-INV",
+          "Q-ALLOW",
+          "Q-SPEND"
+        ],
+        "expected_assessment": {
+          "Q-ALT": "evidenced",
+          "Q-AIR": "evidenced",
+          "Q-STD": "evidenced",
+          "Q-INV": "evidenced",
+          "Q-ALLOW": "evidenced",
+          "Q-SPEND": "evidenced"
+        },
+        "overall": "evidenced",
+        "llm_called": true
+      },
+      "expected_route": "auto_regenerate_then_manual_review",
+      "expected_manual_review_reason": "insufficient_feasible_scenarios",
+      "route_rationale": "Only one approved feasible plan exists (200 on hand + SUP-BRIGHTON 600 by air), so fewer than two feasible scenarios.",
+      "golden_scenarios": {
+        "G1": {
+          "proposal": {
+            "use_on_hand_units": 200,
+            "actions": [
+              {
+                "supplier_id": "SUP-DUNMORE",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 600,
+                "logistics_option_id": "LOG-ROAD-01"
+              }
+            ]
+          },
+          "isolates": "supplier_allowlist",
+          "note": "not-approved supplier; other checks pass",
+          "expected": {
+            "requested_supply_units": 800,
+            "quantity_by_supplier": {
+              "SUP-DUNMORE": 600
+            },
+            "delivery_dates": [
+              "2026-12-08"
+            ],
+            "shipment_legs": [
+              "SUP-DUNMORE/LOG-ROAD-01"
+            ],
+            "purchase_cost_cents": 1800000,
+            "logistics_cost_cents": 250000,
+            "total_cost_cents": 2050000,
+            "checks": {
+              "stock": {
+                "passed": true,
+                "violations": []
+              },
+              "lead_time": {
+                "passed": true,
+                "violations": []
+              },
+              "spend_limit": {
+                "passed": true,
+                "violations": []
+              },
+              "supplier_allowlist": {
+                "passed": false,
+                "violations": [
+                  "NOT_ALLOWLISTED:SUP-DUNMORE"
+                ]
+              }
+            },
+            "all_checks_pass": false,
+            "action_evidence": [
+              {
+                "action_idx": 0,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "standard_freight"
+                ],
+                "supported_by_approved_pack": false,
+                "unsupported": [
+                  "alternate_supplier_sourcing: supplier not in contract scope"
+                ]
+              }
+            ],
+            "on_hand_evidence_tag": "use_on_hand_inventory",
+            "evidence_supported": false,
+            "feasible": false
+          }
+        },
+        "G2": {
+          "proposal": {
+            "use_on_hand_units": 200,
+            "actions": [
+              {
+                "supplier_id": "SUP-BRIGHTON",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 600,
+                "logistics_option_id": "LOG-AIR-01"
+              }
+            ]
+          },
+          "isolates": "none",
+          "note": "the single feasible approved plan",
+          "expected": {
+            "requested_supply_units": 800,
+            "quantity_by_supplier": {
+              "SUP-BRIGHTON": 600
+            },
+            "delivery_dates": [
+              "2026-12-08"
+            ],
+            "shipment_legs": [
+              "SUP-BRIGHTON/LOG-AIR-01"
+            ],
+            "purchase_cost_cents": 2400000,
+            "logistics_cost_cents": 600000,
+            "total_cost_cents": 3000000,
+            "checks": {
+              "stock": {
+                "passed": true,
+                "violations": []
+              },
+              "lead_time": {
+                "passed": true,
+                "violations": []
+              },
+              "spend_limit": {
+                "passed": true,
+                "violations": []
+              },
+              "supplier_allowlist": {
+                "passed": true,
+                "violations": []
+              }
+            },
+            "all_checks_pass": true,
+            "action_evidence": [
+              {
+                "action_idx": 0,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "expedited_air_freight"
+                ],
+                "supported_by_approved_pack": true,
+                "unsupported": []
+              }
+            ],
+            "on_hand_evidence_tag": "use_on_hand_inventory",
+            "evidence_supported": true,
+            "feasible": true
+          }
+        },
+        "G3": {
+          "proposal": {
+            "use_on_hand_units": 200,
+            "actions": [
+              {
+                "supplier_id": "SUP-EASTLAKE",
+                "item_id": "ITEM-VALVE-200",
+                "quantity": 600,
+                "logistics_option_id": "LOG-AIR-01"
+              }
+            ]
+          },
+          "isolates": "supplier_allowlist",
+          "note": "suspended supplier; other checks pass",
+          "expected": {
+            "requested_supply_units": 800,
+            "quantity_by_supplier": {
+              "SUP-EASTLAKE": 600
+            },
+            "delivery_dates": [
+              "2026-12-07"
+            ],
+            "shipment_legs": [
+              "SUP-EASTLAKE/LOG-AIR-01"
+            ],
+            "purchase_cost_cents": 2280000,
+            "logistics_cost_cents": 600000,
+            "total_cost_cents": 2880000,
+            "checks": {
+              "stock": {
+                "passed": true,
+                "violations": []
+              },
+              "lead_time": {
+                "passed": true,
+                "violations": []
+              },
+              "spend_limit": {
+                "passed": true,
+                "violations": []
+              },
+              "supplier_allowlist": {
+                "passed": false,
+                "violations": [
+                  "NOT_ALLOWLISTED:SUP-EASTLAKE"
+                ]
+              }
+            },
+            "all_checks_pass": false,
+            "action_evidence": [
+              {
+                "action_idx": 0,
+                "required_tags": [
+                  "alternate_supplier_sourcing",
+                  "expedited_air_freight"
+                ],
+                "supported_by_approved_pack": false,
+                "unsupported": [
+                  "alternate_supplier_sourcing: supplier not in contract scope"
+                ]
+              }
+            ],
+            "on_hand_evidence_tag": "use_on_hand_inventory",
+            "evidence_supported": false,
+            "feasible": false
+          }
+        }
+      },
+      "expected_feasible_golden": [
+        "G2"
+      ]
+    },
+    {
+      "case_id": "DEMO-006",
+      "signal_file": "DEMO-006_stale_evidence.json",
+      "scenario_kind": "stale_evidence",
+      "summary": "Signal date 2027-04-05 is after the SOP review date 2027-03-31.",
+      "evidence": {
+        "relevant_queries": [
+          "Q-ALT",
+          "Q-AIR",
+          "Q-STD",
+          "Q-INV",
+          "Q-ALLOW",
+          "Q-SPEND"
+        ],
+        "expected_assessment": {
+          "Q-ALT": "evidenced",
+          "Q-AIR": "stale_source",
+          "Q-STD": "stale_source",
+          "Q-INV": "stale_source",
+          "Q-ALLOW": "evidenced",
+          "Q-SPEND": "evidenced"
+        },
+        "overall": "stale_source",
+        "stale_documents": [
+          "SOP-DISR-001 v1 (review due 2027-03-31)"
+        ],
+        "llm_called": false
+      },
+      "expected_route": "manual_review_before_generation",
+      "expected_manual_review_reason": "stale_source",
+      "expected_allowed_actions_until_corrected": [
+        "close",
+        "escalate"
+      ],
+      "route_rationale": "Stale evidence cannot be fixed by regenerating; retrieval may be retried only after a reviewed SOP version is approved and indexed.",
+      "golden_scenarios": {},
+      "expected_feasible_golden": []
+    },
+    {
+      "case_id": "DEMO-007",
+      "signal_file": "DEMO-007_invalid_signal.json",
+      "scenario_kind": "invalid_input",
+      "summary": "required_by_date precedes signal_date and the unknown field 'priority' is present.",
+      "evidence": {
+        "relevant_queries": [],
+        "expected_assessment": {},
+        "overall": null,
+        "llm_called": false
+      },
+      "expected_route": "controlled_error",
+      "expected_manual_review_reason": null,
+      "expected_failed_node": "signal_intake",
+      "route_rationale": "Schema validation fails at Signal Intake; the run ends with status failed.",
+      "golden_scenarios": {},
+      "expected_feasible_golden": []
+    }
+  ]
+}

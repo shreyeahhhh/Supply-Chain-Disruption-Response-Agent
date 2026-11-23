@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "case_id": "DEMO-004",
+  "disruption_type": "supplier_plant_shutdown",
+  "affected_supplier_id": "SUP-AURORA",
+  "affected_item_id": "ITEM-VALVE-200",
+  "affected_supplier_remaining_capacity": 0,
+  "severity": "high",
+  "signal_date": "2026-12-01",
+  "required_by_date": "2026-12-15",
+  "required_demand_units": 1000,
+  "approved_spend_limit": "30000.00",
+  "description": "Synthetic: cheapest on-time approved plan costs USD 38,000, above the USD 30,000 limit."
+}

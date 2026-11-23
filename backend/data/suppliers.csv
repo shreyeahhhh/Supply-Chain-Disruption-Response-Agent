@@ -1,0 +1,6 @@
+supplier_id,name,allowlist_status,lead_time_days,capacity_units,unit_price_cents,risk_rating,contract_ref
+SUP-AURORA,Aurora Precision Valves (synthetic),approved,6,2000,3500,3,CTR-AURORA-2026
+SUP-BRIGHTON,Brighton Flow Systems (synthetic),approved,5,600,4000,2,
+SUP-CALDERA,Caldera Industrial Supply (synthetic),approved,7,500,4500,2,
+SUP-DUNMORE,Dunmore Valve Works (synthetic),not_approved,3,2000,3000,4,
+SUP-EASTLAKE,Eastlake Components (synthetic),suspended,4,800,3800,3,

@@ -1,0 +1,2 @@
+item_id,description,stock_on_hand,reorder_level,demand_units
+ITEM-VALVE-200,Industrial control valve model V200 (synthetic),250,50,1000

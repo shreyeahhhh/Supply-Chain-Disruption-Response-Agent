@@ -1,0 +1,7 @@
+user_id,display_name,role,active
+U-MGR-01,Demo Supply-Chain Manager A (synthetic),supply_chain_manager,1
+U-MGR-02,Demo Supply-Chain Manager B (synthetic; deactivated),supply_chain_manager,0
+U-EXP-01,Demo Domain Expert (synthetic),domain_expert,1
+U-BIZ-01,Demo Business User (synthetic),business_user,1
+U-ADM-01,Demo Administrator (synthetic),administrator,1
+U-CMP-01,Demo Compliance Reviewer (synthetic),compliance_reviewer,1

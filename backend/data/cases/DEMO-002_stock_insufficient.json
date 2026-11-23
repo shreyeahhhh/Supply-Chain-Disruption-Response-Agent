@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "case_id": "DEMO-002",
+  "disruption_type": "supplier_plant_shutdown",
+  "affected_supplier_id": "SUP-AURORA",
+  "affected_item_id": "ITEM-VALVE-200",
+  "affected_supplier_remaining_capacity": 0,
+  "severity": "high",
+  "signal_date": "2026-12-01",
+  "required_by_date": "2026-12-20",
+  "required_demand_units": 1500,
+  "approved_spend_limit": "100000.00",
+  "description": "Synthetic: demand exceeds on-hand plus approved alternate capacity (max 1,300 units)."
+}

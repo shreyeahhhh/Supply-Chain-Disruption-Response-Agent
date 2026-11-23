@@ -1,0 +1,87 @@
+{
+  "pack_id": "SCDRA-KP-2026.1",
+  "synthetic": true,
+  "test_only": false,
+  "notice": "Fully synthetic knowledge pack for the Supply Chain Disruption Response Agent prototype. Not real company data.",
+  "layout": "one PDF page per section; page number = section position (1-based)",
+  "documents": [
+    {
+      "doc_id": "CTR-AURORA-2026",
+      "version": 2,
+      "title": "Master Supply Agreement: Aurora Precision Valves (synthetic)",
+      "doc_type": "contract",
+      "approval_status": "approved",
+      "approved_by": "U-EXP-01",
+      "approval_date": "2025-12-15",
+      "effective_date": "2026-01-01",
+      "review_due_date": "2027-06-30",
+      "expiry_date": "2027-12-31",
+      "supplier_scope": ["SUP-AURORA", "SUP-BRIGHTON", "SUP-CALDERA"],
+      "source_file": "source/CTR-AURORA-2026_v2.md",
+      "pdf_file": "CTR-AURORA-2026_v2.pdf",
+      "sections": [
+        {"section_id": "s1", "heading": "1. Parties and scope", "tags": []},
+        {"section_id": "s2", "heading": "2. Price, capacity and lead time", "tags": []},
+        {"section_id": "s3", "heading": "3. Force majeure and alternate sourcing", "tags": [
+          {"tag": "alternate_supplier_sourcing", "scope_supplier_ids": ["SUP-BRIGHTON", "SUP-CALDERA"], "scope_modes": null}
+        ]},
+        {"section_id": "s4", "heading": "4. Term and review", "tags": []}
+      ]
+    },
+    {
+      "doc_id": "SOP-DISR-001",
+      "version": 1,
+      "title": "Supply Disruption Response Procedure (synthetic)",
+      "doc_type": "sop",
+      "approval_status": "approved",
+      "approved_by": "U-EXP-01",
+      "approval_date": "2026-01-20",
+      "effective_date": "2026-02-01",
+      "review_due_date": "2027-03-31",
+      "expiry_date": null,
+      "supplier_scope": "all",
+      "source_file": "source/SOP-DISR-001_v1.md",
+      "pdf_file": "SOP-DISR-001_v1.pdf",
+      "sections": [
+        {"section_id": "s1", "heading": "1. Purpose and applicability", "tags": []},
+        {"section_id": "s2", "heading": "2. Decision control and manual review", "tags": []},
+        {"section_id": "s3", "heading": "3. Allocation of on-hand inventory", "tags": [
+          {"tag": "use_on_hand_inventory", "scope_supplier_ids": null, "scope_modes": null}
+        ]},
+        {"section_id": "s4", "heading": "4. Standard freight", "tags": [
+          {"tag": "standard_freight", "scope_supplier_ids": null, "scope_modes": ["road", "sea"]}
+        ]},
+        {"section_id": "s5", "heading": "5. Expedited air freight", "tags": [
+          {"tag": "expedited_air_freight", "scope_supplier_ids": null, "scope_modes": ["air"]}
+        ]},
+        {"section_id": "s6", "heading": "6. Delivery dates and freight cost accounting", "tags": []},
+        {"section_id": "s7", "heading": "7. Term and review", "tags": []}
+      ]
+    },
+    {
+      "doc_id": "POL-SUPPLIER-003",
+      "version": 3,
+      "title": "Approved Supplier and Spend Control Policy (synthetic)",
+      "doc_type": "supplier_policy",
+      "approval_status": "approved",
+      "approved_by": "U-EXP-01",
+      "approval_date": "2026-02-20",
+      "effective_date": "2026-03-01",
+      "review_due_date": "2027-06-30",
+      "expiry_date": null,
+      "supplier_scope": "all",
+      "source_file": "source/POL-SUPPLIER-003_v3.md",
+      "pdf_file": "POL-SUPPLIER-003_v3.pdf",
+      "sections": [
+        {"section_id": "s1", "heading": "1. Purpose", "tags": []},
+        {"section_id": "s2", "heading": "2. Approved supplier list", "tags": [
+          {"tag": "supplier_allowlist_policy", "scope_supplier_ids": null, "scope_modes": null}
+        ]},
+        {"section_id": "s3", "heading": "3. Spend control for disruption responses", "tags": [
+          {"tag": "spend_approval_policy", "scope_supplier_ids": null, "scope_modes": null}
+        ]},
+        {"section_id": "s4", "heading": "4. Term and review", "tags": []}
+      ]
+    }
+  ]
+}

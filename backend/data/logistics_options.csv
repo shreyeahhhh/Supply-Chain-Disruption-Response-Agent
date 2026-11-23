@@ -1,0 +1,4 @@
+option_id,route,mode,cost_cents,transit_days,risk_rating
+LOG-AIR-01,Expedited air freight to Demo Plant (synthetic),air,600000,2,1
+LOG-SEA-01,Sea freight to Demo Plant (synthetic),sea,150000,12,3
+LOG-ROAD-01,Road freight to Demo Plant (synthetic),road,250000,4,2
