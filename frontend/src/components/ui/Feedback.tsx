@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { AlertTriangle, Info, OctagonAlert, RefreshCw } from "lucide-react";
+import { AlertTriangle, Info, OctagonAlert, RefreshCw, CheckCircle2 } from "lucide-react";
 import { ApiError } from "@/api/client";
 import { cx } from "@/lib/cx";
 import s from "./ui.module.css";
@@ -61,13 +61,13 @@ export function ErrorState({ error, title = "Something went wrong", onRetry }: {
 }
 
 export function Callout({ tone = "info", title, children }: {
-  tone?: "info" | "warning" | "danger";
+  tone?: "info" | "warning" | "danger" | "success";
   title?: ReactNode;
   children: ReactNode;
 }) {
-  const Icon = tone === "info" ? Info : tone === "warning" ? AlertTriangle : OctagonAlert;
+  const Icon = tone === "info" ? Info : tone === "warning" ? AlertTriangle : tone === "success" ? CheckCircle2 : OctagonAlert;
   return (
-    <div className={cx(s.callout, s[`callout-${tone}`])} role={tone === "danger" ? "alert" : "note"}>
+    <div className={cx(s.callout, s[`callout-${tone}`])} role={tone === "danger" ? "alert" : tone === "success" ? "status" : "note"}>
       <Icon size={16} className={s.calloutIcon} aria-hidden="true" />
       <div>
         {title && <div className={s.calloutTitle}>{title}</div>}

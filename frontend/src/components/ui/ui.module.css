@@ -190,6 +190,8 @@ textarea.control { height: auto; min-height: 88px; padding: var(--nx-space-2) va
 .callout-info .calloutIcon { color: var(--nx-info); }
 .callout-danger { border-left-color: var(--nx-danger); background: var(--nx-danger-bg); }
 .callout-danger .calloutIcon { color: var(--nx-danger); }
+.callout-success { border-left-color: var(--nx-success); background: var(--nx-success-bg); }
+.callout-success .calloutIcon { color: var(--nx-success); }
 .calloutTitle { font-weight: var(--nx-fw-semibold); }
 
 /* ---- Toasts --------------------------------------------------------------------------------------------------- */

@@ -171,12 +171,12 @@ export function activityFromHistory(h: RunHistory, opts: { detailed?: boolean } 
       } else if (node === "constraint_validation") {
         const feasible = detail.feasible, total = detail.scenarios, distinct = detail.distinct_feasible;
         items.push({ id, at, runId, caseId, kind: "workflow", category: "validation", tone: route === "regenerate" ? "warning" : "info",
-          title: route === "regenerate" ? "Fewer than two plans passed every check; drafting new plans" : "Plans checked against company rules",
+          title: route === "regenerate" ? "Fewer than two plans eligible for approval; drafting new plans" : "Plans checked against company rules",
           detail: typeof feasible === "number" && typeof total === "number"
-            ? `${feasible} of ${total} plans passed every check${detailed && typeof distinct === "number" ? ` (${distinct} distinct)` : ""}`
+            ? `${feasible} of ${total} plans eligible for approval${detailed && typeof distinct === "number" ? ` (${distinct} distinct)` : ""}`
             : undefined });
       } else if (node === "risk_comparison") {
-        items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "info", title: "Plans that pass every check compared" });
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "info", title: "Eligible plans compared" });
       } else if (node === "reporting") {
         items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "success", title: "Final report issued" });
       } else if (detailed && node === "signal_intake") {

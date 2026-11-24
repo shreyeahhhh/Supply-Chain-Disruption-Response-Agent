@@ -40,14 +40,14 @@ export function nextStep(d: RunDetail, history: RunHistory | undefined, names: M
   if (d.status === "awaiting_approval" && pa?.kind === "manager_approval") {
     const n = pa.feasible_scenario_ids?.length ?? d.feasible_scenario_ids.length;
     return { whoActs: meta.whoActs,
-      headline: `${plural(n, "response plan passes", "response plans pass")} every company check and ${n === 1 ? "is" : "are"} ready for a decision.`,
-      detail: "A Supply-Chain Manager now approves one plan, rejects them, or requests new plans. NEXUS does not choose a plan." };
+      headline: `${plural(n, "response plan is", "response plans are")} eligible for approval and ready for a decision.`,
+      detail: `Eligible means ${n === 1 ? "it" : "each"} passed all four company checks and is backed by approved supporting documents. A Supply-Chain Manager now approves one plan, rejects them, or requests new plans. NEXUS does not choose a plan.` };
   }
   if (d.status === "manual_review" && pa?.kind === "manual_review") {
     const code = pa.reason_code ?? "";
     const rd = pa.detail ?? {};
     const counts = typeof rd.feasible_count === "number"
-      ? ` In the last attempt, ${plural(rd.feasible_count, "plan", "plans")} passed every check${typeof rd.distinct_feasible_count === "number" && rd.distinct_feasible_count !== rd.feasible_count ? ` (${rd.distinct_feasible_count} distinct)` : ""}.`
+      ? ` In the last attempt, ${plural(rd.feasible_count, "plan was", "plans were")} eligible for approval${typeof rd.distinct_feasible_count === "number" && rd.distinct_feasible_count !== rd.feasible_count ? ` (${rd.distinct_feasible_count} distinct)` : ""}.`
       : "";
     const options = pa.allowed_actions.map((a) => REVIEW_ACTION_PHRASES[a] ?? a.replace(/_/g, " "));
     return { whoActs: meta.whoActs,
@@ -77,8 +77,10 @@ export function nextStep(d: RunDetail, history: RunHistory | undefined, names: M
   return { whoActs: meta.whoActs, headline: meta.label, detail: meta.meaning };
 }
 
-export function CaseSummary({ detail: d, history, names, canDecide, onOpen }: {
+export function CaseSummary({ detail: d, history, names, canDecide, onOpen, activeTab }: {
   detail: RunDetail;
+  /** The tab currently shown; the summary does not offer a button to the tab already open. */
+  activeTab?: string;
   history: RunHistory | undefined;
   names: Map<string, string>;
   canDecide: boolean;
@@ -111,12 +113,12 @@ export function CaseSummary({ detail: d, history, names, canDecide, onOpen }: {
           {d.report_available && <Badge tone={REPORT_READY.tone} dot>{REPORT_READY.label}</Badge>}
         </div>
         <div className={`${s.summaryActions} nx-no-print`}>
-          {youAct && (
+          {youAct && activeTab !== "decision" && (
             <Button variant="primary" icon={<ArrowRight size={15} />} onClick={() => onOpen("decision")}>
               {pa!.kind === "manager_approval" ? "Review plans and decide" : "Resolve further review"}
             </Button>
           )}
-          {d.report_available && (
+          {d.report_available && activeTab !== "report" && (
             <Button variant={youAct ? "secondary" : "primary"} icon={<FileCheck2 size={15} />} onClick={() => onOpen("report")}>Open final report</Button>
           )}
           {!youAct && pa?.kind === "manager_approval" && (

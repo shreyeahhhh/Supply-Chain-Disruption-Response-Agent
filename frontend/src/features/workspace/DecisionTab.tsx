@@ -1,54 +1,72 @@
 /**
- * Manager decision and manual-review workspace. Only actions the backend offers are shown (the pending action's
- * allowed decisions / currently allowed review actions). Every submission is validated again by the backend;
- * its error is shown as-is and the run stays paused.
+ * Manager decision and further-review workspace.
+ *
+ * - Only plans the backend lists as eligible (feasible: all four checks passed AND backed by approved documents)
+ *   can be selected; the comparison rank is shown as information only and nothing is preselected.
+ * - The four company checks and document support are always shown as separate results.
+ * - Failed checks are explained from the backend's own violation values (explain.ts).
+ * - Only the actions the backend currently allows are offered; each states what happens next.
+ * - Every decision needs a reason and a confirmation; the backend validates it again and its answer is shown as-is.
  */
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ClipboardCheck, MessageSquareText, ShieldAlert } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Check, ClipboardCheck, FileCheck2, MessageSquareText, ShieldCheck, X } from "lucide-react";
 import { ApiError } from "@/api/client";
 import { runsApi } from "@/api/endpoints";
-import type { Proposal, RunDetail } from "@/api/types";
+import type { Proposal, RunDetail, ScenarioView } from "@/api/types";
 import { useIdentity } from "@/auth/IdentityProvider";
-import { can, ROLE_LABELS } from "@/auth/permissions";
-import { Badge, Button, Callout, ConfirmDialog, EmptyState, Panel, SelectField, TextAreaField, TextField, useToast } from "@/components/ui";
+import { can } from "@/auth/permissions";
+import { ActionBar, Button, Callout, ConfirmDialog, Disclosure, EmptyState, Panel, SelectField, TextAreaField, TextField, useToast } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import { formatCents, formatDate, formatDateTime, formatRisk, personName } from "@/lib/format";
-import { REVIEW_REASON_LABELS, STATUS_META } from "@/lib/status";
-import { ACTION_TEXT } from "./labels";
+import { CHECK_LABELS, CHECK_ORDER, DECISION_LABELS, EVIDENCE_SUPPORT, REVIEW_REASON_EXPLANATIONS, REVIEW_REASON_LABELS, STATUS_META, TERMS } from "@/lib/vocabulary";
+import { CitationChip } from "@/features/evidence/CitationChip";
+import { deliveryMargin, explainEvidenceCheck, explainViolation, planAssessment, supplierName, type ExplainContext } from "./explain";
+import { shortName } from "./labels";
 import type { CaseData } from "./useCase";
 import s from "./workspace.module.css";
 
 const MIN_RATIONALE = 10;
+type Decision = "approve" | "reject" | "request_changes";
+type ReviewAction = "retry_retrieval" | "regenerate" | "close" | "escalate";
 
-export function DecisionTab({ data }: { data: CaseData }) {
+export function DecisionTab({ data, onOpen }: { data: CaseData; onOpen?: (tab: string) => void }) {
   const d = data.detail.data!;
   const { user } = useIdentity();
   const canDecide = !!user && can(user.role, "decisions:make");
+  const [recorded, setRecorded] = useState<RunDetail | null>(null);
   const pa = d.pending_action;
+  // Full width: the plan cards are the main content; the decision record follows below.
   return (
-    <div className={s.twoColWide}>
+    <div className={s.stack}>
       <div className={s.stack}>
-        {!pa && <Panel><EmptyState icon={<ClipboardCheck size={20} />} title="No decision pending">
-          {d.status === "completed" ? "This case was approved; the final report is available."
-            : `Workflow status: ${STATUS_META[d.status].label}.`}</EmptyState></Panel>}
-        {pa?.kind === "manager_approval" && (canDecide ? <ApprovalForm detail={d} /> : <ReadOnly detail={d} />)}
-        {pa?.kind === "manual_review" && (canDecide ? <ReviewForm data={data} /> : <ReadOnly detail={d} />)}
+        {recorded && (
+          <Callout tone="success" title="Your decision was recorded">
+            Case status: {STATUS_META[recorded.status].label}
+            {recorded.pending_action?.kind === "manual_review" && recorded.pending_action.reason_code
+              ? ` (${(REVIEW_REASON_LABELS[recorded.pending_action.reason_code] ?? recorded.pending_action.reason_code).replace(/^./, (c) => c.toLowerCase())})` : ""}.
+          </Callout>
+        )}
+        {!pa && <DecisionOutcome data={data} canDecide={canDecide} onOpen={onOpen} />}
+        {pa?.kind === "manager_approval" && (canDecide ? <ApprovalForm detail={d} onRecorded={setRecorded} onOpen={onOpen} /> : <ReadOnly detail={d} />)}
+        {pa?.kind === "manual_review" && (canDecide ? <ReviewForm data={data} onRecorded={setRecorded} /> : <ReadOnly detail={d} />)}
       </div>
       <DecisionHistory data={data} />
     </div>
   );
 }
 
-function useDecisionMutation(runId: string) {
+function useDecisionMutation(runId: string, onRecorded: (r: RunDetail) => void) {
   const client = useQueryClient();
   const { notify } = useToast();
   return useMutation({
     mutationFn: (fn: () => Promise<RunDetail>) => fn(),
     onSuccess: (res) => {
+      onRecorded(res);
       void client.invalidateQueries({ queryKey: ["case", runId] });
       void client.invalidateQueries({ queryKey: ["runs"] });
-      notify({ tone: "success", title: "Decision recorded", text: `Workflow status: ${STATUS_META[res.status].label}.` });
+      notify({ tone: "success", title: "Decision recorded", text: `Case status: ${STATUS_META[res.status].label}.` });
     },
     onError: () => { void client.invalidateQueries({ queryKey: ["case", runId] }); },
   });
@@ -57,125 +75,263 @@ function useDecisionMutation(runId: string) {
 function ReadOnly({ detail: d }: { detail: RunDetail }) {
   const pa = d.pending_action!;
   return (
-    <Panel title={pa.kind === "manager_approval" ? "Awaiting a Supply-Chain Manager decision" : "Awaiting manual review"}>
+    <Panel title={pa.kind === "manager_approval" ? "Waiting for a Supply-Chain Manager's decision" : "Waiting for a Supply-Chain Manager to resolve the review"}>
       <Callout tone="info">
         {pa.kind === "manager_approval"
-          ? `${pa.feasible_scenario_ids?.length ?? 0} feasible scenarios are ready. Only a Supply-Chain Manager can approve, reject or request changes.`
-          : `${REVIEW_REASON_LABELS[pa.reason_code ?? ""] ?? pa.reason_code}. Only a Supply-Chain Manager can resolve this review.`}
+          ? `${pa.feasible_scenario_ids?.length ?? 0} plans are eligible for approval. Only a Supply-Chain Manager can approve one, reject them or request new plans. You can compare the plans on the Response plans tab.`
+          : `${REVIEW_REASON_LABELS[pa.reason_code ?? ""] ?? pa.reason_code}. Only a Supply-Chain Manager can decide how to continue.`}
       </Callout>
     </Panel>
   );
 }
 
 // ---- approval -------------------------------------------------------------------------------------------------
-type Decision = "approve" | "reject" | "request_changes";
-
-function ApprovalForm({ detail: d }: { detail: RunDetail }) {
+function ApprovalForm({ detail: d, onRecorded, onOpen }: { detail: RunDetail; onRecorded: (r: RunDetail) => void; onOpen?: (tab: string) => void }) {
   const pa = d.pending_action!;
-  const feasible = new Set(pa.feasible_scenario_ids ?? []);
-  const options = d.scenarios.filter((x) => feasible.has(x.scenario_id));
+  const eligibleIds = new Set(pa.feasible_scenario_ids ?? []);
+  const eligible = d.scenarios.filter((x) => eligibleIds.has(x.scenario_id));
+  const others = d.scenarios.filter((x) => !eligibleIds.has(x.scenario_id));
   const ranking = new Map(((d.comparison?.ranking ?? []) as Array<{ scenario_id: string; rank: number }>).map((r) => [r.scenario_id, r.rank]));
-  const [scenario, setScenario] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
   const [rationale, setRationale] = useState("");
   const [confirm, setConfirm] = useState<Decision | null>(null);
-  const m = useDecisionMutation(d.run_id);
+  const m = useDecisionMutation(d.run_id, onRecorded);
   const tooShort = rationale.trim().length < MIN_RATIONALE;
-  const titleOf = (id: string) => {
-    const sc = d.scenarios.find((x) => x.scenario_id === id);
-    return sc ? ((sc.proposal as unknown as Proposal).title || `Scenario ${d.scenarios.indexOf(sc) + 1}`) : id;
-  };
-  const submit = (decision: Decision) => m.mutate(() => runsApi.decide(d.run_id, {
-    decision, rationale: rationale.trim(), ...(decision === "approve" && scenario ? { scenario_id: scenario } : {}),
-  }), { onSettled: () => setConfirm(null) });
+  const titleOf = (id: string) => planTitle(d.scenarios.find((x) => x.scenario_id === id), d.scenarios);
+  const attempt = pa.attempt_in_budget ?? d.counters.attempt_in_budget ?? 0;
+  const maxAttempts = d.counters.max_scenario_attempts ?? 0;
+  const canRedraft = attempt < maxAttempts;
+  const ctx: ExplainContext = { supplierContext: d.supplier_context };
+  const limit = typeof d.case?.approved_spend_limit_cents === "number" ? d.case.approved_spend_limit_cents : null;
   const err = m.error instanceof ApiError ? m.error : null;
-  const attemptsLeft = (d.counters.max_scenario_attempts ?? 0) - (d.counters.attempt_in_budget ?? 0);
+  const submit = (decision: Decision) => m.mutate(() => runsApi.decide(d.run_id, {
+    decision, rationale: rationale.trim(), ...(decision === "approve" && selected ? { scenario_id: selected } : {}),
+  }), { onSettled: () => setConfirm(null) });
+  const hint = !selected && tooShort ? "To approve, select a plan and write a reason of at least 10 characters."
+    : !selected ? "To approve, select a plan. To request new plans or reject, the reason is enough."
+      : tooShort ? `Write a reason of at least ${MIN_RATIONALE} characters to continue.` : null;
 
   return (
-    <Panel title="Manager decision" description="Approve one feasible scenario, reject all, or request changes. A rationale is recorded with every decision.">
-      <div className={s.optionList} role="radiogroup" aria-label="Feasible scenarios">
-        {options.map((sc) => (
-          <label key={sc.scenario_id} className={cx(s.option, scenario === sc.scenario_id && s.optionOn)}>
-            <input type="radio" name="scenario" value={sc.scenario_id} checked={scenario === sc.scenario_id} onChange={() => setScenario(sc.scenario_id)} />
-            <span className={s.optionMain}>
-              <span className={s.strong}>{titleOf(sc.scenario_id)}</span>
-              <span className={s.sub}>{formatCents(sc.total_cost_cents)} · delivery {formatDate(sc.latest_delivery_date ?? null)} · risk {formatRisk(sc.risk_score)}</span>
-            </span>
-            {ranking.has(sc.scenario_id) && <Badge tone="accent">Rank {ranking.get(sc.scenario_id)}</Badge>}
-          </label>
-        ))}
-      </div>
-      <p className={s.sub}>Only scenarios that passed all four checks with supported evidence are offered. The ranking is advisory.</p>
-      <div className={s.formSpacer}>
-        <TextAreaField label="Rationale" required value={rationale} onChange={(e) => setRationale(e.target.value)}
-                       hint={`At least ${MIN_RATIONALE} characters; recorded with your decision`}
+    <>
+      <Panel title="Choose a response plan"
+             description="Only plans eligible for approval can be selected: each passed all four company checks and is backed by approved supporting documents. The comparison rank is for information only; NEXUS does not choose a plan.">
+        <div className={s.planCards} role="radiogroup" aria-label="Plans eligible for approval">
+          {eligible.map((sc) => (
+            <PlanCard key={sc.scenario_id} sc={sc} title={titleOf(sc.scenario_id)} rank={ranking.get(sc.scenario_id)} selected={selected === sc.scenario_id}
+                      onSelect={() => setSelected(sc.scenario_id)} limit={limit} required={d.required_by_date ?? null} ctx={ctx} asOf={String(d.case?.signal_date ?? "")} />
+          ))}
+        </div>
+        <div className={s.planLinks}>
+          {onOpen && <Button variant="ghost" size="sm" onClick={() => onOpen("plans")}>Compare all plans side by side</Button>}
+        </div>
+        {others.length > 0 && (
+          <Disclosure summary={`${others.length} ${others.length === 1 ? "plan is" : "plans are"} not eligible — see why`}>
+            <ul className={s.ineligible}>
+              {others.map((sc) => <IneligiblePlan key={sc.scenario_id} sc={sc} title={titleOf(sc.scenario_id)} ctx={{ ...ctx, proposal: sc.proposal as unknown as Proposal }} />)}
+            </ul>
+          </Disclosure>
+        )}
+      </Panel>
+
+      <Panel title="Record your decision" description="Your reason is stored with the decision and appears in the case history and the final report.">
+        <TextAreaField label={TERMS.rationale} required value={rationale} onChange={(e) => setRationale(e.target.value)}
+                       hint={`At least ${MIN_RATIONALE} characters. For example: which trade-off you accept, or what the new plans should change.`}
                        error={rationale && tooShort ? `At least ${MIN_RATIONALE} characters` : null} />
-      </div>
-      {err && <div className={s.formSpacer}><Callout tone="danger" title="The backend did not accept this decision">{err.message}</Callout></div>}
-      <div className={s.decisionBar}>
-        <Button variant="danger" disabled={tooShort || m.isPending} onClick={() => setConfirm("reject")}>Reject</Button>
-        <Button variant="secondary" disabled={tooShort || m.isPending} onClick={() => setConfirm("request_changes")}>Request changes</Button>
-        <Button variant="primary" disabled={tooShort || !scenario || m.isPending} onClick={() => setConfirm("approve")}>Approve selected scenario</Button>
-      </div>
+        {err && <div className={s.formSpacer}><Callout tone="danger" title="The decision was not accepted">{err.message}</Callout></div>}
+        <ul className={s.consequences}>
+          <li><span className={s.strong}>Approve selected plan</span> — records your approval of the selected plan and produces the final report. The case is then complete. This cannot be undone.</li>
+          <li><span className={s.strong}>Request new plans</span> — {canRedraft
+            ? `NEXUS drafts new plans, using your reason as guidance (drafting attempt ${attempt} of ${maxAttempts} used in this round). The case comes back for a decision, or to further review if fewer than two new plans are eligible.`
+            : `no redrafts remain in this round (${attempt} of ${maxAttempts} attempts used), so the case moves to further review.`}</li>
+          <li><span className={s.strong}>Reject all plans</span> — no plan is selected and the case moves to further review, where a Supply-Chain Manager decides how to continue.</li>
+        </ul>
+        <div className={s.formSpacer}>
+          <ActionBar hint={hint}>
+            <Button variant="dangerOutline" disabled={tooShort || m.isPending} onClick={() => setConfirm("reject")}>Reject all plans</Button>
+            <Button variant="secondary" disabled={tooShort || m.isPending} onClick={() => setConfirm("request_changes")}>Request new plans</Button>
+            <Button variant="primary" disabled={tooShort || !selected || m.isPending} onClick={() => setConfirm("approve")}>Approve selected plan</Button>
+          </ActionBar>
+        </div>
+      </Panel>
+
       <ConfirmDialog open={confirm !== null} busy={m.isPending}
-                     title={confirm === "approve" ? "Approve this scenario?" : confirm === "reject" ? "Reject all scenarios?" : "Request changes?"}
-                     confirmLabel={confirm === "approve" ? "Approve" : confirm === "reject" ? "Reject" : "Request changes"}
+                     title={confirm === "approve" ? "Approve this plan?" : confirm === "reject" ? "Reject all plans?" : "Request new plans?"}
+                     confirmLabel={confirm === "approve" ? "Approve plan" : confirm === "reject" ? "Reject all plans" : "Request new plans"}
+                     busyLabel={confirm === "approve" ? "Approving…" : confirm === "reject" ? "Rejecting…" : "Requesting new plans…"}
                      confirmVariant={confirm === "reject" ? "danger" : "primary"}
                      onCancel={() => setConfirm(null)} onConfirm={() => confirm && submit(confirm)}>
-        {confirm === "approve" && <p><strong>{scenario ? titleOf(scenario) : ""}</strong> becomes the selected plan and the final report is produced. This cannot be undone.</p>}
-        {confirm === "reject" && <p>The case moves to manual review (manager rejected). No plan is selected.</p>}
-        {confirm === "request_changes" && <p>{attemptsLeft > 0
-          ? "Your rationale is sent to scenario generation as feedback and new scenarios are generated. This can take up to a minute."
-          : "The attempt budget is spent, so the case will move to manual review."}</p>}
-        <p className={s.sub}>Rationale: “{rationale.trim()}”</p>
+        {confirm === "approve" && <p><strong>{selected ? titleOf(selected) : ""}</strong> becomes the approved plan and the final report is produced. This cannot be undone.</p>}
+        {confirm === "reject" && <p>No plan is selected. The case moves to further review, where a Supply-Chain Manager decides how to continue.</p>}
+        {confirm === "request_changes" && <p>{canRedraft
+          ? "NEXUS drafts new plans using your reason as guidance. This can take up to a minute; the page then shows the new plans or the further-review reason."
+          : "No redrafts remain in this round, so the case moves to further review."}</p>}
+        <p className={s.sub}>Your reason: “{rationale.trim()}”</p>
       </ConfirmDialog>
+    </>
+  );
+}
+
+export function planTitle(sc: ScenarioView | undefined, all: ScenarioView[]): string {
+  if (!sc) return "Unknown plan";
+  return (sc.proposal as unknown as Proposal).title || `Plan ${all.indexOf(sc) + 1}`;
+}
+
+function orderLines(p: Proposal, ctx: ExplainContext): string[] {
+  const lines: string[] = [];
+  if (p.use_on_hand_units > 0) lines.push(`${p.use_on_hand_units.toLocaleString()} units from on-hand stock`);
+  for (const a of p.actions) {
+    const opt = ctx.supplierContext?.logistics_options?.[a.logistics_option_id];
+    lines.push(`${a.quantity.toLocaleString()} units from ${supplierName(a.supplier_id, ctx)} by ${opt ? `${shortName(opt.route)} (${opt.mode})` : a.logistics_option_id}`);
+  }
+  return lines;
+}
+
+function citedChunks(p: Proposal): string[] {
+  return [...new Set([...p.on_hand_evidence_refs, ...p.actions.flatMap((a) => a.evidence_refs)])];
+}
+
+function PlanCard({ sc, title, rank, selected, onSelect, limit, required, ctx, asOf }: {
+  sc: ScenarioView; title: string; rank?: number; selected: boolean; onSelect: () => void; limit: number | null;
+  required: string | null; ctx: ExplainContext; asOf: string;
+}) {
+  const p = sc.proposal as unknown as Proposal;
+  const a = planAssessment(sc);
+  const margin = deliveryMargin(sc.latest_delivery_date, required);
+  return (
+    <label className={cx(s.planCard, selected && s.planCardOn)}>
+      <span className={s.planHead}>
+        <input type="radio" name="plan" value={sc.scenario_id} checked={selected} onChange={onSelect} aria-label={title} />
+        <span className={s.planTitle}>{title}</span>
+        {rank && <span className={s.rankNote} title="The comparison orders eligible plans by cost, delivery and risk. It is information only.">{TERMS.rankShort} {rank}</span>}
+      </span>
+      <span className={s.planFigures}>
+        <span><span className={s.sub}>Total cost</span><strong>{formatCents(sc.total_cost_cents)}</strong>{limit != null && <span className={s.sub}>of {formatCents(limit)} limit</span>}</span>
+        <span><span className={s.sub}>Latest delivery</span><strong>{formatDate(sc.latest_delivery_date ?? null)}</strong>{margin && <span className={s.sub}>{margin}</span>}</span>
+        <span><span className={s.sub}>{TERMS.leadTime}</span><strong>{sc.lead_time_days != null ? `${sc.lead_time_days} days` : "—"}</strong></span>
+        <span><span className={s.sub}>Risk</span><strong>{formatRisk(sc.risk_score)}</strong><span className={s.sub}>1 low – 5 high</span></span>
+      </span>
+      <span className={s.planOrders}>{orderLines(p, ctx).map((l) => <span key={l}>{l}</span>)}</span>
+      <span className={s.planResults}>
+        <span className={a.checksPassed === a.checksTotal ? s.resultOk : s.resultBad}>
+          {a.checksPassed === a.checksTotal ? <Check size={14} /> : <X size={14} />} Company checks: {a.checksPassed} of {a.checksTotal} passed
+        </span>
+        <span className={a.evidenceSupported ? s.resultOk : s.resultBad}>
+          <ShieldCheck size={14} /> {EVIDENCE_SUPPORT.title}: {a.claimsBacked} of {a.claims} claims backed
+        </span>
+      </span>
+      <span className={s.planDocs}>
+        <span className={s.sub}>Supporting documents cited</span>
+        <span className={s.chips}>{citedChunks(p).map((c) => <CitationChip key={c} chunkId={c} info={{ asOf, usedFor: title }} />)}</span>
+      </span>
+    </label>
+  );
+}
+
+function IneligiblePlan({ sc, title, ctx }: { sc: ScenarioView; title: string; ctx: ExplainContext }) {
+  const failed = CHECK_ORDER.map((k) => sc.checks.find((c) => c.check === k)).filter((c) => c && !c.passed);
+  const evidence = sc.evidence_checks.filter((e) => !e.passed);
+  return (
+    <li>
+      <div className={s.strong}>{title}</div>
+      {failed.length > 0 && (
+        <div className={s.ineligibleGroup}>
+          <div className={s.sub}>Company checks not passed</div>
+          <ul>{failed.flatMap((c) => c!.violations.map((v) => <li key={`${c!.check}:${v}`}><span className={s.strong}>{CHECK_LABELS[c!.check]?.title}:</span> {explainViolation(v, ctx)}</li>))}</ul>
+        </div>
+      )}
+      {(evidence.length > 0 || sc.evidence_supported === false) && (
+        <div className={s.ineligibleGroup}>
+          <div className={s.sub}>{EVIDENCE_SUPPORT.notSupported}</div>
+          <ul>{evidence.length ? evidence.map((e, i) => <li key={i}>{explainEvidenceCheck(e)}</li>)
+            : <li>No material action is backed by a supporting document.</li>}</ul>
+        </div>
+      )}
+    </li>
+  );
+}
+
+// ---- outcome when nothing is pending ----------------------------------------------------------------------------
+function DecisionOutcome({ data, canDecide, onOpen }: { data: CaseData; canDecide: boolean; onOpen?: (tab: string) => void }) {
+  const d = data.detail.data!;
+  const last = [...(data.history.data?.decisions ?? [])].sort((a, b) => String(b.decided_at).localeCompare(String(a.decided_at)))[0];
+  if (!last) {
+    return <Panel><EmptyState icon={<ClipboardCheck size={20} />} title="No decision needed right now">{STATUS_META[d.status].meaning}</EmptyState></Panel>;
+  }
+  return (
+    <Panel title="Latest decision" description={STATUS_META[d.status].meaning}>
+      <div className={s.outcome}>
+        <div className={s.strong}>{DECISION_LABELS[String(last.decision)] ?? String(last.decision)}</div>
+        <div className={s.sub}>By {personName(data.names.get(String(last.actor_id)) ?? String(last.actor_id))} · {formatDateTime(String(last.decided_at))}</div>
+        <p className={s.quote}>{String(last.rationale)}</p>
+      </div>
+      <ActionBar align="start">
+        {d.report_available && onOpen && <Button variant="primary" icon={<FileCheck2 size={15} />} onClick={() => onOpen("report")}>Open final report</Button>}
+        {canDecide && <Link to="/approvals" className={s.textLink}>Go to other decisions</Link>}
+      </ActionBar>
     </Panel>
   );
 }
 
-// ---- manual review ----------------------------------------------------------------------------------------------
-function ReviewForm({ data }: { data: CaseData }) {
+// ---- further review ---------------------------------------------------------------------------------------------
+const REVIEW_ACTIONS: Record<ReviewAction, { label: string; busy: string; consequence: string; variant: "secondary" | "dangerOutline" }> = {
+  retry_retrieval: { label: "Search documents again", busy: "Searching…", variant: "secondary",
+    consequence: "Searches the approved document library again (for example after a corrected document was approved), then drafts new plans with a fresh set of attempts. Uses one further-review retry." },
+  regenerate: { label: "Draft new plans", busy: "Drafting…", variant: "secondary",
+    consequence: "Drafts new plans from the documents already found, with a fresh set of attempts. Uses one further-review retry." },
+  close: { label: "Close case", busy: "Closing…", variant: "dangerOutline",
+    consequence: "Ends the case without selecting a plan. No final report is produced. This cannot be undone." },
+  escalate: { label: "Escalate case", busy: "Escalating…", variant: "dangerOutline",
+    consequence: "Ends the case in NEXUS and marks it for handling outside NEXUS. No plan is selected and no final report is produced." },
+};
+const ALL_REVIEW_ACTIONS: ReviewAction[] = ["retry_retrieval", "regenerate", "close", "escalate"];
+
+function ReviewForm({ data, onRecorded }: { data: CaseData; onRecorded: (r: RunDetail) => void }) {
   const d = data.detail.data!;
   const pa = d.pending_action!;
   const [rationale, setRationale] = useState("");
-  const [confirm, setConfirm] = useState<string | null>(null);
-  const m = useDecisionMutation(d.run_id);
+  const [confirm, setConfirm] = useState<ReviewAction | null>(null);
+  const m = useDecisionMutation(d.run_id, onRecorded);
   const tooShort = rationale.trim().length < MIN_RATIONALE;
   const err = m.error instanceof ApiError ? m.error : null;
-  const detail = pa.detail ?? {};
-  const submit = (action: string) => m.mutate(() => runsApi.review(d.run_id, {
-    action: action as "retry_retrieval" | "regenerate" | "close" | "escalate", rationale: rationale.trim() }), { onSettled: () => setConfirm(null) });
+  const allowed = ALL_REVIEW_ACTIONS.filter((a) => pa.allowed_actions.includes(a));
+  const unavailable = ALL_REVIEW_ACTIONS.filter((a) => !pa.allowed_actions.includes(a));
+  const code = pa.reason_code ?? "";
+  const submit = (action: ReviewAction) => m.mutate(() => runsApi.review(d.run_id, { action, rationale: rationale.trim() }),
+    { onSettled: () => setConfirm(null) });
   return (
     <>
-      <Panel title="Manual review" description={`Review ${pa.review_seq ?? ""} · retries used ${d.counters.manual_review_retries_used} of ${d.counters.max_manual_review_retries}`}>
-        <Callout tone="warning" title={REVIEW_REASON_LABELS[pa.reason_code ?? ""] ?? String(pa.reason_code)}>
-          <ReviewDetail detail={detail} />
+      <Panel title="Resolve further review"
+             description={`Further review ${pa.review_seq ?? ""} · further-review retries used: ${d.counters.manual_review_retries_used ?? 0} of ${d.counters.max_manual_review_retries ?? 0}`}>
+        <Callout tone="warning" title={REVIEW_REASON_LABELS[code] ?? code}>
+          {REVIEW_REASON_EXPLANATIONS[code] && <div>{REVIEW_REASON_EXPLANATIONS[code]}</div>}
+          <ReviewDetail detail={pa.detail ?? {}} />
         </Callout>
         <div className={s.formSpacer}>
-          <TextAreaField label="Rationale" required value={rationale} onChange={(e) => setRationale(e.target.value)}
-                         hint={`At least ${MIN_RATIONALE} characters; recorded with your decision`}
+          <TextAreaField label={TERMS.rationale} required value={rationale} onChange={(e) => setRationale(e.target.value)}
+                         hint={`At least ${MIN_RATIONALE} characters; stored with your decision.`}
                          error={rationale && tooShort ? `At least ${MIN_RATIONALE} characters` : null} />
         </div>
-        {err && <div className={s.formSpacer}><Callout tone="danger" title="The backend did not accept this action">{err.message}</Callout></div>}
-        <div className={s.reviewActions}>
-          {pa.allowed_actions.map((a) => {
-            const t = ACTION_TEXT[a] ?? { label: a, text: "", variant: "secondary" as const };
-            return (
-              <div key={a} className={s.reviewAction}>
-                <div><div className={s.strong}>{t.label}</div><div className={s.sub}>{t.text}</div></div>
-                <Button variant={t.variant} disabled={tooShort || m.isPending} onClick={() => setConfirm(a)}>{t.label}</Button>
-              </div>
-            );
-          })}
+        {err && <div className={s.formSpacer}><Callout tone="danger" title="The action was not accepted">{err.message}</Callout></div>}
+        <div className={s.reviewActions} aria-label="Available actions">
+          {allowed.map((a) => (
+            <div key={a} className={s.reviewAction}>
+              <div><div className={s.strong}>{REVIEW_ACTIONS[a].label}</div><div className={s.sub}>{REVIEW_ACTIONS[a].consequence}</div></div>
+              <Button variant={REVIEW_ACTIONS[a].variant} disabled={tooShort || m.isPending} onClick={() => setConfirm(a)}>{REVIEW_ACTIONS[a].label}</Button>
+            </div>
+          ))}
         </div>
-        <p className={s.sub}><ShieldAlert size={12} aria-hidden="true" /> Only the actions the backend currently allows are offered.
-          Regeneration is never offered for evidence problems.</p>
-        <ConfirmDialog open={confirm !== null} busy={m.isPending} title={`${ACTION_TEXT[confirm ?? ""]?.label ?? confirm}?`}
-                       confirmLabel={ACTION_TEXT[confirm ?? ""]?.label ?? "Confirm"}
-                       confirmVariant={confirm === "escalate" ? "danger" : "primary"}
+        {tooShort && <p className={s.sub} role="status">Write a reason of at least {MIN_RATIONALE} characters to choose an action.</p>}
+        {unavailable.length > 0 && (
+          <p className={s.sub}>Not available for this review: {unavailable.map((a) => REVIEW_ACTIONS[a].label.toLowerCase()).join(", ")}.
+            NEXUS offers only the actions that apply to this reason and to the retries remaining.</p>
+        )}
+        <ConfirmDialog open={confirm !== null} busy={m.isPending} title={`${confirm ? REVIEW_ACTIONS[confirm].label : ""}?`}
+                       confirmLabel={confirm ? REVIEW_ACTIONS[confirm].label : "Confirm"} busyLabel={confirm ? REVIEW_ACTIONS[confirm].busy : undefined}
+                       confirmVariant={confirm === "close" || confirm === "escalate" ? "danger" : "primary"}
                        onCancel={() => setConfirm(null)} onConfirm={() => confirm && submit(confirm)}>
-          <p>{ACTION_TEXT[confirm ?? ""]?.text}</p>
-          {(confirm === "regenerate" || confirm === "retry_retrieval") && <p>The workflow runs again; this can take up to a minute.</p>}
-          <p className={s.sub}>Rationale: “{rationale.trim()}”</p>
+          <p>{confirm ? REVIEW_ACTIONS[confirm].consequence : ""}</p>
+          {(confirm === "regenerate" || confirm === "retry_retrieval") && <p>This can take up to a minute; the page then shows the new plans or the next review reason.</p>}
+          <p className={s.sub}>Your reason: “{rationale.trim()}”</p>
         </ConfirmDialog>
       </Panel>
       <ConsultationForm data={data} />
@@ -185,17 +341,15 @@ function ReviewForm({ data }: { data: CaseData }) {
 
 function ReviewDetail({ detail }: { detail: Record<string, unknown> }) {
   const lines: string[] = [];
-  if (typeof detail.feasible_count === "number") lines.push(`${detail.feasible_count} feasible scenario(s) in the last attempt`
-    + (typeof detail.distinct_feasible_count === "number" ? ` (${detail.distinct_feasible_count} distinct)` : ""));
-  if (typeof detail.message === "string") lines.push(detail.message);
+  if (typeof detail.feasible_count === "number") lines.push(`In the last attempt, ${detail.feasible_count} ${detail.feasible_count === 1 ? "plan was" : "plans were"} eligible for approval`
+    + (typeof detail.distinct_feasible_count === "number" && detail.distinct_feasible_count !== detail.feasible_count ? ` (${detail.distinct_feasible_count} distinct)` : "") + ".");
   if (detail.per_query && typeof detail.per_query === "object") {
-    lines.push(Object.entries(detail.per_query as Record<string, string>).filter(([, v]) => v !== "evidenced")
-      .map(([q, v]) => `${q}: ${v.replace(/_/g, " ")}`).join(" · "));
+    const missing = Object.entries(detail.per_query as Record<string, string>).filter(([, v]) => v !== "evidenced").map(([q, v]) => `${q}: ${v.replace(/_/g, " ")}`);
+    if (missing.length) lines.push(`Topics without usable support: ${missing.join(" · ")}`);
   }
-  if (typeof detail.reason === "string") lines.push(detail.reason);
-  if (typeof detail.manager_comments === "string") lines.push(`Manager comments: ${detail.manager_comments}`);
-  if (typeof detail.rationale === "string") lines.push(`Rejection rationale: ${detail.rationale}`);
-  return <>{lines.filter(Boolean).map((l, i) => <div key={i}>{l}</div>)}{lines.length === 0 && <div>See the workflow timeline for details.</div>}</>;
+  if (typeof detail.manager_comments === "string") lines.push(`Manager's change request: “${detail.manager_comments}”`);
+  if (typeof detail.rationale === "string") lines.push(`Manager's reason for rejecting: “${detail.rationale}”`);
+  return <>{lines.map((l, i) => <div key={i}>{l}</div>)}</>;
 }
 
 function ConsultationForm({ data }: { data: CaseData }) {
@@ -211,8 +365,10 @@ function ConsultationForm({ data }: { data: CaseData }) {
       notify({ tone: "success", title: "Consultation recorded" }); },
   });
   const err = m.error instanceof ApiError ? m.error : null;
+  const missing = !expert ? "Choose the Domain Expert you consulted." : notes.trim().length < 10 ? "Write at least 10 characters of notes." : null;
   return (
-    <Panel title="Domain Expert consultation" description="Advisory and recorded with the case; the manager still decides.">
+    <Panel title="Record a Domain Expert consultation"
+           description="If you asked a Domain Expert for advice, record who and what they said. It is stored with the case for audit; the decision remains yours.">
       <div className={s.consultGrid}>
         {experts.length > 0 ? (
           <SelectField label="Domain Expert" value={expert} onChange={(e) => setExpert(e.target.value)}>
@@ -220,12 +376,14 @@ function ConsultationForm({ data }: { data: CaseData }) {
             {experts.map((x) => <option key={x.user_id} value={x.user_id}>{personName(x.display_name)} ({x.user_id})</option>)}
           </SelectField>
         ) : <TextField label="Domain Expert user ID" value={expert} onChange={(e) => setExpert(e.target.value)} />}
-        <TextAreaField label="Consultation notes" value={notes} onChange={(e) => setNotes(e.target.value)} hint="At least 10 characters" />
+        <TextAreaField label="What the expert advised" value={notes} onChange={(e) => setNotes(e.target.value)} hint="At least 10 characters" />
       </div>
       {err && <Callout tone="danger">{err.message}</Callout>}
-      <div className={s.decisionBar}>
-        <Button icon={<MessageSquareText size={15} />} disabled={!expert || notes.trim().length < 10} loading={m.isPending} onClick={() => m.mutate()}>
-          Record consultation</Button>
+      <div className={s.formSpacer}>
+        <ActionBar hint={missing}>
+          <Button icon={<MessageSquareText size={15} />} disabled={!!missing} loading={m.isPending} loadingText="Recording…" onClick={() => m.mutate()}>
+            Record consultation</Button>
+        </ActionBar>
       </div>
     </Panel>
   );
@@ -238,20 +396,19 @@ function DecisionHistory({ data }: { data: CaseData }) {
     ...(h?.decisions ?? []).map((x) => ({ at: String(x.decided_at), kind: "decision" as const, x })),
     ...(h?.consultations ?? []).map((x) => ({ at: String(x.consulted_at), kind: "consultation" as const, x })),
   ].sort((a, b) => b.at.localeCompare(a.at));
+  const who = (id: unknown) => personName(data.names.get(String(id)) ?? String(id));
   return (
-    <Panel title="Recorded decisions" description="Approver, timestamp and rationale as stored by the backend" flush>
+    <Panel title="Decision record" description="Who decided what, when and why, as stored" flush>
       {items.length === 0 ? <EmptyState title="No decisions recorded yet" /> : (
         <ul className={s.attempts}>
           {items.map(({ at, kind, x }) => (
             <li key={`${kind}-${at}`}>
               <div className={s.attemptTop}>
-                <span className={s.strong}>{kind === "decision" ? String(x.decision).replace(/_/g, " ") : "Domain expert consulted"}</span>
+                <span className={s.strong}>{kind === "decision" ? DECISION_LABELS[String(x.decision)] ?? String(x.decision).replace(/_/g, " ") : "Domain Expert consulted"}</span>
                 <span className={s.sub}>{formatDateTime(at)}</span>
               </div>
               <div className={s.sub}>
-                {kind === "decision"
-                  ? `${personName(data.names.get(String(x.actor_id)) ?? String(x.actor_id))} · ${ROLE_LABELS.supply_chain_manager}`
-                  : `${personName(data.names.get(String(x.consulted_user_id)) ?? String(x.consulted_user_id))}, recorded by ${personName(data.names.get(String(x.recorded_by)) ?? String(x.recorded_by))}`}
+                {kind === "decision" ? `By ${who(x.actor_id)}` : `${who(x.consulted_user_id)} consulted; recorded by ${who(x.recorded_by)}`}
               </div>
               <p className={s.quote}>{String(kind === "decision" ? x.rationale : x.notes)}</p>
             </li>

@@ -63,14 +63,14 @@ describe("activity derivation", () => {
     const a = activityFromHistory(HISTORY_A, { detailed: true });
     expect(a.map((i) => i.title)).toEqual(expect.arrayContaining(["Disruption submitted", "Disruption report accepted", "Supplier data gathered",
       "Supporting documents found", "Generation attempt 1 (budget 1)", "Response plans drafted", "Plans checked against company rules",
-      "Plans that pass every check compared", "Waiting for manager approval", "Manager decision applied", "Plan approved", "Final report issued"]));
+      "Eligible plans compared", "Waiting for manager approval", "Manager decision applied", "Plan approved", "Final report issued"]));
     expect(a.find((i) => i.title.startsWith("Generation attempt"))!.detail).toBe("First draft · Plans drafted · 3,500 prompt / 900 completion tokens");
-    expect(a.find((i) => i.title === "Plans checked against company rules")!.detail).toBe("3 of 3 plans passed every check (3 distinct)");
+    expect(a.find((i) => i.title === "Plans checked against company rules")!.detail).toBe("3 of 3 plans eligible for approval (3 distinct)");
     const approve = a.find((i) => i.title === "Plan approved")!;
     expect([approve.category, approve.actorId, approve.detail]).toEqual(["decision", "U-MGR-01", "Lowest cost and on time."]);
 
     const b = activityFromHistory(HISTORY_B, { detailed: true });
-    expect(b.find((i) => i.title === "Further review 1 opened")).toMatchObject({ category: "review", detail: "Fewer than two response plans passed every check" });
+    expect(b.find((i) => i.title === "Further review 1 opened")).toMatchObject({ category: "review", detail: "Fewer than two response plans are eligible for approval" });
     expect(b.find((i) => i.title === "Domain Expert consulted")).toMatchObject({ category: "review", actorId: "U-MGR-01" });
     expect(b.find((i) => i.category === "error")).toMatchObject({ title: "Error at “Draft response plans”", detail: "rate_limited: Groq 429" });
     expect(b.find((i) => i.title.startsWith("Generation attempt"))!.detail).toContain("Automatic redraft");

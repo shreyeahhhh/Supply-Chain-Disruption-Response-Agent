@@ -81,7 +81,7 @@ export function kpisFor(role: Role, { data, userId }: Ctx): Kpi[] {
   switch (role) {
     case "supply_chain_manager":
       return [
-        { key: "approval", label: "Awaiting manager approval", value: n(by(runs, "awaiting_approval").length), caption: "Plans that pass every check, ready for your decision", tone: "warning", filter: { status: "awaiting_approval" } },
+        { key: "approval", label: "Awaiting manager approval", value: n(by(runs, "awaiting_approval").length), caption: "Plans eligible for approval, ready for your decision", tone: "warning", filter: { status: "awaiting_approval" } },
         { key: "review", label: "Needs further review", value: n(by(runs, "manual_review").length), caption: "Cases you need to review", tone: "warning", filter: { status: "manual_review" } },
         { key: "progress", label: "In progress", value: n(by(runs, "in_progress").length), caption: "Workflow currently running", tone: "info", filter: { status: "in_progress" } },
         { key: "completed", label: "Completed", value: n(by(runs, "completed").length), caption: "Approved plans with a final report", tone: "success", filter: { status: "completed" } },
@@ -129,7 +129,7 @@ export function actionsFor(role: Role, { data, userId }: Ctx): ActionItem[] {
     for (const r of by(runs, "awaiting_approval")) {
       const feasible = data.details.get(r.run_id)?.feasible_scenario_ids.length;
       out.push({ key: r.run_id, title: `${label(r)} · awaiting your approval`, tone: "warning", href: link(r),
-        meta: [feasible !== undefined ? `${feasible} ${feasible === 1 ? "plan passes" : "plans pass"} every check` : null, sev(r)].filter(Boolean).join(" · ") });
+        meta: [feasible !== undefined ? `${feasible} ${feasible === 1 ? "plan" : "plans"} eligible for approval` : null, sev(r)].filter(Boolean).join(" · ") });
     }
     for (const r of by(runs, "manual_review")) {
       out.push({ key: r.run_id, title: `${label(r)} · needs further review`, tone: "warning", href: link(r),

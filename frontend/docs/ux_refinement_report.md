@@ -196,3 +196,103 @@ Screenshots are in `docs/screenshots/ux/r2/`.
 ### Remaining for later stages
 
 - The **Response plans** tab content and the **Decisions / Further review** panels (including the read-only text "Awaiting manual review" and the review action labels) are rebuilt in R3.
+
+## R3. Manager decision screen
+
+### How each requirement is met
+
+**1. Compare without switching tabs.** The **Decisions** tab is now full width. Each plan eligible for approval is a selectable card showing:
+- total cost against the approved spend limit;
+- latest delivery against the required delivery date (e.g. "3 days before the required date");
+- expected delivery time;
+- risk (1–5);
+- the orders in plain words (e.g. "600 units from Brighton Flow Systems (SUP-BRIGHTON) by Expedited air freight to Demo Plant (air)");
+- the four-check result;
+- the document-support result;
+- the cited supporting documents, each opening the actual passage.
+
+"Compare all plans side by side" opens the full matrix on **Response plans**.
+
+**2. Failed checks explained with actual values** (`features/workspace/explain.ts`, new). The backend's structured violation codes are reworded using the values they carry, plus the stored supplier context:
+
+| Code | Shown as |
+|---|---|
+| `SHORTFALL:700<800` | "Covers 700 of the 800 units needed (100 units short)." |
+| `LATE_DELIVERY:action0:2026-12-10>2026-12-08` | "Delivery 1 arrives 10 Dec 2026, 2 days after the required delivery date (08 Dec 2026)." |
+| `OVER_LIMIT:a>b` | "Costs $52,000, which is $2,000 over the approved spend limit of $50,000." |
+| `CAPACITY_EXCEEDED:SUP-X` | "Orders 700 units from …, which can supply only 500 (200 units over)." |
+| `NOT_ALLOWLISTED:SUP-X` | "Uses …, which is not an approved supplier" (or "a suspended supplier") |
+
+- Evidence failures (`NO_CITED_EVIDENCE`, `TAG_MISSING`, `SUPPLIER_OUT_OF_SCOPE`, `CHUNK_NOT_USABLE:…`, …) are reworded the same way.
+- Pass/fail is always the backend's. Unknown codes are shown unchanged.
+- Not-eligible plans sit under "N plans are not eligible — see why", grouped into "Company checks not passed" and "Not backed by supporting documents".
+
+**3. Eligibility and evidence support kept separate.** The backend marks a plan feasible only if all four checks pass **and** it is evidence-supported (`derive_validation_status`, BRD 5.1).
+- **New label:** the UI now calls such plans **eligible for approval**, and every card and matrix shows two separate results: "Company checks: 4 of 4 passed" and "Backed by supporting documents: 8 of 8 claims backed".
+- **Wording corrected from R1/R2:** wording that said eligible plans "pass every check" was changed throughout (case summary, Overview, activity titles, reasons, report section 6), because it understated the document-support condition.
+- **Real-data example:** on DEMO-005, the second plan fails two checks but is "Backed" for documents. Both are shown, separately.
+
+**4. NEXUS never chooses.**
+- Nothing is preselected.
+- The rank appears as a neutral "Comparison rank N" (score in the tooltip), with "information only; NEXUS does not choose a plan".
+- The manager must select a plan, write a reason and confirm.
+
+**5. Only actions the backend permits.**
+- Further review lists only `pending_action.allowed_actions`.
+- It states what is unavailable, e.g. "Not available for this review: search documents again. NEXUS offers only the actions that apply to this reason and to the retries remaining."
+- Further-review retries are shown as "used X of Y".
+
+**6. Consequences stated before acting.** "Record your decision" explains each option, using backend counters:
+- **Approve selected plan:** records approval and produces the final report; the case is complete and this cannot be undone.
+- **Request new plans:** "NEXUS drafts new plans, using your reason as guidance (drafting attempt 1 of 2 used in this round)…". When no redrafts remain, it says the case moves to further review instead.
+- **Reject all plans:** no plan is selected and the case moves to further review.
+- **Each further-review action** states its outcome: search again / draft new plans with a fresh set of attempts using one retry; close (no report, cannot be undone); escalate (handled outside NEXUS, no report).
+
+**Also:**
+- **Destructive actions stay secondary** (outlined) until the confirmation step, where they are filled red: Reject all plans, Close case, Escalate case.
+- **A reason of at least 10 characters is still required** for every decision.
+- **A visible hint** says what is missing ("To approve, select a plan and write a reason of at least 10 characters.").
+- **Confirmation dialogs** show the in-progress label ("Rejecting…") and send only once.
+- **After a decision:**
+  - a "Your decision was recorded · Case status: …" message;
+  - a toast;
+  - when nothing is pending, a **Latest decision** view (decision, who, when, reason, **Open final report** when available, link to other decisions).
+- **The read-only view** for other roles reads "Waiting for a Supply-Chain Manager's decision".
+- **The consultation form** is relabelled "Record a Domain Expert consultation" and states that the decision remains the manager's.
+- **The summary panel** no longer offers a button to the tab already open.
+
+### Tests
+
+| Suite | Result |
+|---|---|
+| Frontend (`vitest`) | **125 passed** (19 files); R3 adds 11 (`explain.test.ts` and new decision-screen tests) |
+| `tsc -b` / `npm run build` / `npm audit --omit=dev` | clean / built / 0 vulnerabilities |
+| Backend offline (`pytest`) | **872 passed**, 45 deselected (backend unchanged) |
+
+New tests cover:
+- **Each explanation, with real backend code formats:** shortfall, on-hand over-use, capacity, late delivery, over limit, unapproved and suspended suppliers, unknown codes unchanged.
+- **Evidence-reason rewording and delivery margin.**
+- **Plan cards:** "Company checks: 4 of 4" shown separately from "Backed by supporting documents"; nothing preselected.
+- **All three consequences shown, plus the redraft counter.**
+- **The disabled-reason hint.**
+- **The outlined Reject button.**
+- **A not-eligible plan explained from its violation values.**
+- **Further review:** lists the unavailable actions and the escalation consequence.
+
+Existing decision tests were updated to the new labels. Their behavioural assertions are unchanged: the exact POST bodies, no request before confirmation, reject sends no scenario id, read-only for non-managers.
+
+### Browser verification
+
+**Presentation stack, view-only:**
+- the DEMO-001 decision screen at 1440 px and 375 px;
+- the DEMO-005 Response plans matrix, with real failed-check explanations and separate document support.
+
+**Write path on the scratch verification stack** (port 8001 / 5174, separate storage), using a new case, CASE-VERIFY-002:
+1. Submitted; it reached awaiting approval with 2 eligible plans.
+2. **Reject all plans:** outlined, then a filled-red confirmation restating the consequence. It was recorded, and the case moved to further review ("A manager rejected all response plans").
+3. **Further review** offered only *Draft new plans*, *Close case* and *Escalate case*, and stated "Not available for this review: search documents again".
+4. **Close case:** confirmed. The outcome view showed "Closed without a plan", the recorded decision, who made it, when and why.
+
+The verification servers were stopped afterwards. The presentation data still has five official runs, with DEMO-001 awaiting approval and 0 decisions.
+
+Screenshots are in `docs/screenshots/ux/r3/`.

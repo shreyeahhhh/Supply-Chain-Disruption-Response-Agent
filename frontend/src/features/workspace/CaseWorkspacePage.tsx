@@ -82,7 +82,7 @@ export function CaseWorkspacePage() {
         </div>
       </header>
 
-      <CaseSummary detail={d} history={h} names={data.names} canDecide={canDecide} onOpen={changeTab} />
+      <CaseSummary detail={d} history={h} names={data.names} canDecide={canDecide} onOpen={changeTab} activeTab={active} />
 
       <div className="nx-no-print"><Tabs tabs={tabs} active={active} onChange={changeTab} label="Case sections" /></div>
       <div role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`} className={s.panel}>
@@ -90,7 +90,7 @@ export function CaseWorkspacePage() {
         {active === "plans" && <ScenariosTab detail={d} />}
         {active === "documents" && <EvidenceTab detail={d} />}
         {active === "progress" && <WorkflowTab data={data} />}
-        {active === "decision" && <DecisionTab data={data} />}
+        {active === "decision" && <DecisionTab data={data} onOpen={changeTab} />}
         {active === "report" && <ReportTab data={data} />}
       </div>
     </div>

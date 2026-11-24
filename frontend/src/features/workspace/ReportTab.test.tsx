@@ -30,7 +30,7 @@ describe("Final report", () => {
     renderReport("U-CMP-01"); // compliance reviewers read reports
     const report = await screen.findByRole("article", { name: "Final report" });
     for (const title of ["1. Case details", "2. Approved response plan", "3. Supporting documents", "4. Checks against company rules",
-      "5. Manager decision", "6. Other plans that passed every check", "Technical details"]) {
+      "5. Manager decision", "6. Other plans eligible for approval", "Technical details"]) {
       expect(within(report).getByText(title)).toBeInTheDocument();
     }
     expect(within(report).getByText("$41,500")).toBeInTheDocument();

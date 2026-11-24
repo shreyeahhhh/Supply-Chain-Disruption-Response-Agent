@@ -17,15 +17,16 @@ const REVIEW = detail({ status: "manual_review", current_node: "manual_review", 
 describe("nextStep", () => {
   it("awaiting approval: states the backend's plan count and that NEXUS does not choose", () => {
     const n = nextStep(AWAITING, history(), names);
-    expect(n.headline).toBe("2 response plans pass every company check and are ready for a decision.");
+    expect(n.headline).toBe("2 response plans are eligible for approval and ready for a decision.");
+    expect(n.detail).toMatch(/passed all four company checks and is backed by approved supporting documents/);
     expect(n.detail).toMatch(/NEXUS does not choose a plan/);
     expect(n.whoActs).toBe("Supply-Chain Manager");
   });
 
   it("further review: plain reason, the recorded counts and only the currently allowed actions", () => {
     const n = nextStep(REVIEW, history(), names);
-    expect(n.headline).toBe("Needs further review: fewer than two response plans passed every check.");
-    expect(n.detail).toContain("In the last attempt, 1 plan passed every check.");
+    expect(n.headline).toBe("Needs further review: fewer than two response plans are eligible for approval.");
+    expect(n.detail).toContain("In the last attempt, 1 plan was eligible for approval.");
     expect(n.detail).toContain("can now draft new plans, close the case or escalate it outside NEXUS.");
     expect(n.detail).not.toMatch(/search the documents again/); // retry_retrieval was not allowed
   });

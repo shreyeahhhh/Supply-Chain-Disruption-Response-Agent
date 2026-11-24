@@ -24,7 +24,7 @@ export interface StatusMeta {
 
 export const STATUS_META: Record<WorkflowStatus, StatusMeta> = {
   awaiting_approval: { label: "Awaiting manager approval", tone: "warning", order: 0, whoActs: "Supply-Chain Manager",
-    meaning: "Response plans that pass every company check are ready. A Supply-Chain Manager approves one, rejects them, or requests new plans." },
+    meaning: "Response plans eligible for approval are ready. A Supply-Chain Manager approves one, rejects them, or requests new plans." },
   manual_review: { label: "Needs further review", tone: "warning", order: 1, whoActs: "Supply-Chain Manager",
     meaning: "NEXUS could not finish on its own. A Supply-Chain Manager reviews the reason and decides how to continue." },
   in_progress: { label: "Being analysed", tone: "info", order: 2, whoActs: null,
@@ -67,7 +67,7 @@ export const STAGE_META: Record<NodeName, StageMeta> = {
   constraint_validation: { label: "Check plans against company rules", technical: "Constraint Validation",
     description: "Each plan is checked for stock, required delivery date, spend limit and approved suppliers, and its supporting documents are verified." },
   risk_comparison: { label: "Compare plans", technical: "Risk Comparison",
-    description: "Plans that pass every check are compared on cost, delivery and risk. The comparison does not choose a plan." },
+    description: "Plans eligible for approval are compared on cost, delivery and risk. The comparison does not choose a plan." },
   manager_approval: { label: "Manager decision", technical: "Manager Approval",
     description: "A Supply-Chain Manager approves one plan, rejects them, or requests new plans." },
   reporting: { label: "Final report", technical: "Reporting",
@@ -88,7 +88,7 @@ export function stageLabel(node: string | null | undefined): string {
 
 // ---- further-review reasons ----------------------------------------------------------------------------------------
 export const REVIEW_REASON_LABELS: Record<string, string> = {
-  insufficient_feasible_scenarios: "Fewer than two response plans passed every check",
+  insufficient_feasible_scenarios: "Fewer than two response plans are eligible for approval",
   not_evidenced: "No supporting document was found",
   insufficient_evidence: "Not enough supporting documents",
   stale_source: "A supporting document is out of date",
@@ -104,7 +104,7 @@ export const REVIEW_REASON_LABELS: Record<string, string> = {
 
 /** One plain sentence explaining why a case needs further review (generic meaning of the backend reason code). */
 export const REVIEW_REASON_EXPLANATIONS: Record<string, string> = {
-  insufficient_feasible_scenarios: "A manager must be able to compare at least two response plans that pass every check. After the automatic redrafts, fewer than two did.",
+  insufficient_feasible_scenarios: "A manager must be able to compare at least two eligible plans (all four company checks passed and backed by approved documents). After the automatic redrafts, fewer than two were eligible.",
   not_evidenced: "No approved, current document supports one or more of the required actions, so plans cannot be drafted safely.",
   insufficient_evidence: "The approved documents found do not cover every required action.",
   stale_source: "A document needed as support is out of date (past its review date, superseded or expired), so it cannot be used.",
@@ -114,7 +114,7 @@ export const REVIEW_REASON_EXPLANATIONS: Record<string, string> = {
   provider_error: "The plan-drafting service could not complete the request.",
   rate_limited: "The plan-drafting service was busy and could not complete the request in time.",
   context_budget_exceeded: "The request was too large for the plan-drafting service.",
-  manager_rejected: "A Supply-Chain Manager rejected all response plans.",
+  manager_rejected: "No plan was selected, so a Supply-Chain Manager now decides how the case continues.",
   request_changes_budget_exhausted: "The manager requested changes, but no redrafts remain.",
 };
 
@@ -173,7 +173,7 @@ export const EVIDENCE_SUPPORT = {
 // ---- plan drafting attempts (technical details) --------------------------------------------------------------------
 export const TRIGGER_LABELS: Record<string, string> = {
   initial: "First draft",
-  auto_retry_insufficient_feasible: "Automatic redraft (fewer than two plans passed every check)",
+  auto_retry_insufficient_feasible: "Automatic redraft (fewer than two plans eligible for approval)",
   manager_request_changes: "Redraft requested by the manager",
   manual_review_regenerate: "Redraft requested in further review",
   manual_review_retry_retrieval: "Redraft after a new document search",
@@ -193,8 +193,12 @@ export const TERMS = {
   plans: "response plans",
   Plan: "Response plan",
   Plans: "Response plans",
-  passesChecks: "Passes every check",
-  failsChecks: "Did not pass every check",
+  /** backend "feasible": all four checks passed AND backed by supporting documents (BRD 5.1) */
+  eligible: "Eligible for approval",
+  notEligible: "Not eligible",
+  eligibleMeaning: "Passed all four company checks and is backed by approved supporting documents",
+  passesChecks: "Passed all four company checks",
+  failsChecks: "Did not pass all four company checks",
   approvedSupplier: "Approved supplier",
   notApprovedSupplier: "Not an approved supplier",
   supportingDocument: "Supporting document",

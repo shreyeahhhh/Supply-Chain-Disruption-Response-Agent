@@ -49,7 +49,7 @@ describe("activity from run histories", () => {
   it("lists real events only, with actors and validation detail", () => {
     const items = activityFromHistory(history);
     expect(items.map((i) => i.title)).toEqual(["Disruption submitted", "Plans checked against company rules", "Plan approved"]);
-    expect(items[1]!.detail).toBe("2 of 3 plans passed every check");
+    expect(items[1]!.detail).toBe("2 of 3 plans eligible for approval");
     expect(items[2]).toMatchObject({ actorId: "U-MGR-01", detail: "Lowest risk." });
   });
 

@@ -202,7 +202,7 @@ export function ReportDocument({ report: r, issuedAt }: { report: Record<string,
       </Panel>
 
       {comparison?.ranking && comparison.ranking.length > 0 && (
-        <Panel title="6. Other plans that passed every check" description="The comparison orders plans by cost, delivery and risk for information only; the manager may approve any plan that passes every check">
+        <Panel title="6. Other plans eligible for approval" description="The comparison orders eligible plans by cost, delivery and risk for information only; the manager may approve any eligible plan">
           <ul className={s.altList}>
             {[...comparison.ranking].sort((a, b) => a.rank - b.rank).map((rk) => (
               <li key={rk.scenario_id} className={rk.scenario_id === sc.scenario_id ? s.altSelected : undefined}>
