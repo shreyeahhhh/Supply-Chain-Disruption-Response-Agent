@@ -53,13 +53,13 @@ export function deriveStages(rawEvents: Array<Record<string, unknown>>, run: Pic
 
 export const STATE_META: Record<StageState, { label: string; tone: "success" | "info" | "warning" | "danger" | "neutral" }> = {
   completed: { label: "Completed", tone: "success" },
-  active: { label: "Active", tone: "info" },
-  awaiting: { label: "Awaiting approval", tone: "warning" },
+  active: { label: "In progress", tone: "info" },
+  awaiting: { label: "Waiting for the manager", tone: "warning" },
   paused: { label: "Waiting for further review", tone: "warning" },
-  failed: { label: "Failed", tone: "danger" },
+  failed: { label: "Stopped", tone: "danger" },
   routed: { label: "Sent for further review", tone: "warning" },
-  pending: { label: "Pending", tone: "neutral" },
-  not_reached: { label: "Not reached", tone: "neutral" },
+  pending: { label: "Not started", tone: "neutral" },
+  not_reached: { label: "Not reached yet", tone: "neutral" },
 };
 
 /** Short human description of a node event's recorded detail (only fields the backend recorded). */

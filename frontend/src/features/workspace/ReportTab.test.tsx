@@ -29,8 +29,8 @@ describe("Final report", () => {
   it("renders every section from the stored report", async () => {
     renderReport("U-CMP-01"); // compliance reviewers read reports
     const report = await screen.findByRole("article", { name: "Final report" });
-    for (const title of ["1. Case details", "2. Approved plan", "3. Supporting evidence", "4. Validation results", "5. Manager decision",
-      "6. Feasible alternatives considered", "7. Provenance"]) {
+    for (const title of ["1. Case details", "2. Approved response plan", "3. Supporting documents", "4. Checks against company rules",
+      "5. Manager decision", "6. Other plans that passed every check", "Technical details"]) {
       expect(within(report).getByText(title)).toBeInTheDocument();
     }
     expect(within(report).getByText("$41,500")).toBeInTheDocument();

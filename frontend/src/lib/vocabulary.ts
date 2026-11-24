@@ -102,6 +102,51 @@ export const REVIEW_REASON_LABELS: Record<string, string> = {
   request_changes_budget_exhausted: "No redrafts remain after the manager's change requests",
 };
 
+/** One plain sentence explaining why a case needs further review (generic meaning of the backend reason code). */
+export const REVIEW_REASON_EXPLANATIONS: Record<string, string> = {
+  insufficient_feasible_scenarios: "A manager must be able to compare at least two response plans that pass every check. After the automatic redrafts, fewer than two did.",
+  not_evidenced: "No approved, current document supports one or more of the required actions, so plans cannot be drafted safely.",
+  insufficient_evidence: "The approved documents found do not cover every required action.",
+  stale_source: "A document needed as support is out of date (past its review date, superseded or expired), so it cannot be used.",
+  index_outdated: "The document library is out of date with the approved documents and must be updated first.",
+  retrieval_error: "The search of the document library could not be completed.",
+  model_output_invalid: "The drafted plans did not meet the required format or citation rules, so they could not be used.",
+  provider_error: "The plan-drafting service could not complete the request.",
+  rate_limited: "The plan-drafting service was busy and could not complete the request in time.",
+  context_budget_exceeded: "The request was too large for the plan-drafting service.",
+  manager_rejected: "A Supply-Chain Manager rejected all response plans.",
+  request_changes_budget_exhausted: "The manager requested changes, but no redrafts remain.",
+};
+
+/** Further-review actions as plain verb phrases (the backend decides which are currently allowed). */
+export const REVIEW_ACTION_PHRASES: Record<string, string> = {
+  retry_retrieval: "search the documents again",
+  regenerate: "draft new plans",
+  close: "close the case",
+  escalate: "escalate it outside NEXUS",
+};
+
+/** Result of the document search for one question (backend evidence assessment values). */
+export const EVIDENCE_STATUS_LABELS: Record<string, { label: string; tone: Tone }> = {
+  evidenced: { label: "Supporting document found", tone: "success" },
+  not_evidenced: { label: "No supporting document found", tone: "danger" },
+  insufficient_evidence: { label: "Not enough supporting documents", tone: "warning" },
+  stale_source: { label: "Document out of date", tone: "warning" },
+  index_outdated: { label: "Library needs updating", tone: "warning" },
+  retrieval_error: { label: "Search failed", tone: "danger" },
+};
+
+/** Recorded decisions, as plain labels. */
+export const DECISION_LABELS: Record<string, string> = {
+  approve: "Plan approved",
+  reject: "All plans rejected",
+  request_changes: "New plans requested",
+  regenerate: "New plans requested in further review",
+  retry_retrieval: "Document search repeated",
+  close: "Case closed",
+  escalate: "Case escalated",
+};
+
 // ---- the four deterministic checks (kept separate from evidence support) -------------------------------------------
 export const CHECK_ORDER = ["stock", "lead_time", "spend_limit", "supplier_allowlist"] as const;
 

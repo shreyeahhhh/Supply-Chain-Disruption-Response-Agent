@@ -4,7 +4,8 @@
  * payload). Formatting only: no figure, check or decision is recomputed here.
  */
 import { Check, FileCheck2, Printer, X } from "lucide-react";
-import { Badge, Button, EmptyState, ErrorState, KeyValue, Panel, Skeleton } from "@/components/ui";
+import { Badge, Button, EmptyState, ErrorState, KeyValue, Panel, Skeleton, TechnicalDetails } from "@/components/ui";
+import { EVIDENCE_SUPPORT, TERMS } from "@/lib/vocabulary";
 import { formatCents, formatDate, formatDateTime, formatRisk, humanize, personName } from "@/lib/format";
 import { severityMeta } from "@/lib/status";
 import { CitationChip, citationLabel } from "@/features/evidence/CitationChip";
@@ -97,11 +98,11 @@ export function ReportDocument({ report: r, issuedAt }: { report: Record<string,
         {typeof c.description === "string" && c.description && <p className={s.reportNote}>{c.description}</p>}
       </Panel>
 
-      <Panel title="2. Approved plan" description={String(sc.title ?? "")}>
+      <Panel title="2. Approved response plan" description={String(sc.title ?? "")}>
         <div className={s.reportFigures}>
           <Figure label="Total cost" value={formatCents(Number(sc.total_cost_cents))}
                   sub={`${formatCents(Number(sc.purchase_cost_cents))} purchase · ${formatCents(Number(sc.logistics_cost_cents))} logistics`} />
-          <Figure label="Latest delivery" value={formatDate(String(sc.latest_delivery_date))} sub={`${String(sc.lead_time_days)} days lead time`} />
+          <Figure label="Latest delivery" value={formatDate(String(sc.latest_delivery_date))} sub={`${TERMS.leadTime}: ${String(sc.lead_time_days)} days`} />
           <Figure label="Risk score" value={formatRisk(sc.risk_score as number)} sub="1 low – 5 high" />
           <Figure label="On-hand stock used" value={`${Number(sc.use_on_hand_units).toLocaleString()} units`}
                   sub={`attempt ${String(sc.attempt_in_budget)} of budget ${String(sc.budget_seq)}`} />
@@ -135,7 +136,7 @@ export function ReportDocument({ report: r, issuedAt }: { report: Record<string,
         )}
       </Panel>
 
-      <Panel title="3. Supporting evidence" description={`Approved passages cited by the plan; validity evaluated on the signal date (${formatDate(asOf)})`} flush>
+      <Panel title="3. Supporting documents" description={`Approved document passages the plan relies on; validity checked on the reporting date (${formatDate(asOf)})`} flush>
         <ol className={s.evidenceList}>
           {evidence.map((e, i) => (
             <li key={e.chunk_id}>
@@ -155,7 +156,7 @@ export function ReportDocument({ report: r, issuedAt }: { report: Record<string,
         </ol>
       </Panel>
 
-      <Panel title="4. Validation results" description="Deterministic checks recorded for the approved scenario">
+      <Panel title="4. Checks against company rules" description="The four checks recorded for the approved plan">
         <ul className={s.checkList}>
           {sortedChecks.map((ck) => (
             <li key={ck.check} className={ck.passed ? s.pass : s.fail}>
@@ -168,14 +169,14 @@ export function ReportDocument({ report: r, issuedAt }: { report: Record<string,
         {evidenceChecks.length > 0 && (
           <div className={s.tableScroll}>
             <table className={s.simpleTable}>
-              <caption className={s.reportCaption}>Evidence support per material claim</caption>
-              <thead><tr><th>Claim</th><th>Required tag</th><th>Result</th><th>Supporting passages</th></tr></thead>
+              <caption className={s.reportCaption}>{EVIDENCE_SUPPORT.title} (checked separately for each material claim)</caption>
+              <thead><tr><th>Claim</th><th>Required permission</th><th>Result</th><th>Supporting passages</th></tr></thead>
               <tbody>
                 {evidenceChecks.map((e) => (
                   <tr key={`${e.claim_ref}:${e.required_tag}`}>
                     <td>{claimLabel(e.claim_ref)}</td>
                     <td className="nx-mono">{e.required_tag}</td>
-                    <td>{e.passed ? <Badge tone="success">Supported</Badge> : <Badge tone="danger">Not supported</Badge>}</td>
+                    <td>{e.passed ? <Badge tone="success">Backed</Badge> : <Badge tone="danger">Not backed</Badge>}</td>
                     <td><div className={s.chips}>{e.supporting_chunk_ids.map((id) => <CitationChip key={id} chunkId={id} info={{ asOf }} />)}</div></td>
                   </tr>
                 ))}
@@ -194,18 +195,18 @@ export function ReportDocument({ report: r, issuedAt }: { report: Record<string,
             ["Decision record", `#${String(decision.decision_seq)}`],
           ]} />
           <div>
-            <div className={s.sub}>Approval rationale</div>
+            <div className={s.sub}>{TERMS.rationale}</div>
             <blockquote className={s.rationale}>{String(decision.rationale)}</blockquote>
           </div>
         </div>
       </Panel>
 
       {comparison?.ranking && comparison.ranking.length > 0 && (
-        <Panel title="6. Feasible alternatives considered" description="Advisory deterministic ranking; the manager may approve any feasible scenario">
+        <Panel title="6. Other plans that passed every check" description="The comparison orders plans by cost, delivery and risk for information only; the manager may approve any plan that passes every check">
           <ul className={s.altList}>
             {[...comparison.ranking].sort((a, b) => a.rank - b.rank).map((rk) => (
               <li key={rk.scenario_id} className={rk.scenario_id === sc.scenario_id ? s.altSelected : undefined}>
-                <Badge tone={rk.scenario_id === sc.scenario_id ? "success" : "outline"}>Rank {rk.rank}</Badge>
+                <Badge tone={rk.scenario_id === sc.scenario_id ? "success" : "outline"}>{TERMS.rankShort} {rk.rank}</Badge>
                 <span>{comparison.rationale?.find((x) => x.scenario_id === rk.scenario_id)?.text ?? rk.scenario_id}</span>
                 {rk.scenario_id === sc.scenario_id && <Badge tone="success">Approved</Badge>}
               </li>
@@ -214,7 +215,8 @@ export function ReportDocument({ report: r, issuedAt }: { report: Record<string,
         </Panel>
       )}
 
-      <Panel title="7. Provenance">
+      <Panel>
+        <TechnicalDetails hint="how this report was produced">
         <div className={s.reportGrid}>
           <KeyValue items={[
             ["Retrieval round", String(retrieval.retrieval_round ?? "—")],
@@ -228,6 +230,7 @@ export function ReportDocument({ report: r, issuedAt }: { report: Record<string,
             ["Language model", <span key="lm" className="nx-mono">{model.llm_model ? `${String(model.llm_model)}${model.llm_provider ? ` (${String(model.llm_provider)})` : ""}` : "—"}</span>],
           ]} />
         </div>
+        </TechnicalDetails>
       </Panel>
     </article>
   );

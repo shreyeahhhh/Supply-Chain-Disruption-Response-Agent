@@ -141,7 +141,9 @@ describe("Case workspace · evidence and report", () => {
 
   it("the report is not requested or shown before manager approval", async () => {
     const { calls } = renderCase("U-MGR-01", AWAITING, undefined, "report");
-    expect(await screen.findByText("No report yet")).toBeInTheDocument();
+    // an old link to the report falls back to the summary; the Final report tab only exists once the backend reports it
+    expect(await screen.findByRole("region", { name: "Case summary" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /Final report/ })).not.toBeInTheDocument();
     expect(calls.some((c) => c.path.endsWith("/report"))).toBe(false);
   });
 
