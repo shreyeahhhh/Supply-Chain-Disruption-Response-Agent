@@ -372,3 +372,105 @@ The Overview tests were rewritten per role, and the Decisions test was replaced:
 - The presentation data is unchanged: five official runs, DEMO-001 awaiting approval.
 
 Screenshots are in `docs/screenshots/ux/r4/`.
+
+## R5. New Disruption submission experience
+
+### Design
+
+`features/cases/NewDisruptionPage.tsx` (rewritten) and `newDisruption.module.css` (new) replace the single form-in-a-card with a **guided four-step sheet**. It has its own composition:
+- a stepper strip;
+- a numbered step heading ("Step 1 of 4 · What happened?") with a one-line purpose;
+- grouped fields;
+- a quieter guidance column ("What happens after you submit", the secondary file-upload route).
+
+It still uses the NEXUS tokens, buttons and field components.
+
+| Step | Fields (exactly the backend `DisruptionSignal` 1.0; nothing invented) | Help shown |
+|---|---|---|
+| 1 · What happened? | Type of disruption (free text, with example chips); affected supplier; units this supplier can still deliver; affected item; severity (four choice cards, each with a meaning); description (optional) | The supplier's recorded capacity and the item's stock and protected minimum come from `/reference`. Severity explains, from the disruption procedure, that air freight is permitted only for high or critical. |
+| 2 · What do you need? | Quantity needed; required delivery date (`min` = signal date, matching the backend rule); date you learned about it | "That leaves 14 days between…" (display arithmetic on the two entered dates) |
+| 3 · Budget and reference | Approved spend limit (US dollars, shown back as "$50,000: the most a response plan may cost…"); case reference with an optional **Suggest a reference** (a date-time reference the user can edit) | |
+| 4 · Review and submit | Every entry grouped by step, each group with **Change**; a statement that a Supply-Chain Manager decides | |
+
+**Interactions:**
+- **Labels and hints:** persistent labels; required fields marked with *; "(optional)" on the description; plain hints with examples.
+- **Validation per step:** "Continue" does not advance and shows inline instructions such as "Choose the supplier affected by the disruption." or "The required delivery date cannot be before the date you learned about the disruption."
+- **Field types:** number inputs for units, date inputs for dates.
+- **Navigation:** values are preserved across steps, Back and errors. Focus moves to the step heading on each step. The stepper (labelled "Step N: …") lets the user return to visited steps.
+- **Primary action:** one per step ("Continue to what you need", …, **Submit disruption report**). Back is a subtle action.
+- **Double submission is prevented:** the mutation guard, plus the form being replaced by the progress view.
+- **JSON upload is secondary:** "Have a signal file instead? Upload a signal file", with "Back to the guided form".
+- **Motion:** a subtle step transition, disabled under reduced-motion preferences.
+
+**While the backend processes the report** (the POST returns when the workflow pauses):
+- **Live progress, from real backend data:** the page polls `GET /runs?case_id=` and the run's history, and shows the steps the backend has recorded (Done / In progress), the current step, and the elapsed time.
+- **No progress is invented:** until the run is visible, it says only "Sending your report to NEXUS…".
+- **Probe beforehand:** I verified on the scratch stack that the run and its node events are readable mid-request (visible about 9 s into a 17.9 s submission).
+- **Automatic redraft:** later steps that already ran for the earlier draft are labelled "Done for an earlier draft", and the active step shows "In progress (new draft)".
+
+**After submission:**
+- the user is taken to the created case (`?submitted=1`), which shows "Your disruption report was submitted" (role-aware wording: a manager is told they can now review it) above the summary;
+- the summary explains what happens next and who acts;
+- a toast confirms the case status.
+
+**Errors:**
+- **Backend rejection (`invalid_input`):** "NEXUS could not accept this report", the backend's own message and code (e.g. "unknown affected supplier SUP-UNKNOWN (UNKNOWN_REFERENCE)"), "Your entries are kept…" (or "Correct the file…" in upload mode), and a link to the recorded attempt.
+- **Network or 5xx:** "The report was not submitted", "Your entries are kept. Try again in a moment."
+
+**Also:**
+- a global `.sr-only` utility;
+- unused styles of the old form removed from `cases.module.css`.
+
+### Correctness
+
+- **The submitted file is exactly the backend schema.** `buildSignal` and `validate` keep the same field rules: decimal-string spend limit, optional description, extra fields never sent. A test asserts the uploaded JSON equals `buildSignal(input)`.
+- **No business rule moved to the frontend.** The only constraint added to an input is the required date's `min`, which mirrors the backend's own date-order rule. Signal Intake still validates everything.
+- **Type of disruption** is free text, as in the schema (3–80 characters). The example chips only fill the field.
+- **No backend file was changed.**
+
+### Tests
+
+| Suite | Result |
+|---|---|
+| Frontend (`vitest`) | **138 passed** (19 files); the submission file has 16 tests (8 new journey tests) |
+| `tsc -b` / `npm run build` / `npm audit --omit=dev` | clean / built / 0 vulnerabilities |
+| Backend | not run for R5: no backend files touched (`git status backend/` is clean) |
+
+Journey tests:
+- **Step blocking:** a step is blocked with instructions; entries are preserved after Back.
+- **Review and submit:**
+  - the review shows the entries;
+  - double-clicking Submit sends **one** POST;
+  - the loading view appears while the request is open;
+  - the uploaded JSON matches the schema exactly;
+  - the user lands on the case with the confirmation.
+- **Live progress:** steps shown from mocked backend history (two Done, one In progress).
+- **Automatic redraft:** labelling during a redraft.
+- **Backend rejection:** the backend's message and code, entries kept, link to the recorded attempt.
+- **5xx:** explained, entries kept, Submit enabled again.
+- **JSON upload:** works as a secondary route.
+
+The test utility `mockBackend` now accepts async handlers so requests can be held open.
+
+### Browser verification
+
+**Write path on the scratch verification stack** (port 8001 / 5174, separate storage; 5174 was confirmed to proxy to the scratch data first):
+1. **Business User, empty step 1:** inline instructions appeared.
+2. **Steps 1–3 filled:** the supplier capacity and stock hints and the spend-limit echo appeared; **Suggest a reference** gave CASE-20261124-1721.
+3. **Review:** all entries shown, each group with Change.
+4. **Submitted:** live progress showed the real steps, including an automatic redraft.
+5. **Landed on CASE-20261124-1721:** the confirmation, and "3 response plans are eligible for approval… Supply-Chain Manager needs to act. No action is needed from you."
+6. **Real backend rejection:** an uploaded signal with an unknown supplier showed the backend's UNKNOWN_REFERENCE message.
+
+**Presentation stack, view-only:** the form at 1440, 768 and 375 px. Nothing was submitted.
+
+**Afterwards:** both verification servers were stopped. The presentation data is unchanged: five official runs, DEMO-001 awaiting approval with 0 decisions.
+
+Screenshots are in `docs/screenshots/ux/r5/`. `07-live-progress-redraft` was taken before the "Done for an earlier draft" wording fix, so it still shows the later step as "Done".
+
+### Known limitations
+
+- **Progress can't follow an uploaded file live.** Its case reference is only known to the backend, so the progress view says progress appears on the case once it is created.
+- **Live progress shows recorded workflow steps only.** It cannot show the time remaining, because the backend does not estimate it.
+- **"Suggest a reference" doesn't check for duplicates.** The backend does not require case references to be unique, so the suggestion is not checked against existing cases either.
+- **Hot reload resets the form during development.** A Vite hot reload resets the form state; this does not affect users.

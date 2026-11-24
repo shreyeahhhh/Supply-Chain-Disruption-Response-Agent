@@ -56,7 +56,9 @@ export interface Call {
   body: unknown;
 }
 
-type Handler = (call: Call) => { status: number; body?: unknown; headers?: Record<string, string> } | undefined;
+type Result = { status: number; body?: unknown; headers?: Record<string, string> };
+/** A handler may return a promise to hold a request open (e.g. to test loading states). */
+type Handler = (call: Call) => Result | undefined | Promise<Result | undefined>;
 
 export function json(status: number, body: unknown, headers: Record<string, string> = {}) {
   return { status, body, headers };
@@ -72,7 +74,7 @@ export function mockBackend(handler: Handler = () => undefined, opts: { director
     if (typeof body === "string") { try { body = JSON.parse(body); } catch { /* keep text */ } }
     const call: Call = { method: init?.method ?? "GET", path: url.pathname.replace(/^\/api/, "") + url.search, headers, body };
     calls.push(call);
-    const result = handler(call) ?? defaults(call, opts.directoryEnabled ?? true, opts.runs ?? []);
+    const result = (await handler(call)) ?? defaults(call, opts.directoryEnabled ?? true, opts.runs ?? []);
     return new Response(result.body === undefined ? "" : JSON.stringify(result.body), {
       status: result.status, headers: { "Content-Type": "application/json", ...(result.headers ?? {}) },
     });

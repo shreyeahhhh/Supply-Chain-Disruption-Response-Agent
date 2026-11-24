@@ -9,7 +9,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useIdentity } from "@/auth/IdentityProvider";
 import { can } from "@/auth/permissions";
-import { Badge, ErrorState, Panel, Skeleton, Tabs, type TabDef } from "@/components/ui";
+import { Badge, Button, Callout, ErrorState, Panel, Skeleton, Tabs, type TabDef } from "@/components/ui";
 import { formatDateTime, humanize, personName } from "@/lib/format";
 import { STATUS_META, TERMS } from "@/lib/vocabulary";
 import { CaseSummary } from "./CaseSummary";
@@ -46,6 +46,8 @@ export function CaseWorkspacePage() {
     if (!tab) setTab(pa && canDecide ? "decision" : "summary");
   }, [d, tab, canDecide, pa]);
   const changeTab = (key: string) => { setTab(key); setParams({ tab: key }, { replace: true }); };
+  // Arriving from "Report a disruption": confirm the submission once (the summary explains what happens next).
+  const [justSubmitted, setJustSubmitted] = useState(params.get("submitted") === "1");
   // A tab that does not apply to this case (e.g. an old link to "report" before approval) falls back to the summary.
   const active = tab && (visible.has(tab) || (tab === "decision" && !h)) ? tab : "summary";
 
@@ -81,6 +83,17 @@ export function CaseWorkspacePage() {
           <Badge tone={status.tone} dot>{status.label}</Badge>
         </div>
       </header>
+
+      {justSubmitted && (
+        <div className="nx-no-print">
+          <Callout tone="success" title="Your disruption report was submitted">
+            {d.pending_action && canDecide
+              ? "NEXUS has processed it up to the point shown below. As a Supply-Chain Manager, you can now review it."
+              : "NEXUS has processed it up to the point shown below. You do not need to do anything else; this page shows the outcome once a Supply-Chain Manager has decided."}
+            <div style={{ marginTop: 8 }}><Button size="sm" variant="ghost" onClick={() => setJustSubmitted(false)}>Dismiss</Button></div>
+          </Callout>
+        </div>
+      )}
 
       <CaseSummary detail={d} history={h} names={data.names} canDecide={canDecide} onOpen={changeTab} activeTab={active} />
 
