@@ -4,6 +4,7 @@
  * Not Evidenced. The frontend shows that answer as returned; it never retrieves, filters or judges evidence.
  */
 import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { BookOpenCheck, CircleHelp, Clock, FileSearch, FileText, History, Search, ShieldQuestion, TriangleAlert } from "lucide-react";
 import { ApiError } from "@/api/client";
@@ -49,7 +50,9 @@ function loadHistory(): HistoryEntry[] {
 }
 
 export function AskPage() {
-  const [question, setQuestion] = useState("");
+  const [params] = useSearchParams();
+  // ?q= prefills the question (e.g. from a document in the library); it is never sent until the user asks.
+  const [question, setQuestion] = useState(() => params.get("q") ?? "");
   const [asOf, setAsOf] = useState("");
   const [history, setHistory] = useState<HistoryEntry[]>(loadHistory);
   const [shown, setShown] = useState<QuestionResponse | null>(() => loadHistory()[0]?.response ?? null);

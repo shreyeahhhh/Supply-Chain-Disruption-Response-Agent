@@ -24,25 +24,53 @@ function renderAt(path: string, userId = "U-MGR-01", handler?: Parameters<typeof
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("Disruption cases list", () => {
-  it("lists backend runs, paginates and filters by search, status and severity", async () => {
+describe("Disruption case register", () => {
+  it("opens managers on the cases needing a decision, with counts for every view", async () => {
+    renderAt("/cases");
+    const tabs = await screen.findByRole("tablist", { name: "Case views" });
+    await waitFor(() => expect(within(tabs).getByRole("tab", { name: /Needs a decision/ })).toHaveTextContent("2"));
+    expect(within(tabs).getByRole("tab", { name: /Needs a decision/ })).toHaveAttribute("aria-selected", "true");
+    expect(within(tabs).getByRole("tab", { name: /Finished/ })).toHaveTextContent("14");
+    expect(within(tabs).getByRole("tab", { name: /All cases/ })).toHaveTextContent("16");
+    const table = screen.getByRole("table");
+    expect(within(table).getAllByRole("row")).toHaveLength(3); // header + 2
+    expect(within(table).getByText("Waiting for a Supply-Chain Manager to choose a plan")).toBeInTheDocument();
+    expect(within(table).getByText("Waiting for a Supply-Chain Manager to review")).toBeInTheDocument();
+    expect(within(table).queryByText("DEMO-003")).not.toBeInTheDocument();
+  });
+
+  it("switches views, paginates, and filters by search and severity", async () => {
     renderAt("/cases");
     const user = userEvent.setup();
-    expect(await screen.findByText("16 of 16")).toBeInTheDocument();
-    const table = screen.getByRole("table");
-    expect(within(table).getAllByRole("row")).toHaveLength(13); // header + 12 per page
+    await user.click(await screen.findByRole("tab", { name: /All cases/ }));
+    expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(13); // header + 12 per page
     await user.click(screen.getByRole("button", { name: "Next page" }));
     await waitFor(() => expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(5));
 
     await user.type(screen.getByRole("searchbox", { name: "Search cases" }), "boreal");
-    expect(await screen.findByText("1 of 16")).toBeInTheDocument();
+    expect(await screen.findByText("1 case shown")).toBeInTheDocument();
     expect(within(screen.getByRole("table")).getByText("DEMO-002")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Clear" }));
+    await user.click(screen.getByRole("button", { name: "Clear filters" }));
 
-    await user.selectOptions(screen.getByRole("combobox", { name: "Status" }), "open");
-    expect(await screen.findByText("2 of 16")).toBeInTheDocument();
     await user.selectOptions(screen.getByRole("combobox", { name: "Severity" }), "critical");
-    expect(await screen.findByText("1 of 16")).toBeInTheDocument();
+    expect(await screen.findByText("1 case shown")).toBeInTheDocument();
+  });
+
+  it("reads filters from the URL, including a removable status filter and the submitter's own cases", async () => {
+    renderAt("/cases?status=completed");
+    const user = userEvent.setup();
+    expect(await screen.findByText("14 cases shown")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /All cases/ })).toHaveAttribute("aria-selected", "true");
+    await user.click(screen.getByRole("button", { name: "Remove status filter" }));
+    await waitFor(() => expect(screen.queryByText(/Status: /)).not.toBeInTheDocument());
+  });
+
+  it("filters a Business User's register to the cases submitted by them", async () => {
+    renderAt("/cases?mine=1", "U-BIZ-01");
+    expect(await screen.findByText("15 cases shown")).toBeInTheDocument(); // DEMO-002 was submitted by the manager
+    expect(screen.getByRole("tab", { name: /All cases/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("checkbox", { name: /Submitted by you/ })).toBeChecked();
+    expect(screen.getByRole("link", { name: /Report a disruption/ })).toHaveAttribute("href", "/cases/new");
   });
 
   it("opens the case workspace from a row", async () => {
@@ -52,10 +80,11 @@ describe("Disruption cases list", () => {
     expect(await screen.findByRole("heading", { name: "DEMO-002" })).toBeInTheDocument();
   });
 
-  it("only submitters see the New disruption action", async () => {
+  it("only submitters see the Report a disruption action", async () => {
     renderAt("/cases", "U-CMP-01");
     await screen.findByRole("table");
-    expect(screen.queryByRole("link", { name: /New disruption/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Report a disruption/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: /Submitted by you/ })).not.toBeInTheDocument();
   });
 });
 

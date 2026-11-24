@@ -474,3 +474,109 @@ Screenshots are in `docs/screenshots/ux/r5/`. `07-live-progress-redraft` was tak
 - **Live progress shows recorded workflow steps only.** It cannot show the time remaining, because the backend does not estimate it.
 - **"Suggest a reference" doesn't check for duplicates.** The backend does not require case references to be unique, so the suggestion is not checked against existing cases either.
 - **Hot reload resets the form during development.** A Vite hot reload resets the form state; this does not affect users.
+
+
+## R6. Disruption Cases, Knowledge & Documents, responsive layouts
+
+Each page is laid out for its purpose. The case list is now an operational register with working views. Knowledge & Documents is a document library with shelves and a detail pane. Neither page uses the dashboard pattern.
+
+### Disruption Cases: the case register
+
+- **Working views as tabs, with live counts:** Needs a decision (awaiting approval and further review), Being analysed, Finished (completed, closed, escalated), Could not be processed, and All cases. The counts are taken from the backend runs after the other filters are applied.
+- **Default view by role:** Supply-Chain Managers open on Needs a decision; every other role opens on All cases.
+- **Find a case:**
+  - Search covers the case reference, supplier, item and disruption type.
+  - Filters cover severity, affected supplier and when the case was reported.
+  - Submitters also get a "Submitted by you" filter, based on the backend's `submitted_by`.
+- **Filters are kept in the URL** (`view`, `q`, `severity`, `supplier`, `period`, `mine`, `status`), so a view can be bookmarked or shared.
+  - The dashboard's "All your reports" link now opens `/cases?view=all&mine=1`.
+  - A `?status=` link from elsewhere shows a removable "Status: …" chip.
+  - An active-filter row shows "N cases shown" and "Clear filters".
+- **Understand and track:** the table columns are Case (with disruption type), Affected supplier, Required delivery date, Status, Severity and Last update.
+  - **Required delivery date:** open cases also show "in N days", amber within 7 days and red once the date has passed.
+  - **Status:** the backend status, plus a plain next-step line such as "Waiting for a Supply-Chain Manager to choose a plan", or the current NEXUS step while a case is being analysed.
+  - **Sort order:** decision and analysing views sort by urgency (the same order as the Decisions page and dashboards); finished and failed views sort by most recent update.
+- **Empty states explain themselves.** For example: "No case is waiting for a Supply-Chain Manager." When filters hide everything, the page offers "Clear filters".
+- The header action reads **Report a disruption** and is shown only to roles that can submit.
+
+### Knowledge & Documents: the document library
+
+- **Library status bar:**
+  - The number of documents.
+  - How many are usable as evidence on the evaluated date (from the backend's `as_of`).
+  - Whether a document index is active, and when it was built.
+- **Check validity on a date:** the "Check validity on" date sends `?as_of=` to the backend. The page never computes validity itself; "Today" resets the date.
+- **Shelves by document type:** Contracts, Procedures and Supplier policies, each with a one-line description.
+  - Type tabs, search by title or document ID, and "Needs attention only (N)" (not usable, or not indexed).
+  - Each document row shows its title, document ID, current version, review date and validity badge.
+- **Versions:** versions are grouped by document. The current version is the newest approved one; older and unapproved versions appear in the version history.
+- **Document detail** (side pane on desktop, drawer below 1100 px):
+  - A validity block that says plainly whether response plans may cite the document on that date, and why not when they cannot.
+  - Approval (and who approved it), in effect from, review due (relative to the evaluated date), expiry, and whether NEXUS can search it.
+  - Version history.
+  - **Ask a question about this document:** opens Ask Documents with a question started for the user. Nothing is sent until they press Ask. AskPage now accepts `?q=` to fill in the question without sending it.
+- **The library stays read-only:** no upload, approve, retire or delete controls. The page says documents are approved and indexed through the governed ingestion process.
+- **Kept out of the way:** a footer "What the document statuses mean" disclosure, and the index-build technical details inside the Technical details disclosure.
+
+### Responsive layouts
+
+A new `useMediaQuery` hook is used where a narrow screen needs a different structure, not only different CSS.
+- **Register:**
+  - Desktop: full table.
+  - Tablet (≤1100 px): table cells wrap, so the table fits without scrolling sideways (checked: scroll width equals client width at 768 px), and Severity and Last update are hidden below 900 px.
+  - Phone (≤760 px): cards with status, supplier, severity, next step and required date, plus "Show N more". Filters sit behind a Filters button, marked "(on)" while a filter is active.
+  - On narrow screens the selected view tab is scrolled into sight.
+- **Library:**
+  - Desktop: shelves and detail pane side by side.
+  - Below 1100 px: the detail opens in a drawer.
+  - Phone: the type tabs become a 2×2 grid and the status bar stacks.
+- The page width equals the viewport at 375 px on both pages (no sideways scroll).
+
+### Data truthfulness
+
+- Every count, status, date, validity and version comes from `GET /runs` and `GET /knowledge/sources`.
+- Validity on another date is the backend's answer for that date.
+- "Submitted by you" uses `submitted_by` from the backend.
+- No API, schema, workflow, permission or dataset change.
+
+### Tests
+
+- `CaseListPage.test.tsx`, rewritten for the register:
+  - The manager's default view, with counts.
+  - Next-step lines.
+  - Switching views and pagination.
+  - Search and severity with "N cases shown" and Clear filters.
+  - A `?status=` chip that can be removed.
+  - A Business User's `?mine=1` view, with the "Submitted by you" toggle checked.
+  - Opening a case from its row.
+  - The Report a disruption action shown only to submitters.
+  - The Decisions page tests in the same file are unchanged.
+- `KnowledgePage.test.tsx`, rewritten for the library:
+  - Shelves, rows and the library status bar.
+  - The detail pane: validity explanation, approval, index, version history and the ask link.
+  - Read-only.
+  - "Check validity on" sends `?as_of=`.
+  - Type, attention and search filters.
+  - The backend error state.
+  - Unit tests for `groupDocuments` (the current version is the newest approved one) and `filterDocuments`.
+- **Results:** frontend 143 tests pass (19 files); `tsc -b` is clean; the production build succeeds; `npm audit` finds 0 vulnerabilities.
+
+### Browser verification (presentation stack, view-only)
+
+- **1440 px:**
+  - Manager register on Needs a decision (5, urgency order, next-step lines).
+  - Business User with "Submitted by you".
+  - Library with the detail pane.
+  - "Check validity on" 5 Apr 2027: the backend marks the Supply Disruption Response Procedure "Stale: review overdue", and the pane explains that plans cannot cite it on that date.
+- **768 px:** the register table fits, with the selected view tab in sight; the library detail opens in a drawer.
+- **375 px:** register cards, filters opened with severity Critical (URL `?severity=critical`, "1 case shown"), the library and the document drawer.
+- **Data and backend:** nothing was written. Five official runs remain, DEMO-001 awaiting approval with 0 decisions. `git status backend` is clean.
+
+Screenshots are in `docs/screenshots/ux/r6/`. `03` and `06` were taken before a spacing fix, so they show "2027· in N days" without a space before the dot.
+
+### Known limitations
+
+- **Approval detail is limited to what the backend registers:** status, approver, effective date, review date, expiry and version. The backend has no document owner, summary or change notes, so the library does not show them.
+- **The presentation library has one version per document.** Multi-version history is covered by unit tests rather than seen in the browser.
+- **Register filters run in the browser** over up to 200 runs from `GET /runs`, which has no search, severity or supplier filter of its own. This is enough for the presentation and scratch datasets.
+- **Deferred to R7:** the Ask and Activity polish items from the original plan (technical metadata moved into details; a key-events toggle in Activity History) are not part of this R6 scope.

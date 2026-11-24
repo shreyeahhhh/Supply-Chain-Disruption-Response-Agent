@@ -180,7 +180,7 @@ function BusinessDashboard({ data, user }: { data: OverviewData; user: Me }) {
             secondary={[{ to: "/ask", label: "Ask documents", icon: <FileSearch size={15} aria-hidden="true" /> }]} />
       <div className={s.split}>
         <Panel flush title={TERMS.submittedByYou} description="Newest first, with what happens next"
-               actions={mine.length > 0 ? <PanelLink to="/cases?mine=1">All your reports</PanelLink> : undefined}>
+               actions={mine.length > 0 ? <PanelLink to="/cases?view=all&mine=1">All your reports</PanelLink> : undefined}>
           {loading ? <Loading /> : data.runsQuery.isError ? <RunsError data={data} /> : mine.length === 0
             ? <EmptyState icon={<PlusSquare size={20} />} title="No reports yet">Reports you submit appear here with their status.</EmptyState> : (
               <ul className={s.caseLines}>

@@ -1,0 +1,74 @@
+/* Disruption cases: an operational register (view tabs, toolbar, table or cards), not a dashboard. */
+.page { min-width: 0; }
+.primaryLink { display: inline-flex; align-items: center; gap: var(--nx-space-2); height: 36px; padding: 0 var(--nx-space-4); border-radius: var(--nx-radius-sm);
+  background: var(--nx-navy-800); color: #fff; font-weight: var(--nx-fw-medium); white-space: nowrap; }
+.primaryLink:hover { background: var(--nx-navy-700); text-decoration: none; }
+
+.register { background: var(--nx-surface); border: 1px solid var(--nx-border); border-radius: var(--nx-radius); overflow: hidden; }
+
+/* view tabs: the working queues of the register */
+.views { position: relative; display: flex; gap: var(--nx-space-1); padding: 0 var(--nx-space-3); border-bottom: 1px solid var(--nx-border); background: var(--nx-bg); overflow-x: auto; scrollbar-width: none; }
+.viewTab { position: relative; display: inline-flex; align-items: center; gap: var(--nx-space-2); height: 44px; padding: 0 var(--nx-space-3); background: none; border: 0;
+  color: var(--nx-text-secondary); font-weight: var(--nx-fw-medium); white-space: nowrap; cursor: pointer; }
+.viewTab:hover { color: var(--nx-text); }
+.viewOn { color: var(--nx-text); }
+.viewOn::after { content: ""; position: absolute; left: var(--nx-space-2); right: var(--nx-space-2); bottom: -1px; height: 2px; background: var(--nx-teal-600); }
+.viewCount { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--nx-surface-sunken); font-size: 11px; font-weight: var(--nx-fw-semibold); line-height: 18px; text-align: center; color: var(--nx-text-secondary); }
+.viewOn .viewCount { background: var(--nx-teal-100); color: var(--nx-teal-700); }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nx-space-2) var(--nx-space-3); padding: var(--nx-space-3) var(--nx-space-5); border-bottom: 1px solid var(--nx-border); }
+.search { display: flex; align-items: center; gap: var(--nx-space-2); flex: 1 1 260px; max-width: 420px; height: 36px; padding: 0 var(--nx-space-3);
+  border: 1px solid var(--nx-border-strong); border-radius: var(--nx-radius-sm); background: var(--nx-surface); color: var(--nx-text-muted); }
+.search:focus-within { border-color: var(--nx-teal-600); box-shadow: var(--nx-focus); }
+.search input { flex: 1; min-width: 0; border: 0; outline: none; background: none; font: inherit; color: var(--nx-text); }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nx-space-2); }
+.filters select { height: 36px; padding: 0 var(--nx-space-2); border: 1px solid var(--nx-border); border-radius: var(--nx-radius-sm); background: var(--nx-surface); color: var(--nx-text); font: inherit; font-size: var(--nx-fs-sm); }
+.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: var(--nx-fs-sm); white-space: nowrap; cursor: pointer; }
+.toggle input { accent-color: var(--nx-teal-600); }
+
+.activeFilters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--nx-space-2); padding: var(--nx-space-2) var(--nx-space-5); border-bottom: 1px solid var(--nx-border); background: var(--nx-bg); font-size: var(--nx-fs-sm); }
+.chip { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 4px 0 10px; border: 1px solid var(--nx-teal-600); border-radius: 13px; background: var(--nx-teal-50); color: var(--nx-teal-700); }
+.chip button { display: grid; place-items: center; width: 20px; height: 20px; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.chip button:hover { background: var(--nx-teal-100); }
+.resultCount { color: var(--nx-text-secondary); }
+.clear { padding: 0; background: none; border: 0; color: var(--nx-teal-700); font-weight: var(--nx-fw-medium); font-size: var(--nx-fs-sm); cursor: pointer; }
+.clear:hover { text-decoration: underline; }
+
+.body { min-height: 120px; }
+/* let the register's cells wrap so the table fits a tablet instead of scrolling sideways */
+.body td { white-space: normal; padding-top: var(--nx-space-2); padding-bottom: var(--nx-space-2); }
+.body td :global(.nx-tabular) { white-space: nowrap; }
+.body td:first-child { min-width: 120px; }
+.loading { display: flex; flex-direction: column; gap: var(--nx-space-2); padding: var(--nx-space-4) var(--nx-space-5); }
+.cell { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.caseId { font-weight: var(--nx-fw-semibold); }
+.sub { font-size: var(--nx-fs-xs); color: var(--nx-text-secondary); }
+.muted { color: var(--nx-text-secondary); font-size: var(--nx-fs-sm); }
+.due { display: flex; flex-direction: column; gap: 1px; }
+.dueRel { font-size: var(--nx-fs-xs); color: var(--nx-text-secondary); }
+.dueSoon .dueRel { color: var(--nx-warning); font-weight: var(--nx-fw-medium); }
+.duePast .dueRel { color: var(--nx-danger); font-weight: var(--nx-fw-medium); }
+
+/* phone cards */
+.cards { margin: 0; padding: 0; list-style: none; }
+.cards li + li { border-top: 1px solid var(--nx-border); }
+.card { display: flex; flex-direction: column; gap: 4px; padding: var(--nx-space-3) var(--nx-space-4); color: var(--nx-text); }
+.card:hover { background: var(--nx-surface-sunken); text-decoration: none; }
+.cardTop { display: flex; align-items: center; justify-content: space-between; gap: var(--nx-space-2); flex-wrap: wrap; }
+.cardNext { font-size: var(--nx-fs-sm); }
+.cardFoot { display: flex; align-items: center; justify-content: space-between; gap: var(--nx-space-2); margin-top: 2px; }
+.cardDue { display: inline-flex; align-items: flex-start; gap: 6px; font-size: var(--nx-fs-sm); color: var(--nx-text-secondary); }
+.cardDue .due { flex-direction: row; gap: 6px; flex-wrap: wrap; }
+.cardArrow { color: var(--nx-text-muted); flex: none; }
+.more { display: flex; justify-content: center; padding: var(--nx-space-3); border-top: 1px solid var(--nx-border); }
+
+@media (max-width: 1100px) {
+  .viewTab { padding: 0 var(--nx-space-2); }
+}
+@media (max-width: 760px) {
+  .toolbar { padding: var(--nx-space-3) var(--nx-space-4); }
+  .search { flex-basis: 100%; max-width: none; }
+  .filters { flex-basis: 100%; }
+  .filters select { flex: 1 1 140px; }
+  .activeFilters { padding: var(--nx-space-2) var(--nx-space-4); }
+}
