@@ -11,3 +11,8 @@
 .when { font-size: var(--nx-fs-xs); color: var(--nx-text-muted); white-space: nowrap; }
 .cta { display: inline-flex; align-items: center; gap: 4px; font-size: var(--nx-fs-sm); font-weight: var(--nx-fw-medium); color: var(--nx-teal-700); white-space: nowrap; }
 @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .row { flex-wrap: wrap; row-gap: var(--nx-space-1); }
+  .main { flex-basis: 100%; }
+  .cta { margin-left: auto; }
+}

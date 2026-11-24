@@ -47,14 +47,15 @@ export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
                 aria-label={`${pending.total} cases need your attention`}>
             <Bell size={16} aria-hidden="true" />
             {pending.total > 0
-              ? <span><span className={s.pendingCount}>{pending.total}</span> need attention</span>
-              : <span>No pending actions</span>}
+              ? <span><span className={s.pendingCount}>{pending.total}</span><span className={s.pendingLabel}> need attention</span></span>
+              : <span className={s.pendingLabel}>No pending actions</span>}
           </Link>
         )}
         <Badge tone="outline" title="All data in this environment is synthetic">Synthetic data</Badge>
         <div className={s.userMenuWrap} ref={menuRef}>
           <button type="button" className={cx(s.userButton, open && s.userButtonOpen)} aria-haspopup="menu"
-                  aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+                  aria-expanded={open} onClick={() => setOpen((v) => !v)}
+                  title={`${personName(user.display_name)} · ${ROLE_LABELS[user.role]}`}>
             <span className={s.avatar} aria-hidden="true">{initials(user.display_name)}</span>
             <span className={s.userText}>
               <span className={s.userName}>{personName(user.display_name)}</span>

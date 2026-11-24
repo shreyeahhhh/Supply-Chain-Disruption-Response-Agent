@@ -55,9 +55,13 @@ export function humanize(value: string | null | undefined): string {
   return value.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 }
 
-/** Display rounding only (the backend's weighted risk score, 1 low to 5 high); the stored value is never changed. */
+/**
+ * The backend's weighted risk score (1 low to 5 high), shown exactly as stored: the backend rounds it to 4
+ * decimals (scenario_calculator) and quotes the same value in the comparison rationale, so the UI must not round
+ * it further. Only trailing zeros are dropped (1.5, 1.625, 1.6875).
+ */
 export function formatRisk(score: number | string | null | undefined): string {
   if (score === null || score === undefined || score === "") return "—";
   const n = Number(score);
-  return Number.isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: 2 }) : String(score);
+  return Number.isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: 4, useGrouping: false }) : String(score);
 }

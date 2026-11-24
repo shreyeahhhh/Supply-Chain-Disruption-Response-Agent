@@ -20,7 +20,7 @@ This stage follows the approved frontend plan. It does not reopen the redesign (
 | **Report tab** | Requested **only when the backend reports `report_available`** (after approval). It shows the selected plan, decision, approver and rationale, the planned actions with their citations, and the validation results. Before approval it shows "No report yet" and makes no request. | `GET /runs/{id}/report` |
 | **Approvals & Reviews** (`/approvals`, managers) | Two queues, "Awaiting approval" (with the feasible count) and "Manual review" (with the reason), each linking to the case's Decision tab | `GET /runs?status=…`, `GET /runs/{id}` |
 
-New shared UI: `Drawer`, `Tabs` (arrow-key navigation, and the active tab is kept in view when the bar scrolls on narrow screens), `TextAreaField`. Formatting is for display only: `formatRisk` rounds the backend's weighted risk score to two decimals, and spend-check values reported in integer cents are shown as dollars.
+New shared UI: `Drawer`, `Tabs` (arrow-key navigation, and the active tab is kept in view when the bar scrolls on narrow screens), `TextAreaField`. Formatting is for display only: `formatRisk` shows the backend's weighted risk score exactly as stored (see §8), and spend-check values reported in integer cents are shown as dollars.
 
 ## 2. Backend additions (strictly additive and read-only; documented first in `backend/docs/frontend_api_additions.md`)
 
@@ -108,16 +108,11 @@ Afterwards the presentation dataset was restored with the documented procedure: 
   - scenario-picker labels overflowed their fixed-height pills;
   - the matrix row header took half the phone width; it is now narrower below 640 px.
 
-**Screenshots** (`docs/screenshots/stage4/`): `01-new-disruption-form`, `02-new-disruption-running`, `03-manager-decision`, `04-approve-confirmation`, `05-decision-recorded`, `06-final-report`, `07-evidence-drawer`, `08-workflow-timeline`, `09-manual-review-demo005`, `10-mobile-scenario-matrix`, `11-tablet-approvals`, `12-case-list-restored`, `13-demo001-scenarios-restored`. Screenshot 03 was taken before the risk-rounding fix (it shows `risk 1.6667`; it now reads `1.67`).
+**Screenshots** (`docs/screenshots/stage4/`): `01-new-disruption-form`, `02-new-disruption-running`, `03-manager-decision`, `04-approve-confirmation`, `05-decision-recorded`, `06-final-report`, `07-evidence-drawer`, `08-workflow-timeline`, `09-manual-review-demo005`, `10-mobile-scenario-matrix`, `11-tablet-approvals`, `12-case-list-restored`, `13-demo001-scenarios-restored`.
 
 ## 6. Outstanding issues and limitations
 
-- **Shell at tablet and mobile widths (redesign scope, not changed here):**
-  - in the collapsed rail at 768 px, the "NEXUS Supply Chain Intelligence" brand text overflows;
-  - the user name in the top bar wraps to several lines;
-  - on phones the "N need attention" chip wraps to two lines.
-  
-  These are small CSS fixes in `AppShell`/`TopBar`, but those belong to the approved redesign, so they are left for your decision.
+- The tablet and mobile shell issues reported at first were fixed in the follow-up correction (§8).
 - The case list loads up to 200 runs and filters on the client. That is fine for this dataset, but a large deployment would need server-side filtering (backend scope).
 - Evidence validity in the drawer is evaluated at the case's signal date, so a citation can read "usable" there while the same document is stale today. This is intentional and matches the backend's validation; the drawer states the evaluation date.
 - The Q&A (Ask Documents), Knowledge & Documents, and Activity History pages remain honest placeholders until Stage 5.
@@ -132,3 +127,34 @@ The dataset was restored after the browser checks, using `presentation_data.py r
 | DEMO-002 to DEMO-005 | manual_review | `insufficient_feasible_scenarios` after the automatic regeneration, as `expected_outcomes.json` expects |
 
 DEMO-006 and DEMO-007 were not submitted. Live output varies between loads: this load produced two distinct feasible plans for DEMO-001, where the previous one produced three. Both satisfy the route, which needs at least two.
+
+## 8. Corrections after review
+
+**Responsive application shell** (`components/layout/Header.tsx`, `layout.module.css`)
+- **Collapsed rail (≤ 1100 px, or collapsed by the user):** only the logo mark is shown. The "NEXUS / Supply Chain Intelligence" text is hidden, so it no longer overflows. The opened mobile drawer shows the full wordmark again.
+- **User identity:**
+  - On desktop, the name and role stay on one line each, ellipsised at 200 px.
+  - At ≤ 1100 px only the avatar and chevron show; the full name and role are in the tooltip and the menu.
+- **Attention badge:** it never wraps (`white-space: nowrap`, `flex: none`). On phones it shows the bell and the count only; the accessible label still reads "N cases need your attention".
+- **Header context:** the product name and divider are hidden at ≤ 900 px. The page title truncates with an ellipsis on phones.
+- **Approvals rows** (Stage 4 page) wrap on phones instead of squeezing the case text into a narrow column.
+- **Checked layouts:**
+  - desktop 1440 px;
+  - tablet 768 px: rail, header, Approvals, case list, case workspace;
+  - mobile 375 px: header, navigation drawer, Approvals, case workspace, scenario matrix, manual review.
+  
+  The page has no horizontal overflow (`scrollWidth` equals the viewport width).
+
+**Risk score: verified against the backend.** The two values in the earlier report belong to **different scenarios**, so there was no calculation discrepancy:
+- `1.6667` was the third scenario of the test case CASE-UI-001, which was deleted by the dataset reset.
+- `1.63` was DEMO-001's Rank 1 scenario after the reload. Its raw API value is `risk_score = 1.625`; the Rank 2 scenario's is `1.6875`.
+
+The check did find a display problem: the backend rounds the score to 4 decimals (`scenario_calculator.py`, `round(weighted / total_qty, 4)`) and quotes that value in the comparison rationale ("risk 1.625"). The UI's 2-decimal rounding therefore made the Risk row (1.63) disagree with the rationale on the same screen. `formatRisk` now shows the stored value unchanged, dropping only trailing zeros: 1.625, 1.6875, 1.6667, 1.5. The backend calculation is untouched. A unit test (`lib/format.test.ts`) pins this behaviour with the observed values.
+
+**Retaken screenshots:**
+- `03-manager-decision` (now the DEMO-001 decision panel, view only, risk 1.625 / 1.6875);
+- `10-mobile-scenario-matrix`, `11-tablet-approvals`, `13-demo001-scenarios-restored` (1.625 / 1.6875).
+
+**New screenshots:** `14-mobile-manual-review`, `15-mobile-header-approvals`, `16-mobile-navigation-drawer`, `17-tablet-case-list`, `18-mobile-case-header`.
+
+Screenshots 01–02 and 04–08 (CASE-UI-001, desktop) are unaffected: the desktop shell looks the same, and the report's risk value 1.5 displays identically under both rules.
