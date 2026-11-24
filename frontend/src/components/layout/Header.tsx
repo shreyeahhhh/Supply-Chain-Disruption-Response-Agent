@@ -33,7 +33,7 @@ export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
   if (!user) return null;
   const switchAccount = () => { setOpen(false); signOut(); navigate("/identify"); };
   return (
-    <header className={s.header}>
+    <header className={cx(s.header, "nx-no-print")}>
       <Button variant="ghost" iconOnly icon={<Menu size={18} />} aria-label="Open navigation" className={s.menuButton}
               onClick={onOpenMenu} />
       <div className={s.headerContext}>

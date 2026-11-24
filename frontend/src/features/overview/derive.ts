@@ -4,7 +4,8 @@
  * selection, cost) is computed here, and nothing is invented: an empty input gives empty output.
  */
 import type { KnowledgeSource, RunHistory, RunSummary, WorkflowStatus } from "@/api/types";
-import { nodeLabel, OPEN_STATUSES, SEVERITY_META, STATUS_META, type Severity } from "@/lib/status";
+import { nodeLabel, OPEN_STATUSES, REVIEW_REASON_LABELS, SEVERITY_META, STATUS_META, type Severity } from "@/lib/status";
+import { OUTCOME_LABELS, TRIGGER_LABELS } from "@/features/workspace/labels";
 
 export type Period = "all" | "7d" | "30d";
 
@@ -92,12 +93,26 @@ export function knowledgeHealth(sources: KnowledgeSource[]): KnowledgeHealth {
 // ---- activity derived from run histories -------------------------------------------------------------------
 export type ActivityTone = "neutral" | "info" | "success" | "warning" | "danger" | "accent";
 
+export type ActivityCategory = "submission" | "transition" | "generation" | "validation" | "decision" | "review" | "error";
+
+export const ACTIVITY_CATEGORIES: Record<ActivityCategory, string> = {
+  submission: "Case submissions",
+  transition: "Workflow transitions",
+  generation: "Scenario generation",
+  validation: "Validation results",
+  decision: "Manager decisions",
+  review: "Manual review",
+  error: "Errors",
+};
+
 export interface ActivityItem {
   id: string;
   at: string;
   runId: string;
   caseId: string | null;
   kind: "submission" | "workflow" | "decision" | "consultation" | "error";
+  /** Finer grouping used by Activity History filters. */
+  category: ActivityCategory;
   title: string;
   detail?: string;
   actorId?: string;
@@ -118,12 +133,20 @@ function str(v: unknown): string | undefined {
   return typeof v === "string" ? v : undefined;
 }
 
-export function activityFromHistory(h: RunHistory): ActivityItem[] {
+const REVIEW_DECISIONS = new Set(["regenerate", "retry_retrieval", "close", "escalate"]);
+
+/**
+ * Activity items from one run's recorded history. The default set is the Overview's compact feed; ``detailed``
+ * adds every completed workflow node, each generation attempt, each manual review opened and every recorded
+ * error (Activity History). Only recorded values are used; nothing is inferred.
+ */
+export function activityFromHistory(h: RunHistory, opts: { detailed?: boolean } = {}): ActivityItem[] {
   const runId = h.run.run_id;
   const caseId = h.run.case_id;
+  const detailed = !!opts.detailed;
   const items: ActivityItem[] = [{
-    id: `${runId}:submitted`, at: h.run.created_at, runId, caseId, kind: "submission", title: "Disruption submitted",
-    actorId: h.run.submitted_by, tone: "neutral",
+    id: `${runId}:submitted`, at: h.run.created_at, runId, caseId, kind: "submission", category: "submission",
+    title: "Disruption submitted", actorId: h.run.submitted_by, tone: "neutral",
   }];
   for (const e of h.node_events) {
     const node = str(e.node) ?? "";
@@ -133,52 +156,94 @@ export function activityFromHistory(h: RunHistory): ActivityItem[] {
     const detail = (e.detail ?? {}) as Record<string, unknown>;
     const id = `${runId}:${String(e.step)}:${node}`;
     if (status === "interrupted") {
-      items.push({ id, at, runId, caseId, kind: "workflow", tone: "warning",
-        title: node === "manager_approval" ? "Paused for manager approval" : "Paused for manual review" });
+      items.push({ id, at, runId, caseId, kind: "workflow", category: node === "manager_approval" ? "transition" : "review",
+        tone: "warning", title: node === "manager_approval" ? "Paused for manager approval" : "Paused for manual review" });
     } else if (status === "failed" && node !== "signal_intake") { // intake rejections come from run errors below
-      items.push({ id, at, runId, caseId, kind: "error", tone: "danger", title: `${nodeLabel(node)} failed`,
+      items.push({ id, at, runId, caseId, kind: "error", category: "error", tone: "danger", title: `${nodeLabel(node)} failed`,
         detail: str(detail.error_code) });
     } else if (status === "succeeded") {
       if (route === "manual_review") {
-        items.push({ id, at, runId, caseId, kind: "workflow", tone: "danger", title: `${nodeLabel(node)} routed the case to manual review` });
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "danger",
+          title: `${nodeLabel(node)} routed the case to manual review` });
       } else if (node === "scenario_generation") {
-        items.push({ id, at, runId, caseId, kind: "workflow", tone: "info", title: "Scenarios generated",
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "generation", tone: "info", title: "Scenarios generated",
           detail: typeof detail.scenarios === "number" ? `${detail.scenarios} scenarios · attempt ${String(detail.attempt_in_budget ?? "")}` : undefined });
       } else if (node === "constraint_validation") {
-        const feasible = detail.feasible, total = detail.scenarios;
-        items.push({ id, at, runId, caseId, kind: "workflow", tone: route === "regenerate" ? "warning" : "info",
+        const feasible = detail.feasible, total = detail.scenarios, distinct = detail.distinct_feasible;
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "validation", tone: route === "regenerate" ? "warning" : "info",
           title: route === "regenerate" ? "Validation: fewer than two feasible scenarios, regenerating" : "Constraint validation completed",
-          detail: typeof feasible === "number" && typeof total === "number" ? `${feasible} of ${total} scenarios feasible` : undefined });
+          detail: typeof feasible === "number" && typeof total === "number"
+            ? `${feasible} of ${total} scenarios feasible${detailed && typeof distinct === "number" ? ` (${distinct} distinct)` : ""}`
+            : undefined });
       } else if (node === "risk_comparison") {
-        items.push({ id, at, runId, caseId, kind: "workflow", tone: "info", title: "Feasible scenarios compared" });
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "info", title: "Feasible scenarios compared" });
       } else if (node === "reporting") {
-        items.push({ id, at, runId, caseId, kind: "workflow", tone: "success", title: "Final report issued" });
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "success", title: "Final report issued" });
+      } else if (detailed && node === "signal_intake") {
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "neutral", title: "Signal validated and accepted" });
+      } else if (detailed && node === "supplier_context") {
+        const flags = Array.isArray(detail.data_flags) ? detail.data_flags.length : null;
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "neutral", title: "Supplier context assembled",
+          detail: flags === null ? undefined : flags ? `${flags} data flag(s)` : "no data flags" });
+      } else if (detailed && node === "policy_retrieval") {
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "neutral", title: "Approved evidence retrieved",
+          detail: typeof detail.overall === "string" ? `evidence ${detail.overall.replace(/_/g, " ")}` : undefined });
+      } else if (detailed && node === "manager_approval") {
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "neutral",
+          title: "Manager decision applied to the workflow", detail: route ? `route: ${route.replace(/_/g, " ")}` : undefined });
+      } else if (detailed && node === "manual_review") {
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "review", tone: "neutral", title: "Manual review outcome applied",
+          detail: route ? `route: ${route.replace(/_/g, " ")}` : undefined });
       }
+    }
+  }
+  if (detailed) {
+    for (const a of h.generation_attempts) {
+      const trigger = str(a.trigger) ?? "";
+      const outcome = str(a.outcome);
+      const tokens = typeof a.prompt_tokens === "number" && typeof a.completion_tokens === "number"
+        ? `${a.prompt_tokens.toLocaleString()} prompt / ${a.completion_tokens.toLocaleString()} completion tokens` : null;
+      items.push({ id: `${runId}:attempt:${String(a.budget_seq)}:${String(a.attempt_in_budget)}`, at: str(a.started_at) ?? h.run.created_at,
+        runId, caseId, kind: "workflow", category: "generation", tone: !outcome || outcome === "scenarios_generated" ? "info" : "warning",
+        title: `Generation attempt ${String(a.attempt_in_budget)} (budget ${String(a.budget_seq)})`,
+        detail: [TRIGGER_LABELS[trigger] ?? trigger.replace(/_/g, " "), outcome ? OUTCOME_LABELS[outcome] ?? outcome.replace(/_/g, " ") : null, tokens].filter(Boolean).join(" · ") });
+    }
+    for (const r of h.review_cases) {
+      const code = str(r.reason_code) ?? "";
+      items.push({ id: `${runId}:review:${String(r.review_seq)}`, at: str(r.opened_at) ?? h.run.updated_at, runId, caseId,
+        kind: "workflow", category: "review", tone: "danger", title: `Manual review ${String(r.review_seq)} opened`,
+        detail: REVIEW_REASON_LABELS[code] ?? code.replace(/_/g, " ") });
     }
   }
   for (const d of h.decisions) {
     const decision = str(d.decision) ?? "";
     items.push({ id: `${runId}:decision:${String(d.decision_seq)}`, at: str(d.decided_at) ?? h.run.updated_at, runId, caseId,
-      kind: "decision", title: DECISION_TITLES[decision] ?? "Decision recorded", detail: str(d.rationale),
+      kind: "decision", category: REVIEW_DECISIONS.has(decision) ? "review" : "decision",
+      title: DECISION_TITLES[decision] ?? "Decision recorded", detail: str(d.rationale),
       actorId: str(d.actor_id), tone: decision === "approve" ? "success" : decision === "reject" ? "danger" : "accent" });
   }
   for (const c of h.consultations) {
     items.push({ id: `${runId}:consult:${String(c.consulted_user_id)}:${String(c.review_seq)}`, at: str(c.consulted_at) ?? h.run.updated_at,
-      runId, caseId, kind: "consultation", title: "Domain expert consulted", detail: str(c.notes), actorId: str(c.recorded_by),
-      tone: "accent" });
+      runId, caseId, kind: "consultation", category: "review", title: "Domain expert consulted", detail: str(c.notes),
+      actorId: str(c.recorded_by), tone: "accent" });
   }
   for (const err of h.errors) {
-    if (str(err.node) === "signal_intake") {
+    const node = str(err.node) ?? "";
+    if (node === "signal_intake") {
       items.push({ id: `${runId}:error:${String(err.step)}`, at: str(err.created_at) ?? h.run.updated_at, runId, caseId,
-        kind: "error", title: "Signal rejected at intake", detail: str(err.error_code), tone: "danger" });
+        kind: "error", category: "error", title: "Signal rejected at intake", detail: str(err.error_code), tone: "danger" });
+    } else if (detailed) {
+      items.push({ id: `${runId}:error:${String(err.step)}:${node}`, at: str(err.created_at) ?? h.run.updated_at, runId, caseId,
+        kind: "error", category: "error", title: `${nodeLabel(node)} error`,
+        detail: [str(err.error_code), str(err.message)].filter(Boolean).join(": "), tone: "danger" });
     }
   }
   return items;
 }
 
-export function mergeActivity(histories: RunHistory[], limit = 8): ActivityItem[] {
+export function mergeActivity(histories: RunHistory[], limit = 8, opts: { detailed?: boolean } = {}): ActivityItem[] {
   const seen = new Set<string>();
-  return histories.flatMap(activityFromHistory)
+  return histories.flatMap((h) => activityFromHistory(h, opts))
     .filter((i) => (seen.has(i.id) ? false : (seen.add(i.id), true)))
     .sort((a, b) => b.at.localeCompare(a.at))
     .slice(0, limit);

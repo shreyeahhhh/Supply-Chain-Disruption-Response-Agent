@@ -10,3 +10,6 @@ export const VALIDITY_META: Record<string, { label: string; tone: Tone; text: st
   unapproved: { label: "Not approved", tone: "danger", text: "The document is not approved" },
   below_threshold: { label: "Below relevance threshold", tone: "neutral", text: "Retrieved, but not relevant enough to count as evidence" },
 };
+
+/** Labels for the backend's document types (models.enums.DocType). */
+export const DOC_TYPE_LABELS: Record<string, string> = { contract: "Contract", sop: "Standard operating procedure", supplier_policy: "Supplier policy" };

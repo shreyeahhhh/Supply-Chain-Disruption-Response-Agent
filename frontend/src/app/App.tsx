@@ -15,6 +15,9 @@ import { CaseListPage } from "@/features/cases/CaseListPage";
 import { NewDisruptionPage } from "@/features/cases/NewDisruptionPage";
 import { EvidenceProvider } from "@/features/evidence/EvidenceProvider";
 import { CaseWorkspacePage } from "@/features/workspace/CaseWorkspacePage";
+import { KnowledgePage } from "@/features/knowledge/KnowledgePage";
+import { AskPage } from "@/features/ask/AskPage";
+import { ActivityPage } from "@/features/activity/ActivityPage";
 import { NAV_ITEMS, type NavItem } from "./navigation";
 
 export function makeQueryClient() {
@@ -30,9 +33,10 @@ export function makeQueryClient() {
   });
 }
 
-/** Pages built in this stage; everything else renders an honest placeholder until its stage. */
+/** Every navigation page is built (Stage 5 completes the set); StagePage remains for any future placeholder. */
 const BUILT: Record<string, () => JSX.Element | null> = {
   system: SystemPage, overview: OverviewRoute, cases: CaseListPage, new: NewDisruptionPage, approvals: ApprovalsPage,
+  knowledge: KnowledgePage, ask: AskPage, activity: ActivityPage,
 };
 
 function pageFor(item: NavItem) {

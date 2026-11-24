@@ -80,3 +80,10 @@ code,
 .nx-tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* ---- Print: only the page content (used by the final report) ---------------------------------------------- */
+@media print {
+  .nx-no-print { display: none !important; }
+  body { background: #fff; }
+  main { padding: 0 !important; max-width: none !important; }
+}

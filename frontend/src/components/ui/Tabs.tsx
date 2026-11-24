@@ -22,9 +22,10 @@ export function Tabs({ tabs, active, onChange, label }: {
     const bar = list.current;
     const el = refs.current[tabs.findIndex((t) => t.key === active)];
     if (!bar || !el) return;
+    const margin = 16; // keep a little of the neighbouring tab visible so the bar reads as scrollable
     const left = el.offsetLeft - bar.offsetLeft;
-    if (left < bar.scrollLeft) bar.scrollLeft = left;
-    else if (left + el.offsetWidth > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = left + el.offsetWidth - bar.clientWidth;
+    if (left - margin < bar.scrollLeft) bar.scrollLeft = Math.max(0, left - margin);
+    else if (left + el.offsetWidth + margin > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = left + el.offsetWidth + margin - bar.clientWidth;
   }, [active, tabs]);
   const onKey = (e: KeyboardEvent, index: number) => {
     const delta = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;

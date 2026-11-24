@@ -137,3 +137,43 @@
   .rowHead { width: 104px; white-space: normal; }
   .matrix th, .matrix td { padding: var(--nx-space-2) var(--nx-space-3); }
 }
+
+/* ---- Final report document ------------------------------------------------------------------------------ */
+.reportCover { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--nx-space-4); padding: var(--nx-space-5); background: var(--nx-surface); border: 1px solid var(--nx-border); border-top: 3px solid var(--nx-success); border-radius: var(--nx-radius); }
+.reportEyebrow { font-size: var(--nx-fs-xs); font-weight: var(--nx-fw-semibold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--nx-teal-700); }
+.reportTitle { margin-top: 4px; font-size: var(--nx-fs-lg); }
+.reportMeta { margin-top: 4px; font-size: var(--nx-fs-sm); color: var(--nx-text-secondary); }
+.reportCoverActions { display: flex; flex-direction: column; align-items: flex-end; gap: var(--nx-space-2); flex: none; }
+.reportNote { margin-top: var(--nx-space-4); padding: var(--nx-space-3); border-radius: var(--nx-radius-sm); background: var(--nx-surface-sunken); font-size: var(--nx-fs-sm); color: var(--nx-text-secondary); }
+.reportFigures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--nx-space-3); margin-bottom: var(--nx-space-4); }
+.figure { padding: var(--nx-space-3); border: 1px solid var(--nx-border); border-radius: var(--nx-radius-sm); }
+.figureValue { margin: 2px 0; font-size: var(--nx-fs-lg); font-weight: var(--nx-fw-semibold); font-variant-numeric: tabular-nums; }
+.reportCaption { caption-side: top; padding: var(--nx-space-3) 0 var(--nx-space-2); text-align: left; font-size: var(--nx-fs-xs); font-weight: var(--nx-fw-semibold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--nx-text-secondary); }
+.reportSubhead { margin: var(--nx-space-4) 0 var(--nx-space-2); font-size: var(--nx-fs-xs); font-weight: var(--nx-fw-semibold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--nx-text-secondary); }
+.evidenceList { margin: 0; padding: 0; list-style: none; }
+.evidenceList li + li { border-top: 1px solid var(--nx-border); }
+.evidenceRow { display: flex; align-items: center; gap: var(--nx-space-3); width: 100%; padding: var(--nx-space-3) var(--nx-space-5); background: none; border: 0; text-align: left; color: var(--nx-text); cursor: pointer; }
+.evidenceRow:hover { background: var(--nx-surface-sunken); }
+.evidenceNo { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--nx-teal-100); color: var(--nx-teal-700); font-size: 11px; font-weight: var(--nx-fw-semibold); flex: none; }
+.evidenceMain { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.evidenceRef { font-family: var(--nx-font-mono); font-size: 11px; color: var(--nx-teal-700); white-space: nowrap; }
+.rationale { margin: 4px 0 0; padding: var(--nx-space-3) var(--nx-space-4); border-left: 3px solid var(--nx-teal-600); background: var(--nx-surface-sunken); border-radius: 0 var(--nx-radius-sm) var(--nx-radius-sm) 0; font-size: var(--nx-fs-sm); }
+.altList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--nx-space-2); font-size: var(--nx-fs-sm); }
+.altList li { display: flex; align-items: flex-start; gap: var(--nx-space-2); padding: var(--nx-space-2) var(--nx-space-3); border: 1px solid var(--nx-border); border-radius: var(--nx-radius-sm); }
+.altSelected { border-color: var(--nx-success) !important; background: var(--nx-success-bg); }
+
+@media (max-width: 900px) {
+  .reportFigures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reportCover { flex-direction: column; }
+  .reportCoverActions { align-items: flex-start; flex-direction: row; }
+}
+@media (max-width: 640px) {
+  .evidenceRow { flex-wrap: wrap; padding: var(--nx-space-3) var(--nx-space-4); }
+  .evidenceRef { display: none; }
+}
+@media print {
+  .report { gap: 12px; }
+  .reportGrid, .checkList { grid-template-columns: 1fr 1fr; }
+  .reportFigures { grid-template-columns: repeat(4, 1fr); }
+  .report section { break-inside: avoid; }
+}

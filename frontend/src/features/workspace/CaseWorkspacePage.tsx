@@ -35,7 +35,7 @@ export function CaseWorkspacePage() {
   }, [d, tab, canDecide]);
   const changeTab = (key: string) => { setTab(key); setParams({ tab: key }, { replace: true }); };
 
-  const back = <Link to="/cases" className={s.back}><ArrowLeft size={14} aria-hidden="true" /> Disruption cases</Link>;
+  const back = <Link to="/cases" className={`${s.back} nx-no-print`}><ArrowLeft size={14} aria-hidden="true" /> Disruption cases</Link>;
   if (data.detail.isLoading) return <>{back}<Panel><Skeleton height={28} width="40%" /><div style={{ height: 12 }} /><Skeleton height={160} /></Panel></>;
   if (data.detail.isError || !d) return <>{back}<Panel><ErrorState error={data.detail.error} title="This case could not be loaded" onRetry={() => void data.detail.refetch()} /></Panel></>;
 
@@ -72,7 +72,7 @@ export function CaseWorkspacePage() {
       </header>
 
       {pa && (
-        <div className={pa.kind === "manager_approval" ? s.bannerWarn : s.bannerDanger} role="status">
+        <div className={`${pa.kind === "manager_approval" ? s.bannerWarn : s.bannerDanger} nx-no-print`} role="status">
           <div>
             <strong>{pa.kind === "manager_approval" ? "Awaiting manager approval" : "In manual review"}</strong>
             <span> · {pa.kind === "manager_approval"
@@ -87,10 +87,10 @@ export function CaseWorkspacePage() {
         </div>
       )}
       {d.status === "in_progress" && d.current_node && (
-        <div className={s.bannerInfo} role="status">Workflow running · current stage: {nodeLabel(d.current_node)}</div>
+        <div className={`${s.bannerInfo} nx-no-print`} role="status">Workflow running · current stage: {nodeLabel(d.current_node)}</div>
       )}
 
-      <Tabs tabs={tabs} active={tab || "overview"} onChange={changeTab} label="Case sections" />
+      <div className="nx-no-print"><Tabs tabs={tabs} active={tab || "overview"} onChange={changeTab} label="Case sections" /></div>
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className={s.panel}>
         {tab === "overview" && <OverviewTab detail={d} />}
         {tab === "workflow" && <WorkflowTab data={data} />}

@@ -18,7 +18,7 @@ export function Sidebar({ collapsed, onToggleCollapsed, mobileOpen, onNavigate }
   const pending = usePendingActions();
   const items = NAV_ITEMS.filter((item) => can(user?.role, item.capability));
   return (
-    <aside className={cx(s.sidebar, collapsed && s.collapsed, mobileOpen && s.sidebarOpen)} aria-label="Primary">
+    <aside className={cx(s.sidebar, collapsed && s.collapsed, mobileOpen && s.sidebarOpen, "nx-no-print")} aria-label="Primary">
       <div className={s.brand}>
         <NavLink to="/" aria-label="NEXUS overview" onClick={onNavigate}>
           <Wordmark inverse compact={collapsed} />

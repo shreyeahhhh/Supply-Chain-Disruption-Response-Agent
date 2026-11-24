@@ -9,7 +9,7 @@ import { BookOpen, ShieldCheck, Tag } from "lucide-react";
 import { knowledgeApi } from "@/api/endpoints";
 import { Badge, Drawer, ErrorState, KeyValue, Skeleton } from "@/components/ui";
 import { formatDate, humanize } from "@/lib/format";
-import { VALIDITY_META } from "./validity";
+import { VALIDITY_META, DOC_TYPE_LABELS } from "./validity";
 import s from "./evidence.module.css";
 
 export interface EvidenceContextInfo {
@@ -52,7 +52,7 @@ function EvidencePanel({ chunkId, info, onClose }: { chunkId: string; info: Evid
   const validity = c ? (VALIDITY_META[c.validity] ?? { label: humanize(c.validity), tone: "warning" as const, text: "" }) : null;
   return (
     <Drawer open title={c ? c.doc_name : "Evidence"} onClose={onClose}
-            subtitle={c ? <>{c.doc_id} · version {c.version} · {humanize(c.doc_type)}</> : chunkId}>
+            subtitle={c ? <>{c.doc_id} · version {c.version} · {DOC_TYPE_LABELS[c.doc_type] ?? humanize(c.doc_type)}</> : chunkId}>
       {q.isLoading && <div className={s.loading}><Skeleton height={18} /><Skeleton height={120} /><Skeleton height={80} /></div>}
       {q.isError && <ErrorState error={q.error} title="This passage could not be loaded" onRetry={() => void q.refetch()} />}
       {c && validity && (

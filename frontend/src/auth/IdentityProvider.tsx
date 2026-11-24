@@ -10,6 +10,8 @@ import { identityApi } from "@/api/endpoints";
 import type { Me } from "@/api/types";
 
 const STORAGE_KEY = "nexus.identity";
+export const RESTORE_RETRIES = 3;
+export const RESTORE_BACKOFF_MS = 500;
 
 type Status = "checking" | "signed_out" | "signed_in";
 
@@ -62,19 +64,31 @@ export function IdentityProvider({ children }: { children: ReactNode }) {
     const stored = sessionStorage.getItem(STORAGE_KEY);
     if (!stored) return;
     let cancelled = false;
-    identityApi.me(stored)
-      .then((me) => {
-        if (cancelled) return;
-        userRef.current = me;
-        setUser(me);
-        setStatus("signed_in");
-      })
-      .catch((error: unknown) => {
-        if (cancelled) return;
-        signOut(error instanceof ApiError && error.status === 401
-          ? "Your previous identity is no longer valid. Please select an identity again." : undefined);
-      });
-    return () => { cancelled = true; };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Only the backend's 401 means the identity is no longer valid. A transient failure (a request aborted by
+    // a page navigation or reload, the backend restarting, a 5xx) must not erase the stored selection.
+    const verify = (attempt: number) => {
+      identityApi.me(stored)
+        .then((me) => {
+          if (cancelled) return;
+          userRef.current = me;
+          setUser(me);
+          setStatus("signed_in");
+        })
+        .catch((error: unknown) => {
+          if (cancelled) return;
+          if (error instanceof ApiError && error.status === 401) {
+            signOut("Your previous identity is no longer valid. Please select an identity again.");
+          } else if (attempt < RESTORE_RETRIES) {
+            timer = setTimeout(() => verify(attempt + 1), RESTORE_BACKOFF_MS * 2 ** attempt);
+          } else {
+            setStatus("signed_out"); // the stored selection is kept, so a reload retries it
+            setNotice("The NEXUS backend could not be reached to confirm your identity. Check that it is running, then select an identity.");
+          }
+        });
+    };
+    verify(0);
+    return () => { cancelled = true; if (timer) clearTimeout(timer); };
   }, [signOut]);
 
   const value = useMemo(() => ({ status, user, notice, signIn, signOut }), [status, user, notice, signIn, signOut]);
