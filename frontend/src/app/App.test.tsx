@@ -58,11 +58,11 @@ describe("account selection", () => {
 
 describe("role-aware routing", () => {
   it.each([
-    ["U-ADM-01", ["System Health"], ["Approvals & Reviews", "New Disruption"]],
-    ["U-MGR-01", ["Approvals & Reviews", "New Disruption"], ["System Health"]],
-    ["U-BIZ-01", ["New Disruption"], ["Approvals & Reviews", "System Health"]],
-    ["U-EXP-01", [], ["Approvals & Reviews", "System Health", "New Disruption"]],
-    ["U-CMP-01", [], ["Approvals & Reviews", "System Health", "New Disruption"]],
+    ["U-ADM-01", ["System Health"], ["Decisions", "New Disruption"]],
+    ["U-MGR-01", ["Decisions", "New Disruption"], ["System Health"]],
+    ["U-BIZ-01", ["New Disruption"], ["Decisions", "System Health"]],
+    ["U-EXP-01", [], ["Decisions", "System Health", "New Disruption"]],
+    ["U-CMP-01", [], ["Decisions", "System Health", "New Disruption"]],
   ])("%s sees only permitted sidebar links", async (id, present, absent) => {
     sessionStorage.setItem("nexus.identity", id);
     mockBackend();
@@ -76,7 +76,7 @@ describe("role-aware routing", () => {
     sessionStorage.setItem("nexus.identity", "U-ADM-01");
     mockBackend();
     renderAt("/approvals");
-    expect(await screen.findByText("Approvals & Reviews is not available")).toBeInTheDocument();
+    expect(await screen.findByText("Decisions is not available")).toBeInTheDocument();
     expect(window.location.pathname).toBe("/");
     expect(screen.queryByText(/permission/i)).not.toBeInTheDocument();
   });

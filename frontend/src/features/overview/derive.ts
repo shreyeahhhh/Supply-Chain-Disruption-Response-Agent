@@ -252,3 +252,78 @@ export function mergeActivity(histories: RunHistory[], limit = 8, opts: { detail
 export function statusLabel(s: WorkflowStatus): string {
   return STATUS_META[s].label;
 }
+
+// ---- role dashboards ------------------------------------------------------------------------------------------------
+
+/** Statuses that wait for a Supply-Chain Manager. */
+export const DECISION_STATUSES: WorkflowStatus[] = ["awaiting_approval", "manual_review"];
+
+/**
+ * Urgency order for decisions: the earliest required delivery date first (cases without one last), then severity,
+ * then the oldest submission. Ordering only; it does not change or rank any plan.
+ */
+export function urgencyOrder(a: RunSummary, b: RunSummary): number {
+  const da = a.required_by_date ?? "9999-12-31";
+  const db = b.required_by_date ?? "9999-12-31";
+  if (da !== db) return da.localeCompare(db);
+  const sa = severityOrder(a.severity), sb = severityOrder(b.severity);
+  if (sa !== sb) return sa - sb;
+  return a.created_at.localeCompare(b.created_at);
+}
+
+function severityOrder(v: string | null | undefined): number {
+  return v && v in SEVERITY_META ? SEVERITY_META[v as Severity].order : 9;
+}
+
+/** Cases waiting for a manager, most urgent first. */
+export function decisionQueue(runs: RunSummary[]): RunSummary[] {
+  return runs.filter((r) => DECISION_STATUSES.includes(r.status)).sort(urgencyOrder);
+}
+
+function localDay(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** Whole days from today to an ISO date (negative when the date has passed). */
+export function daysUntil(isoDate: string, now: Date = new Date()): number {
+  return Math.round((Date.parse(`${isoDate}T00:00:00Z`) - Date.parse(`${localDay(now)}T00:00:00Z`)) / 86_400_000);
+}
+
+/** "in 14 days", "today", "2 days ago" for a required delivery date. */
+export function dueLabel(isoDate: string | null | undefined, now: Date = new Date()): string | null {
+  if (!isoDate) return null;
+  const d = daysUntil(isoDate, now);
+  if (d === 0) return "today";
+  if (d > 0) return `in ${d} ${d === 1 ? "day" : "days"}`;
+  return `${-d} ${d === -1 ? "day" : "days"} ago`;
+}
+
+export interface ConsultationItem { runId: string; caseId: string | null; at: string; recordedBy: string; notes: string; reviewSeq: number | null }
+
+/** Consultations actually recorded with this expert (consulted_user_id), newest first. Nothing else is inferred. */
+export function consultationsFor(histories: RunHistory[], userId: string): ConsultationItem[] {
+  const out: ConsultationItem[] = [];
+  for (const h of histories) {
+    for (const c of h.consultations) {
+      if (String(c.consulted_user_id) !== userId) continue;
+      out.push({ runId: h.run.run_id, caseId: h.run.case_id, at: String(c.consulted_at ?? ""), recordedBy: String(c.recorded_by ?? ""),
+        notes: String(c.notes ?? ""), reviewSeq: typeof c.review_seq === "number" ? c.review_seq : null });
+    }
+  }
+  return out.sort((a, b) => b.at.localeCompare(a.at));
+}
+
+export interface DecisionItem { runId: string; caseId: string | null; at: string; actorId: string; decision: string; rationale: string; kind: string }
+
+/** Recorded decisions (approvals and further-review actions), newest first; optionally only one person's. */
+export function recordedDecisions(histories: RunHistory[], actorId?: string): DecisionItem[] {
+  const out: DecisionItem[] = [];
+  for (const h of histories) {
+    for (const d of h.decisions) {
+      if (actorId && String(d.actor_id) !== actorId) continue;
+      out.push({ runId: h.run.run_id, caseId: h.run.case_id, at: String(d.decided_at ?? ""), actorId: String(d.actor_id ?? ""),
+        decision: String(d.decision ?? ""), rationale: String(d.rationale ?? ""), kind: String(d.kind ?? "") });
+    }
+  }
+  return out.sort((a, b) => b.at.localeCompare(a.at));
+}

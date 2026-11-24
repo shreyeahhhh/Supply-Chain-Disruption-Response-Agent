@@ -1,99 +1,158 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { render, screen, within } from "@testing-library/react";
 import { App, makeQueryClient } from "@/app/App";
-import { json, mockBackend, run } from "@/test/mockBackend";
+import { json, mockBackend, run, runDetail, type Call } from "@/test/mockBackend";
 
+const id = (n: number) => `a0000000-0000-4000-8000-00000000000${n}`;
 const RUNS = [
-  run({ run_id: "a0000000-0000-4000-8000-000000000001", case_id: "DEMO-001", status: "awaiting_approval", submitted_by: "U-BIZ-01" }),
-  run({ run_id: "a0000000-0000-4000-8000-000000000002", case_id: "DEMO-002", status: "manual_review", severity: "critical", submitted_by: "U-MGR-01" }),
-  run({ run_id: "a0000000-0000-4000-8000-000000000003", case_id: "DEMO-003", status: "completed", submitted_by: "U-BIZ-01" }),
-  run({ run_id: "a0000000-0000-4000-8000-000000000004", case_id: null, status: "failed", severity: null, affected_supplier_id: null,
-    affected_supplier_name: null, required_by_date: null, submitted_by: "U-BIZ-01" }),
+  run({ run_id: id(1), case_id: "DEMO-001", status: "awaiting_approval", submitted_by: "U-BIZ-01", required_by_date: "2026-12-15", severity: "high" }),
+  run({ run_id: id(2), case_id: "DEMO-002", status: "manual_review", submitted_by: "U-MGR-01", required_by_date: "2026-12-20", severity: "high" }),
+  run({ run_id: id(3), case_id: "DEMO-003", status: "manual_review", submitted_by: "U-BIZ-01", required_by_date: "2026-12-08", severity: "critical" }),
+  run({ run_id: id(4), case_id: "DEMO-004", status: "completed", submitted_by: "U-BIZ-01", required_by_date: "2026-12-10" }),
+  run({ run_id: id(5), case_id: null, status: "failed", severity: null, affected_supplier_id: null, affected_supplier_name: null, required_by_date: null, submitted_by: "U-CMP-02" }),
 ];
 
-function renderAs(userId: string, runs: unknown[] = RUNS, handler?: Parameters<typeof mockBackend>[0]) {
+const DETAILS: Record<string, Record<string, unknown>> = {
+  [id(1)]: { pending_action: { kind: "manager_approval", allowed_actions: ["approve"], feasible_scenario_ids: ["s1", "s2", "s3"] } },
+  [id(2)]: { pending_action: { kind: "manual_review", allowed_actions: ["close"], reason_code: "stale_source" } },
+  [id(3)]: { pending_action: { kind: "manual_review", allowed_actions: ["close"], reason_code: "insufficient_feasible_scenarios" } },
+  [id(4)]: { report_available: true, selected_scenario_id: "s1" },
+};
+
+const HISTORIES: Record<string, Record<string, unknown>> = {
+  [id(2)]: { consultations: [
+    { review_seq: 1, consulted_user_id: "U-EXP-01", recorded_by: "U-MGR-01", notes: "Policy v3 still applies to Caldera.", consulted_at: "2026-11-24T10:04:00Z" },
+    { review_seq: 1, consulted_user_id: "U-EXP-99", recorded_by: "U-MGR-01", notes: "Another expert's advice.", consulted_at: "2026-11-24T10:05:00Z" },
+  ] },
+  [id(4)]: { decisions: [{ decision_seq: 1, kind: "approval", decision: "approve", actor_id: "U-MGR-01", rationale: "Lowest cost, on time.", decided_at: "2026-11-23T09:20:00Z" }] },
+};
+
+function handler(c: Call) {
+  const m = c.path.match(/^\/runs\/([^/?]+)(\/history)?$/);
+  if (!m) return undefined;
+  const r = RUNS.find((x) => x.run_id === m[1]);
+  if (!r) return undefined;
+  if (m[2]) return json(200, { run: r, node_events: [], errors: [], generation_budgets: [], generation_attempts: [], decisions: [], review_cases: [], consultations: [], ...(HISTORIES[r.run_id] ?? {}) });
+  return json(200, runDetail({ ...r, ...(DETAILS[r.run_id] ?? {}) }));
+}
+
+function renderAs(userId: string, runs: unknown[] = RUNS, h: (c: Call) => ReturnType<typeof json> | undefined = handler) {
   sessionStorage.setItem("nexus.identity", userId);
-  mockBackend(handler, { runs });
+  mockBackend(h, { runs });
   window.history.pushState({}, "", "/");
   return render(<App queryClient={makeQueryClient()} />);
 }
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("Overview", () => {
-  it("manager KPIs, decision list and queue come from backend runs", async () => {
+describe("Supply-Chain Manager dashboard", () => {
+  it("leads with decisions, most urgent first (required delivery date, then severity)", async () => {
     renderAs("U-MGR-01");
-    expect(await screen.findByText(/2 cases need your decision/)).toBeInTheDocument();
-    const kpis = screen.getByRole("group", { name: "Operational summary" });
-    expect(within(kpis).getByRole("button", { name: /Awaiting manager approval\s*1/ })).toBeInTheDocument();
-    expect(within(kpis).getByRole("button", { name: /Needs further review\s*1/ })).toBeInTheDocument();
-    expect(within(kpis).getByRole("button", { name: /Completed\s*1/ })).toBeInTheDocument();
-    expect(screen.getByText("DEMO-001 · awaiting your approval")).toBeInTheDocument();
-    const table = screen.getByRole("table", { name: "Disruption cases" });
-    // decisions first: awaiting approval, then manual review, then failed, then completed
-    const ids = within(table).getAllByRole("row").slice(1).map((r) => r.textContent ?? "");
-    expect(ids[0]).toContain("DEMO-001");
-    expect(ids[1]).toContain("DEMO-002");
+    const hero = await screen.findByRole("region", { name: "Your next decision" });
+    expect(await within(hero).findByText("3 cases need your decision: 1 plan to approve and 2 further reviews.")).toBeInTheDocument();
+    expect(within(hero).getByRole("link", { name: /Open DEMO-003/ })).toHaveAttribute("href", `/cases/${id(3)}?tab=decision`);
+    const queue = screen.getByRole("list", { name: "Decision queue" });
+    const order = within(queue).getAllByRole("link").map((l) => l.textContent ?? "");
+    expect(order[0]).toContain("DEMO-003"); // 8 Dec
+    expect(order[1]).toContain("DEMO-001"); // 15 Dec
+    expect(order[2]).toContain("DEMO-002"); // 20 Dec
+    expect(await within(queue).findByText(/3 plans eligible for approval/)).toBeInTheDocument();
+    expect(await within(queue).findByText(/A supporting document is out of date/)).toBeInTheDocument();
   });
 
-  it("clicking a KPI filters the queue", async () => {
+  it("shows the manager's own recorded decisions", async () => {
     renderAs("U-MGR-01");
-    const user = userEvent.setup();
-    const kpis = await screen.findByRole("group", { name: "Operational summary" });
-    await user.click(await within(kpis).findByRole("button", { name: /Completed\s*1/ }));
-    const table = screen.getByRole("table", { name: "Disruption cases" });
-    await waitFor(() => expect(within(table).getAllByRole("row")).toHaveLength(2));
-    expect(within(table).getByText("DEMO-003")).toBeInTheDocument();
-    expect(within(kpis).getByRole("button", { name: /Completed\s*1/ })).toHaveAttribute("aria-pressed", "true");
+    expect(await screen.findByText(/Lowest cost, on time/)).toBeInTheDocument();
   });
+});
 
-  it("business users start with their own submissions", async () => {
+describe("Business User dashboard", () => {
+  it("shows only their own submissions and says nothing is needed from them", async () => {
     renderAs("U-BIZ-01");
-    expect(await screen.findByText(/You have submitted 3 disruptions; 1 still in the workflow/)).toBeInTheDocument();
-    const table = screen.getByRole("table", { name: "Disruption cases" });
-    expect(within(table).queryByText("DEMO-002")).not.toBeInTheDocument(); // submitted by the manager
-    expect(screen.getByRole("checkbox", { name: "My submissions" })).toBeChecked();
-    expect(screen.getByRole("link", { name: /New disruption/ })).toBeInTheDocument();
+    const hero = await screen.findByRole("region", { name: "What you need to do" });
+    expect(await within(hero).findByText("Nothing needs your action right now.")).toBeInTheDocument();
+    expect(within(hero).getByText(/2 with a Supply-Chain Manager, 1 with an approved plan/)).toBeInTheDocument();
+    expect(within(hero).getByRole("link", { name: /Report a disruption/ })).toHaveAttribute("href", "/cases/new");
+    const list = screen.getByText("Submitted by you").closest("section")!;
+    expect(within(list).queryByText("DEMO-002")).not.toBeInTheDocument(); // submitted by the manager
+    expect(await within(list).findByText(/Next: a Supply-Chain Manager chooses a plan/)).toBeInTheDocument();
+    expect(await within(list).findByText(/Plan approved · final report ready/)).toBeInTheDocument();
+    expect(screen.queryByRole("list", { name: "Decision queue" })).not.toBeInTheDocument();
   });
 
-  it("administrators see readiness, not decision actions", async () => {
-    renderAs("U-ADM-01");
-    expect(await screen.findByText(/All required services are ready/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Platform readiness\s*Ready/ })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /New disruption/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Review queue/ })).not.toBeInTheDocument();
+  it("asks them to act only when a report could not be processed", async () => {
+    renderAs("U-BIZ-01", [...RUNS, run({ run_id: id(6), case_id: null, status: "failed", submitted_by: "U-BIZ-01" })]);
+    expect(await screen.findByText("1 of your reports could not be processed.")).toBeInTheDocument();
   });
+});
 
-  it("domain experts see knowledge health with stale documents flagged", async () => {
+describe("Domain Expert dashboard", () => {
+  it("lists only consultations actually recorded with this expert and never claims incoming requests", async () => {
     renderAs("U-EXP-01");
-    const kpis = await screen.findByRole("group", { name: "Operational summary" });
-    expect(await within(kpis).findByRole("button", { name: /Needs further review\s*1/ })).toBeInTheDocument();
-    expect(await screen.findByText("SOP-DISR-001 v1 · not usable as evidence")).toBeInTheDocument();
+    const hero = await screen.findByRole("region", { name: "Your consultations" });
+    expect(await within(hero).findByText("1 consultation has been recorded with you.")).toBeInTheDocument();
+    expect(within(hero).getByText(/NEXUS does not send consultation requests or collect replies/)).toBeInTheDocument();
+    expect(screen.getByText(/Policy v3 still applies to Caldera/)).toBeInTheDocument();
+    expect(screen.queryByText(/Another expert's advice/)).not.toBeInTheDocument();
+    expect(within(hero).getByRole("link", { name: /Check documents/ })).toHaveAttribute("href", "/knowledge");
+    expect(await screen.findByText("Stale: review overdue")).toBeInTheDocument(); // SOP-DISR-001 from the backend sources
+    expect(screen.queryByRole("link", { name: /Report a disruption|Review and decide/ })).not.toBeInTheDocument();
   });
 
-  it("handles an empty dataset without inventing figures", async () => {
+  it("says plainly when nothing has been recorded", async () => {
+    renderAs("U-EXP-01", RUNS, (c) => (c.path.endsWith("/history") ? undefined : handler(c)));
+    expect(await screen.findByText("No consultation has been recorded with you yet.")).toBeInTheDocument();
+  });
+});
+
+describe("Compliance Reviewer dashboard", () => {
+  it("routes to recorded decisions, final reports and the audit trail, with no actions", async () => {
+    renderAs("U-CMP-01");
+    const hero = await screen.findByRole("region", { name: "Read-only audit access" });
+    expect(await within(hero).findByText("1 decision recorded · 1 plan approved.")).toBeInTheDocument();
+    expect(within(hero).getByRole("link", { name: /Open audit trail/ })).toHaveAttribute("href", "/activity");
+    expect(screen.getByText(/By Supply-Chain Manager A/)).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Open report" })).toHaveAttribute("href", `/cases/${id(4)}?tab=report`);
+    expect(screen.queryByRole("link", { name: /Report a disruption|Review and decide/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("Administrator dashboard", () => {
+  it("leads with platform readiness in plain words; technical values stay collapsed", async () => {
+    renderAs("U-ADM-01");
+    const hero = await screen.findByRole("region", { name: "Platform readiness" });
+    expect(await within(hero).findByText("All required services are ready.")).toBeInTheDocument();
+    expect(within(hero).getByRole("link", { name: /Open System Health/ })).toHaveAttribute("href", "/system");
+    expect(screen.getByText("Plan-drafting service")).toBeInTheDocument();
+    expect(screen.getByText("Technical details").closest("details")!.open).toBe(false);
+    expect(screen.queryByRole("list", { name: "Decision queue" })).not.toBeInTheDocument();
+  });
+});
+
+describe("dashboards differ by role", () => {
+  it.each([
+    ["U-BIZ-01", "What you need to do", /Report a disruption/],
+    ["U-MGR-01", "Your next decision", /Open DEMO-003/],
+    ["U-EXP-01", "Your consultations", /Check documents/],
+    ["U-CMP-01", "Read-only audit access", /Open audit trail/],
+    ["U-ADM-01", "Platform readiness", /Open System Health/],
+  ])("%s gets its own focus and primary action", async (user, heroLabel, primary) => {
+    renderAs(user);
+    const hero = await screen.findByRole("region", { name: heroLabel });
+    const first = await within(hero).findByRole("link", { name: primary });
+    expect(within(hero).getAllByRole("link")[0]).toBe(first); // the primary action comes first
+  });
+});
+
+describe("empty and error states", () => {
+  it("shows no invented figures for an empty dataset", async () => {
     renderAs("U-MGR-01", []);
-    expect(await screen.findByText("No disruption cases yet")).toBeInTheDocument();
-    expect(screen.getByText("No workflow activity yet")).toBeInTheDocument();
-    expect(screen.getByText("Distributions appear once cases exist.")).toBeInTheDocument();
-    expect(screen.getByText("No cases need your decision right now.", { exact: false })).toBeInTheDocument();
-    const kpis = screen.getByRole("group", { name: "Operational summary" });
-    expect(within(kpis).getAllByText("0")).toHaveLength(4);
+    expect(await screen.findByText("No decisions are waiting for you.")).toBeInTheDocument();
+    expect(screen.getByText("Nothing to decide")).toBeInTheDocument();
   });
 
   it("shows a retryable error when cases cannot be loaded", { timeout: 15000 }, async () => {
-    renderAs("U-MGR-01", [], (call) => (call.path.startsWith("/runs?limit") ? json(503, { error_code: "server_error", message: "database unavailable" }) : undefined));
-    // 5xx answers are retried twice with backoff before the error is shown
+    renderAs("U-BIZ-01", [], (call) => (call.path.startsWith("/runs?limit") ? json(503, { error_code: "server_error", message: "database unavailable" }) : undefined));
     expect(await screen.findByText("Cases could not be loaded", {}, { timeout: 9000 })).toBeInTheDocument();
-    expect(screen.getByText("database unavailable")).toBeInTheDocument();
-  });
-
-  it("opens the case summary from a queue row", async () => {
-    renderAs("U-MGR-01");
-    const user = userEvent.setup();
-    await user.click(await screen.findByRole("row", { name: "Open DEMO-002" }));
-    expect(await screen.findByRole("heading", { name: "DEMO-002" })).toBeInTheDocument();
-    expect(window.location.pathname).toBe("/cases/a0000000-0000-4000-8000-000000000002");
   });
 });

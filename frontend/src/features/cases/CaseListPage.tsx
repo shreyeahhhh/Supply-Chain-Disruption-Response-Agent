@@ -21,7 +21,7 @@ export function CaseListPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [filters, setFilters] = useState<QueueFilters>(() => ({
-    ...DEFAULT_FILTERS, status: (params.get("status") as QueueFilters["status"]) ?? "all",
+    ...DEFAULT_FILTERS, status: (params.get("status") as QueueFilters["status"]) ?? "all", mineOnly: params.get("mine") === "1",
   }));
   const q = useQuery({ queryKey: ["runs", "all"], queryFn: ({ signal }) => runsApi.list({ limit: 200 }, signal) });
   const runs = q.data ?? [];
@@ -82,7 +82,7 @@ export function CaseListPage() {
             <option value="all">Any time</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option>
           </select>
           <label className={o.toggle}>
-            <input type="checkbox" checked={filters.mineOnly} onChange={(e) => set({ mineOnly: e.target.checked })} /> Submitted by me
+            <input type="checkbox" checked={filters.mineOnly} onChange={(e) => set({ mineOnly: e.target.checked })} /> Submitted by you
           </label>
           {filtered && <button type="button" className={o.clear} onClick={() => setFilters(DEFAULT_FILTERS)}><X size={13} aria-hidden="true" /> Clear</button>}
           <span className={s.count}>{q.isSuccess ? `${rows.length} of ${runs.length}` : ""}</span>

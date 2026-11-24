@@ -1,74 +1,56 @@
-/** Approvals & Reviews (Supply-Chain Managers): runs awaiting a decision and runs in manual review, from GET /runs. */
+/**
+ * Decisions (Supply-Chain Managers): every case waiting for a manager in one list, most urgent first, with a
+ * filter for plan approvals and further reviews. Data: GET /runs plus GET /runs/{id} for the reason of each case.
+ */
+import { useState } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
-import { ArrowRight, ClipboardCheck, Inbox } from "lucide-react";
+import { ClipboardCheck } from "lucide-react";
 import { runsApi } from "@/api/endpoints";
-import type { RunSummary } from "@/api/types";
+import type { RunDetail } from "@/api/types";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Badge, EmptyState, ErrorState, Panel, Skeleton } from "@/components/ui";
-import { formatDate, formatRelative } from "@/lib/format";
-import { REVIEW_REASON_LABELS, severityMeta } from "@/lib/status";
+import { EmptyState, ErrorState, Panel, Skeleton } from "@/components/ui";
+import { cx } from "@/lib/cx";
+import { decisionQueue } from "@/features/overview/derive";
+import { DecisionQueue } from "./DecisionQueue";
 import s from "./approvals.module.css";
 
+type Filter = "all" | "awaiting_approval" | "manual_review";
+
 export function ApprovalsPage() {
-  const approvals = useQuery({ queryKey: ["runs", { status: "awaiting_approval" }], queryFn: ({ signal }) => runsApi.list({ status: "awaiting_approval", limit: 200 }, signal) });
-  const reviews = useQuery({ queryKey: ["runs", { status: "manual_review" }], queryFn: ({ signal }) => runsApi.list({ status: "manual_review", limit: 200 }, signal) });
-  const all = [...(approvals.data ?? []), ...(reviews.data ?? [])];
-  const details = useQueries({ queries: all.map((r) => ({
-    queryKey: ["case", r.run_id], queryFn: ({ signal }: { signal: AbortSignal }) => runsApi.get(r.run_id, signal), staleTime: 30_000,
+  const [filter, setFilter] = useState<Filter>("all");
+  const q = useQuery({ queryKey: ["runs", "all"], queryFn: ({ signal }) => runsApi.list({ limit: 200 }, signal), refetchInterval: 30_000 });
+  const queue = decisionQueue(q.data ?? []);
+  const detailQueries = useQueries({ queries: queue.map((r) => ({
+    queryKey: ["run", r.run_id, r.updated_at], queryFn: ({ signal }: { signal: AbortSignal }) => runsApi.get(r.run_id, signal), staleTime: 60_000,
   })) });
-  const detailOf = (id: string) => details.find((q) => q.data?.run_id === id)?.data;
+  const details = new Map<string, RunDetail>();
+  detailQueries.forEach((dq) => { if (dq.data) details.set(dq.data.run_id, dq.data); });
+  const counts = { all: queue.length, awaiting_approval: queue.filter((r) => r.status === "awaiting_approval").length,
+    manual_review: queue.filter((r) => r.status === "manual_review").length };
+  const shown = filter === "all" ? queue : queue.filter((r) => r.status === filter);
+  const chips: Array<[Filter, string]> = [["all", "All decisions"], ["awaiting_approval", "Approve a plan"], ["manual_review", "Further review"]];
 
   return (
     <>
-      <PageHeader eyebrow="Operations" title="Approvals & Reviews"
-                  description="Cases waiting for a Supply-Chain Manager: feasible scenarios to approve, and cases routed to manual review." />
-      <div className={s.grid}>
-        <Queue title="Awaiting approval" description="At least two distinct feasible scenarios, validated and ranked by the backend"
-               query={approvals} icon={<ClipboardCheck size={20} />} emptyText="No scenarios are waiting for approval."
-               meta={(r) => { const d = detailOf(r.run_id); return d ? `${d.feasible_scenario_ids.length} feasible scenarios` : null; }}
-               cta="Review and decide" />
-        <Queue title="Manual review" description="Cases the workflow could not complete on its own"
-               query={reviews} icon={<Inbox size={20} />} emptyText="No cases are in manual review."
-               meta={(r) => { const code = detailOf(r.run_id)?.pending_action?.reason_code; return code ? (REVIEW_REASON_LABELS[code] ?? code) : null; }}
-               cta="Resolve review" />
+      <PageHeader eyebrow="Operations" title="Decisions"
+                  description="Every case waiting for a Supply-Chain Manager, most urgent first: the earliest required delivery date, then severity." />
+      <div className={s.chips} role="group" aria-label="Decision type">
+        {chips.map(([k, label]) => (
+          <button key={k} type="button" className={cx(s.chip, filter === k && s.chipOn)} aria-pressed={filter === k} onClick={() => setFilter(k)}>
+            {label} <span className={s.chipCount}>{q.isSuccess ? counts[k] : "…"}</span>
+          </button>
+        ))}
       </div>
+      <Panel flush>
+        {q.isLoading && <div className={s.loading}>{[0, 1, 2].map((i) => <Skeleton key={i} height={56} />)}</div>}
+        {q.isError && <ErrorState error={q.error} title="Decisions could not be loaded" onRetry={() => void q.refetch()} />}
+        {q.isSuccess && shown.length === 0 && (
+          <EmptyState icon={<ClipboardCheck size={20} />} title={queue.length === 0 ? "No decisions are waiting for you" : "No decisions of this type"}>
+            {queue.length === 0 ? "New cases appear here when plans are ready for approval or a case needs further review." : null}
+          </EmptyState>
+        )}
+        {shown.length > 0 && <DecisionQueue runs={shown} details={details} loadingDetails={detailQueries.some((d) => d.isLoading)} label="Decisions waiting" />}
+      </Panel>
     </>
-  );
-}
-
-function Queue({ title, description, query, icon, emptyText, meta, cta }: {
-  title: string; description: string; icon: React.ReactNode; emptyText: string; cta: string;
-  query: { data?: RunSummary[]; isLoading: boolean; isError: boolean; error: unknown; refetch: () => unknown };
-  meta: (r: RunSummary) => string | null;
-}) {
-  const rows = query.data ?? [];
-  return (
-    <Panel flush title={title} description={description} actions={query.data ? <Badge tone="outline">{rows.length}</Badge> : undefined}>
-      {query.isLoading && <div className={s.loading}>{[0, 1].map((i) => <Skeleton key={i} height={56} />)}</div>}
-      {query.isError && <ErrorState error={query.error} onRetry={() => void query.refetch()} />}
-      {query.data && rows.length === 0 && <EmptyState icon={icon} title={emptyText} />}
-      {rows.length > 0 && (
-        <ul className={s.list}>
-          {rows.map((r) => {
-            const sev = severityMeta(r.severity);
-            const m = meta(r);
-            return (
-              <li key={r.run_id}>
-                <Link to={`/cases/${r.run_id}?tab=decision`} className={s.row}>
-                  <div className={s.main}>
-                    <div className={s.top}><span className={s.case}>{r.case_id}</span>{sev && <Badge tone={sev.tone}>{sev.label}</Badge>}</div>
-                    <div className={s.sub}>{(r.affected_supplier_name ?? "").replace(/\s*\(synthetic\)/i, "")} · required by {formatDate(r.required_by_date)}
-                      {m ? ` · ${m}` : ""}</div>
-                  </div>
-                  <span className={s.when}>{formatRelative(r.updated_at)}</span>
-                  <span className={s.cta}>{cta} <ArrowRight size={14} aria-hidden="true" /></span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </Panel>
   );
 }

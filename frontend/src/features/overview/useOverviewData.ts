@@ -1,7 +1,7 @@
 /**
  * Data for the Overview, from existing endpoints only:
  * - GET /runs (with the A4 case fields) for the queue, counts and breakdowns;
- * - GET /runs/{id} for runs that need action (pending decision kind, review reason, feasible count);
+ * - GET /runs/{id} for the runs a role dashboard shows (pending action, review reason, eligible count, report status);
  * - GET /runs/{id}/history for the most recent runs (activity feed; no /activity endpoint, per refinement 3);
  * - GET /knowledge/sources for knowledge health; GET /ready for administrators.
  */
@@ -30,9 +30,14 @@ export function useOverviewData(user: Me) {
     queryKey: ["identities"], queryFn: ({ signal }) => identityApi.identities(signal), retry: false, staleTime: 300_000,
   });
 
+  // Details (pending action, review reason, eligible-plan count, report_available) only for the runs a role's
+  // dashboard shows: decisions waiting, the Business User's own submissions, and approved plans (report status).
   const attention = runs.filter((r) => r.status === "awaiting_approval" || r.status === "manual_review").slice(0, DETAIL_LIMIT);
+  const mine = user.role === "business_user" ? runs.filter((r) => r.submitted_by === user.user_id).slice(0, DETAIL_LIMIT) : [];
+  const approved = user.role === "compliance_reviewer" ? runs.filter((r) => r.status === "completed").slice(0, DETAIL_LIMIT) : [];
+  const detailRuns = [...new Map([...attention, ...mine, ...approved].map((r) => [r.run_id, r])).values()];
   const detailQueries = useQueries({
-    queries: attention.map((r) => ({
+    queries: detailRuns.map((r) => ({
       queryKey: ["run", r.run_id, r.updated_at],
       queryFn: ({ signal }: { signal: AbortSignal }) => runsApi.get(r.run_id, signal),
       staleTime: 60_000,

@@ -296,3 +296,79 @@ Existing decision tests were updated to the new labels. Their behavioural assert
 The verification servers were stopped afterwards. The presentation data still has five official runs, with DEMO-001 awaiting approval and 0 decisions.
 
 Screenshots are in `docs/screenshots/ux/r3/`.
+
+## R4. Role dashboards and the Decisions page
+
+### Design
+
+Each role now has its own dashboard (`features/overview/OverviewPage.tsx`, rewritten). They differ in **what comes first, the primary action and the panels shown**, not only in headings. They share one "hero" pattern: a single sentence on what to know or do now, one explanation, one primary action.
+
+| Role | Page title | Hero (first thing seen) | Primary action | Main panel | Supporting panels | Left out |
+|---|---|---|---|---|---|---|
+| Business User | Your disruption reports | "Nothing needs your action right now." (or, only when one of their reports failed, "N of your reports could not be processed.") plus their reports by status | **Report a disruption** | **Submitted by you**: their own cases with what happens next ("Next: a Supply-Chain Manager chooses a plan", "Plan approved · final report ready") | Recent updates on their reports | Decision queue, distributions, knowledge and system data |
+| Supply-Chain Manager | Decisions waiting for you | "5 cases need your decision: 1 plan to approve and 4 further reviews." plus the most urgent case and its days remaining | **Open DEMO-003** (most urgent, straight to its decision tab) | **Decision queue**, most urgent first | Your recent decisions (with reasons); cases still being analysed | Distributions, system data |
+| Domain Expert | Your consultations and documents | "N consultations have been recorded with you" / "No consultation has been recorded with you yet." plus "NEXUS does not send consultation requests or collect replies." | **Check documents** | **Consultations recorded with you** (only `consulted_user_id` = this expert), with who recorded them, when, the notes and the case's current status | Document library health; cases under further review (read-only) | Submission and decision actions |
+| Compliance Reviewer | Audit overview | "N decisions recorded · N plans approved." plus "You can inspect everything; you cannot change anything." | **Open audit trail** | **Recorded decisions**: decision, case, who, when, reason | Final reports (**Open report** only when the backend reports it available); cases by status | Every action button |
+| Administrator | Platform status | "All required services are ready." (or how many need attention) plus case counts | **Open System Health** | **Services** in plain words, each saying what it does; raw values under **Technical details** | Document library; cases by status; reports that could not be processed | Decision prompts |
+
+**Urgency** (shared by the manager dashboard and the Decisions page, `derive.urgencyOrder`):
+- **Order:** the earliest required delivery date first, then severity, then the oldest submission.
+- **Each row shows** "Required 08 Dec 2026 · in 14 days", highlighted when 7 days or fewer remain.
+- **It only orders cases;** it never ranks plans.
+
+**Decisions page** (was "Approvals & Reviews"; the navigation label is now **Decisions**):
+- One list of every waiting case, most urgent first, numbered.
+- Chips to filter **All decisions / Approve a plan / Further review**, with counts.
+- Each row shows the decision type, severity, the backend reason ("2 plans eligible for approval", "Fewer than two response plans are eligible for approval"), the required date and days remaining, and **Review and decide** / **Resolve review**.
+
+### Data truthfulness (corrections 4, 6, 7)
+
+- **"Submitted by you"** filters on the recorded `submitted_by`. The case list gained `?mine=1`, and its checkbox reads "Submitted by you".
+- **Domain Expert consultations** come only from recorded consultations whose `consulted_user_id` is this user. Another expert's consultation is not shown (tested). The empty state says only recorded consultations appear.
+- **Counts** are counts of returned records:
+  - decisions and consultations come from the history of the 20 most recently updated cases, and the panels say so;
+  - "Final report ready" appears only when a run's `report_available` is true.
+- **Details are fetched only for runs a dashboard shows:** waiting decisions, the Business User's own runs, and approved plans for the Compliance Reviewer.
+
+### Tests
+
+| Suite | Result |
+|---|---|
+| Frontend (`vitest`) | **132 passed** (19 files) |
+| `tsc -b` / `npm run build` / `npm audit --omit=dev` | clean / built / 0 vulnerabilities |
+| Backend offline (`pytest`) | **872 passed**, 45 deselected (backend unchanged) |
+
+The Overview tests were rewritten per role, and the Decisions test was replaced:
+- **Manager:**
+  - urgency order (8 Dec, 15 Dec, 20 Dec);
+  - the hero sentence and the most-urgent link to the decision tab;
+  - backend reasons;
+  - their own recorded decisions.
+- **Business User:**
+  - only their submissions;
+  - "Nothing needs your action";
+  - next-step lines including "final report ready";
+  - the failed-report prompt.
+- **Domain Expert:**
+  - only their own consultation (another expert's is excluded);
+  - "does not send consultation requests";
+  - stale document flagged;
+  - no action links;
+  - an honest empty state.
+- **Compliance Reviewer:** decision and report counts, the audit-trail link, recorded decisions with the actor, **Open report** only when available, no actions.
+- **Administrator:** readiness, plain service names, technical details collapsed, no decision queue.
+- **"Dashboards differ by role":** each role's hero and first (primary) link are different.
+- **Empty and error states.**
+- **Decisions page:** urgency ordering (same date, so critical first), the backend reasons, and the type filter.
+- **Navigation tests:** updated for the "Decisions" label.
+
+### Browser verification (presentation stack, view-only)
+
+- All five dashboards at 1440 px, the Decisions page, the manager dashboard at 768 px, and the Business User dashboard at 375 px.
+- **Fixed during the checks:**
+  - the hero now stacks below 1100 px;
+  - case-list text now wraps on phones;
+  - status-bar labels are no longer truncated.
+- The presentation data is unchanged: five official runs, DEMO-001 awaiting approval.
+
+Screenshots are in `docs/screenshots/ux/r4/`.

@@ -59,19 +59,26 @@ describe("Disruption cases list", () => {
   });
 });
 
-describe("Approvals & Reviews", () => {
-  it("shows the two backend queues with feasible counts and review reasons", async () => {
+describe("Decisions page", () => {
+  it("lists every waiting case in one list, most urgent first, with the backend reason, and filters by type", async () => {
     renderAt("/approvals", "U-MGR-01", (c) => {
-      if (c.path === `/runs/${id(1)}`) return json(200, runDetail({ ...(RUNS[0] as object), feasible_scenario_ids: ["S1", "S2", "S3"] }));
+      if (c.path === `/runs/${id(1)}`) return json(200, runDetail({ ...(RUNS[0] as object),
+        pending_action: { kind: "manager_approval", allowed_actions: ["approve"], feasible_scenario_ids: ["S1", "S2", "S3"] } }));
       if (c.path === `/runs/${id(2)}`) return json(200, runDetail({ ...(RUNS[1] as object),
         pending_action: { kind: "manual_review", allowed_actions: ["close"], reason_code: "stale_source" } }));
       return undefined;
     });
-    expect(await screen.findByText(/3 feasible scenarios/)).toBeInTheDocument();
-    expect(await screen.findByText(/A supporting document is out of date/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /DEMO-001/ })).toHaveAttribute("href", `/cases/${id(1)}?tab=decision`);
-    expect(screen.getByRole("link", { name: /DEMO-002/ })).toHaveAttribute("href", `/cases/${id(2)}?tab=decision`);
+    const list = await screen.findByRole("list", { name: "Decisions waiting" });
+    expect(await within(list).findByText(/3 plans eligible for approval/)).toBeInTheDocument();
+    expect(await within(list).findByText(/A supporting document is out of date/)).toBeInTheDocument();
+    const rows = within(list).getAllByRole("link");
+    // same required delivery date: the critical case comes first
+    expect(rows[0]).toHaveTextContent("DEMO-002");
+    expect(rows[0]).toHaveAttribute("href", `/cases/${id(2)}?tab=decision`);
+    expect(rows[1]).toHaveTextContent("DEMO-001");
     expect(screen.queryByText("DEMO-003")).not.toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole("button", { name: /Approve a plan 1/ }));
+    expect(within(screen.getByRole("list", { name: "Decisions waiting" })).getAllByRole("link")).toHaveLength(1);
   });
 
   it("is limited to Supply-Chain Managers", async () => {

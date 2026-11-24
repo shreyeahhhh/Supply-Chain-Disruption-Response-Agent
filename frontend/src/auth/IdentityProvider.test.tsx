@@ -22,7 +22,7 @@ afterEach(() => { vi.unstubAllGlobals(); sessionStorage.clear(); });
 describe("identity restore", () => {
   it("keeps the selection through a transient failure (e.g. a request aborted by navigation) and retries", async () => {
     start((n) => (n === 0 ? "network" : json(200, { ...IDENTITIES[0], active: true })));
-    expect(await screen.findByText("Supply-Chain Manager A", {}, { timeout: 4000 })).toBeInTheDocument();
+    expect((await screen.findAllByText("Supply-Chain Manager A", {}, { timeout: 4000 })).length).toBeGreaterThan(0);
     expect(sessionStorage.getItem("nexus.identity")).toBe("U-MGR-01");
   });
 
