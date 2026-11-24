@@ -1,0 +1,43 @@
+.loading { display: flex; flex-direction: column; gap: var(--nx-space-3); }
+.panel { display: flex; flex-direction: column; gap: var(--nx-space-5); }
+.status { display: flex; flex-wrap: wrap; gap: var(--nx-space-2); }
+.validityText { margin-top: calc(var(--nx-space-3) * -1); font-size: var(--nx-fs-sm); color: var(--nx-text-secondary); }
+.heading { display: flex; align-items: center; gap: var(--nx-space-2); margin-bottom: var(--nx-space-2); font-size: var(--nx-fs-sm); font-weight: var(--nx-fw-semibold); }
+.page { font-weight: var(--nx-fw-regular); color: var(--nx-text-secondary); }
+.passage {
+  margin: 0;
+  padding: var(--nx-space-4);
+  background: var(--nx-bg);
+  border: 1px solid var(--nx-border);
+  border-left: 3px solid var(--nx-teal-600);
+  border-radius: var(--nx-radius-sm);
+  font-size: var(--nx-fs-base);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.usedFor { margin-top: var(--nx-space-2); font-size: var(--nx-fs-xs); color: var(--nx-text-secondary); }
+.tags { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--nx-space-2); }
+.tags li { display: flex; flex-direction: column; padding: var(--nx-space-2) var(--nx-space-3); border: 1px solid var(--nx-border); border-radius: var(--nx-radius-sm); }
+.tagName { font-size: var(--nx-fs-sm); font-weight: var(--nx-fw-medium); }
+.tagScope { font-size: var(--nx-fs-xs); color: var(--nx-text-secondary); }
+.note { display: flex; align-items: center; gap: 4px; margin-top: var(--nx-space-2); font-size: var(--nx-fs-xs); color: var(--nx-text-muted); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  background: var(--nx-surface);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-sm);
+  color: var(--nx-teal-700);
+  font-size: var(--nx-fs-xs);
+  font-weight: var(--nx-fw-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--nx-duration) var(--nx-ease), background var(--nx-duration) var(--nx-ease);
+}
+.chip:hover { border-color: var(--nx-teal-600); background: var(--nx-teal-50); }
+.chipOk { border-color: #cfe5d8; }
+.chipFail { border-color: #efc9c4; color: var(--nx-danger); }

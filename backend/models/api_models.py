@@ -137,6 +137,8 @@ class RunDetail(RunSummary):
     error: dict[str, Any] | None
     report_available: bool
     config: dict[str, Any]
+    # A5 (docs/frontend_api_additions.md): the Supplier Context node's stored output; null before that node ran
+    supplier_context: dict[str, Any] | None = None
 
 
 class KnowledgeSourceView(BaseModel):

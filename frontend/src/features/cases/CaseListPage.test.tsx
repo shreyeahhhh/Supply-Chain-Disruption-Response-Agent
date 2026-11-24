@@ -1,0 +1,81 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { App, makeQueryClient } from "@/app/App";
+import { json, mockBackend, run, runDetail } from "@/test/mockBackend";
+
+const id = (n: number) => `d0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const RUNS = [
+  run({ run_id: id(1), case_id: "DEMO-001", status: "awaiting_approval", submitted_by: "U-BIZ-01" }),
+  run({ run_id: id(2), case_id: "DEMO-002", status: "manual_review", severity: "critical", affected_supplier_id: "SUP-BOREAL",
+    affected_supplier_name: "Boreal Flow (synthetic)", submitted_by: "U-MGR-01" }),
+  run({ run_id: id(3), case_id: "DEMO-003", status: "completed", severity: "medium", submitted_by: "U-BIZ-01" }),
+  // 13 more completed cases so the list paginates at 12 per page
+  ...Array.from({ length: 13 }, (_, i) => run({ run_id: id(10 + i), case_id: `HIST-${String(i + 1).padStart(2, "0")}`, status: "completed", submitted_by: "U-BIZ-01" })),
+];
+
+function renderAt(path: string, userId = "U-MGR-01", handler?: Parameters<typeof mockBackend>[0]) {
+  sessionStorage.setItem("nexus.identity", userId);
+  const backend = mockBackend(handler, { runs: RUNS });
+  window.history.pushState({}, "", path);
+  render(<App queryClient={makeQueryClient()} />);
+  return backend;
+}
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("Disruption cases list", () => {
+  it("lists backend runs, paginates and filters by search, status and severity", async () => {
+    renderAt("/cases");
+    const user = userEvent.setup();
+    expect(await screen.findByText("16 of 16")).toBeInTheDocument();
+    const table = screen.getByRole("table");
+    expect(within(table).getAllByRole("row")).toHaveLength(13); // header + 12 per page
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    await waitFor(() => expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(5));
+
+    await user.type(screen.getByRole("searchbox", { name: "Search cases" }), "boreal");
+    expect(await screen.findByText("1 of 16")).toBeInTheDocument();
+    expect(within(screen.getByRole("table")).getByText("DEMO-002")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+
+    await user.selectOptions(screen.getByRole("combobox", { name: "Status" }), "open");
+    expect(await screen.findByText("2 of 16")).toBeInTheDocument();
+    await user.selectOptions(screen.getByRole("combobox", { name: "Severity" }), "critical");
+    expect(await screen.findByText("1 of 16")).toBeInTheDocument();
+  });
+
+  it("opens the case workspace from a row", async () => {
+    renderAt("/cases", "U-MGR-01", (c) => c.path === `/runs/${id(2)}` ? json(200, runDetail(RUNS[1] as Record<string, unknown>)) : undefined);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("row", { name: "Open DEMO-002" }));
+    expect(await screen.findByRole("heading", { name: "DEMO-002" })).toBeInTheDocument();
+  });
+
+  it("only submitters see the New disruption action", async () => {
+    renderAt("/cases", "U-CMP-01");
+    await screen.findByRole("table");
+    expect(screen.queryByRole("link", { name: /New disruption/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("Approvals & Reviews", () => {
+  it("shows the two backend queues with feasible counts and review reasons", async () => {
+    renderAt("/approvals", "U-MGR-01", (c) => {
+      if (c.path === `/runs/${id(1)}`) return json(200, runDetail({ ...(RUNS[0] as object), feasible_scenario_ids: ["S1", "S2", "S3"] }));
+      if (c.path === `/runs/${id(2)}`) return json(200, runDetail({ ...(RUNS[1] as object),
+        pending_action: { kind: "manual_review", allowed_actions: ["close"], reason_code: "stale_source" } }));
+      return undefined;
+    });
+    expect(await screen.findByText(/3 feasible scenarios/)).toBeInTheDocument();
+    expect(await screen.findByText(/Stale source document/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /DEMO-001/ })).toHaveAttribute("href", `/cases/${id(1)}?tab=decision`);
+    expect(screen.getByRole("link", { name: /DEMO-002/ })).toHaveAttribute("href", `/cases/${id(2)}?tab=decision`);
+    expect(screen.queryByText("DEMO-003")).not.toBeInTheDocument();
+  });
+
+  it("is limited to Supply-Chain Managers", async () => {
+    renderAt("/approvals", "U-BIZ-01");
+    expect(await screen.findByText(/not available|permission|access/i)).toBeInTheDocument();
+  });
+});

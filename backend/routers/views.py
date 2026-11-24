@@ -95,6 +95,7 @@ def run_detail(runner: WorkflowRunner, repos: Repositories, run_id: str) -> RunD
                                       "node": error.get("node")},
         report_available=report_available,
         config=run.config,
+        supplier_context=v.get("supplier_context") or None,
     )
 
 

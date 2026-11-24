@@ -62,9 +62,47 @@ Rules that apply to all entries:
 
 ---
 
-## Planned for later stages (documented in full before implementation)
+## A3. `GET /reference` (Stage 4): master data for the New Disruption form and the case workspace
 
-- **A3 `GET /reference`** (Stage 4): suppliers, items and logistics options for the New Disruption form.
-- **A5 `supplier_context` in `GET /runs/{id}`** (Stage 4): already in graph state; currently not exposed.
-- **A6 `GET /knowledge/chunks/{chunk_id}`** (Stage 4): cited passage text and metadata for the evidence viewer.
-- **Not planned:** `GET /activity`. Per refinement 3, the activity feed is built from existing run histories.
+**Gap.** The New Disruption form must offer the affected supplier and item from the master data, so a user cannot type an unknown id that Signal Intake would reject. The workspace must also show supplier and logistics context. No endpoint exposes master data today.
+
+**Contract.**
+- A new endpoint for any active role. It returns `{suppliers: [...], inventory_items: [...], logistics_options: [...]}` exactly as stored in SQLite (imported by T8): supplier id, name, allowlist status, lead time, capacity, unit price in cents, risk rating and contract reference; item stock, reorder level and demand; option route, mode, cost in cents, transit days and risk rating.
+- Read-only, nothing computed. No other endpoint changes.
+
+**Regression protection.**
+- New tests: 200 for every role, 401 without an identity, the content equals the seeded master data, and nothing is written.
+- The route inventory test is extended by exactly this path.
+
+## A5. `supplier_context` in `GET /runs/{id}` (Stage 4)
+
+**Gap.** The workspace's Case overview must show the supplier, inventory and logistics context that the Supplier Context node assembled for this run, including the affected supplier's remaining capacity from the signal (A14) and the available on-hand stock (A11). It is already in graph state but not exposed.
+
+**Contract.**
+- `RunDetail` gains one optional field, `supplier_context` (an object or `null`), copied from graph state. It is `null` for a run rejected before Supplier Context.
+- No other field changes. Values are the node's stored output, nothing recomputed.
+
+**Regression protection.**
+- New tests: present for an official case and equal to the stored state; `null` for an intake rejection.
+- The existing run-detail tests still pass unchanged.
+
+## A6. `GET /knowledge/chunks/{chunk_id}` (Stage 4): cited passage for the evidence viewer
+
+**Gap.** Evidence lists and Q&A citations carry chunk ids and metadata but not the passage text. The evidence viewer must show the actual cited passage, with document, version, section, page and validity, and must never fabricate missing information.
+
+**Contract.**
+- A new endpoint for any active role, with an optional `as_of` (date, default today). It returns:
+  - from the stored chunk: `chunk_id`, `doc_id`, `version`, `doc_name`, `doc_type`, `approval_status`, `page`, `section_id`, `text`, `index_build_id`, `char_start` and `char_end`;
+  - `tags` with their scopes (from `chunk_tags`);
+  - `section_heading` (from the approved manifest; `null` if not listed there);
+  - `validity` on `as_of` (the same T5 `document_validity` rule as `GET /knowledge/sources`);
+  - `in_active_index`.
+- Unknown chunk id gives 404. Read-only. The passage text is the indexed text, unmodified.
+
+**Regression protection.**
+- New tests: a cited chunk from a real run returns the indexed text and metadata; validity changes with `as_of` (the SOP is stale on 2027-04-05); 404 for an unknown id; 401 without an identity; nothing is written.
+- The route inventory is extended by exactly this path.
+
+## Not planned
+
+- `GET /activity`. Per refinement 3, the activity feed is built from existing run histories.

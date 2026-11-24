@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { cx } from "@/lib/cx";
 import s from "./ui.module.css";
 
@@ -58,6 +58,23 @@ export function SelectField({ label, hint, error, required, className, children,
       >
         {children}
       </select>
+    </Shell>
+  );
+}
+
+export function TextAreaField({ label, hint, error, required, className, ...rest }:
+  FieldShellProps & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const id = useId();
+  return (
+    <Shell id={id} label={label} hint={hint} error={error} required={required}>
+      <textarea
+        id={id}
+        className={cx(s.control, error && s.controlInvalid, className)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
+        required={required}
+        {...rest}
+      />
     </Shell>
   );
 }

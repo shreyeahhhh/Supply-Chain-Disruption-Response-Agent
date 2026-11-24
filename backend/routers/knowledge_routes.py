@@ -29,6 +29,17 @@ def _today() -> date:
     return datetime.now(timezone.utc).date()
 
 
+def _manifest_docs(request: Request) -> dict[tuple[str, int], object]:
+    out: dict[tuple[str, int], object] = {}
+    for path in request.app.state.knowledge_manifests:
+        try:
+            for d in load_manifest(path).documents:
+                out[(d.doc_id, d.version)] = d
+        except Exception:  # an unreadable manifest only removes headings/expiry; never fails the request
+            logger.warning("knowledge manifest unreadable: %s", path.name)
+    return out
+
+
 def _expiry_dates(request: Request) -> dict[tuple[str, int], date | None]:
     out: dict[tuple[str, int], date | None] = {}
     for path in request.app.state.knowledge_manifests:
@@ -86,3 +97,36 @@ def ask(request: Request, body: QuestionRequest, user: User = Depends(require_ro
     logger.info("document Q&A by %s: status=%s llm_called=%s citations=%d", user.user_id, answer.status,
                 answer.llm_called, len(answer.citations))  # never the question text or the key
     return QuestionResponse(**answer.to_dict())
+
+
+@router.get("/chunks/{chunk_id}", responses={**ERRORS, 404: {"model": ErrorResponse}},
+            summary="A cited passage: indexed text, document, version, section, page, tags and validity (A6)")
+def chunk_detail(request: Request, chunk_id: str, as_of: date | None = Query(default=None),
+                 _: User = Depends(require_roles(ALL_ROLES))) -> dict:
+    repos = request.app.state.repos
+    chunk = repos.knowledge.get_chunks([chunk_id]).get(chunk_id)
+    if chunk is None:
+        raise ApiError(404, "not_found", "unknown chunk")
+    source = repos.knowledge.get_policy_source(chunk.doc_id, chunk.version)
+    latest = {s.doc_id: s.version for s in repos.knowledge.list_approved_policy_sources(latest_only=True)}
+    manifest_doc = _manifest_docs(request).get((chunk.doc_id, chunk.version))
+    heading = next((sec.heading for sec in getattr(manifest_doc, "sections", ()) if sec.section_id == chunk.section_id),
+                   None)
+    expiry = getattr(manifest_doc, "expiry_date", None)
+    as_of = as_of or _today()
+    validity = document_validity(approval_status=source.approval_status,
+                                 newer_approved_version_exists=latest.get(source.doc_id, 0) > source.version,
+                                 effective_date=source.effective_date, review_due_date=source.review_due_date,
+                                 expiry_date=expiry, as_of=as_of)
+    build = repos.knowledge.get_active_index_build()
+    return {"chunk_id": chunk.chunk_id, "doc_id": chunk.doc_id, "version": chunk.version, "doc_name": source.name,
+            "doc_type": source.doc_type.value, "approval_status": source.approval_status.value,
+            "approved_by": source.approved_by, "effective_date": source.effective_date.isoformat(),
+            "review_due_date": source.review_due_date.isoformat(),
+            "expiry_date": None if expiry is None else expiry.isoformat(),
+            "page": chunk.page, "section_id": chunk.section_id, "section_heading": heading,
+            "text": chunk.text, "char_start": chunk.char_start, "char_end": chunk.char_end,
+            "tags": repos.knowledge.get_chunk_tags([chunk.chunk_id])[chunk.chunk_id],
+            "index_build_id": chunk.index_build_id,
+            "in_active_index": build is not None and build.index_build_id == chunk.index_build_id,
+            "validity": validity.value, "as_of": as_of.isoformat()}

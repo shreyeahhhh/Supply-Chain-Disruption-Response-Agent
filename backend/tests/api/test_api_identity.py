@@ -9,7 +9,8 @@ DECISION = {"decision": "reject", "rationale": "Rejecting for test purposes only
 REVIEW = {"action": "close", "rationale": "Closing for test purposes only."}
 ENDPOINTS = [  # (method, path, body)
     ("GET", "/ready", None), ("GET", "/me", None), ("GET", "/runs", None), ("GET", f"/runs/{RUN}", None),
-    ("GET", f"/runs/{RUN}/history", None), ("GET", f"/runs/{RUN}/report", None), ("GET", "/knowledge/sources", None),
+    ("GET", f"/runs/{RUN}/history", None), ("GET", f"/runs/{RUN}/report", None), ("GET", "/knowledge/sources", None), ("GET", "/reference", None),
+    ("GET", "/knowledge/chunks/IB-x:DOC:v1:s1:c0", None),
     ("POST", "/knowledge/ask", {"question": "What is the spend approval policy?"}),
     ("POST", f"/runs/{RUN}/decision", DECISION), ("POST", f"/runs/{RUN}/manual-review", REVIEW),
     ("POST", f"/runs/{RUN}/manual-review/consultations", {"consulted_user_id": "U-EXP-01",
@@ -75,7 +76,9 @@ def test_route_inventory_has_no_bypass_endpoints(api):
         "/runs/{run_id}/manual-review/consultations": {"post"}, "/knowledge/sources": {"get"},
         "/knowledge/ask": {"post"},
         # frontend additions (docs/frontend_api_additions.md A1, A2): read-only
-        "/me": {"get"}, "/identities": {"get"}}
+        "/me": {"get"}, "/identities": {"get"},
+        # Stage 4 additions (A3, A6): read-only
+        "/reference": {"get"}, "/knowledge/chunks/{chunk_id}": {"get"}}
 
 
 def test_validation_errors_do_not_echo_input_and_have_locations(api):

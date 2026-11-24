@@ -2,6 +2,8 @@
 import { request } from "./client";
 import type {
   CaseSubmissionResponse,
+  ChunkDetail,
+  ReferenceData,
   IdentitiesResponse,
   KnowledgeSourcesResponse,
   Me,
@@ -53,4 +55,12 @@ export const knowledgeApi = {
   sources: (params: { approval_status?: string; as_of?: string } = {}, signal?: AbortSignal) =>
     request<KnowledgeSourcesResponse>("/knowledge/sources", { query: params, signal }),
   ask: (body: { question: string; as_of?: string }) => request<QuestionResponse>("/knowledge/ask", { json: body }),
+  /** A6: the cited passage with document, version, section, page, tags and validity on ``as_of``. */
+  chunk: (chunkId: string, asOf?: string, signal?: AbortSignal) =>
+    request<ChunkDetail>(`/knowledge/chunks/${encodeURIComponent(chunkId)}`, { query: { as_of: asOf }, signal }),
+};
+
+/** A3: master data as stored (suppliers, inventory items, logistics options). */
+export const referenceApi = {
+  get: (signal?: AbortSignal) => request<ReferenceData>("/reference", { signal }),
 };

@@ -1,0 +1,80 @@
+/* ---- Drawer ------------------------------------------------------------------------------------- */
+.drawerLayer { position: fixed; inset: 0; z-index: 45; }
+.drawerScrim { position: absolute; inset: 0; background: rgba(15, 31, 51, 0.32); }
+.drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--nx-surface);
+  border-left: 1px solid var(--nx-border);
+  box-shadow: var(--nx-shadow-overlay);
+  animation: drawerIn var(--nx-duration) var(--nx-ease);
+  outline: none;
+}
+@keyframes drawerIn { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.drawerHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--nx-space-3);
+  padding: var(--nx-space-4) var(--nx-space-5);
+  border-bottom: 1px solid var(--nx-border);
+}
+.drawerTitles { min-width: 0; }
+.drawerTitle { font-size: var(--nx-fs-md); }
+.drawerSubtitle { margin-top: 2px; font-size: var(--nx-fs-sm); color: var(--nx-text-secondary); }
+.drawerClose {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-sm);
+  background: var(--nx-surface);
+  cursor: pointer;
+}
+.drawerClose:hover { background: var(--nx-surface-sunken); }
+.drawerBody { flex: 1; overflow-y: auto; padding: var(--nx-space-5); }
+
+/* ---- Tabs ---------------------------------------------------------------------------------------- */
+.tabs {
+  display: flex;
+  gap: var(--nx-space-1);
+  border-bottom: 1px solid var(--nx-border);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nx-space-2);
+  height: 40px;
+  padding: 0 var(--nx-space-4);
+  background: none;
+  border: 0;
+  color: var(--nx-text-secondary);
+  font-weight: var(--nx-fw-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tab:hover { color: var(--nx-text); }
+.tabActive { color: var(--nx-text); }
+.tabActive::after { content: ""; position: absolute; left: var(--nx-space-3); right: var(--nx-space-3); bottom: -1px; height: 2px; background: var(--nx-teal-600); }
+.tabBadge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--nx-surface-sunken);
+  color: var(--nx-text-secondary);
+  font-size: 11px;
+  font-weight: var(--nx-fw-semibold);
+  line-height: 18px;
+  text-align: center;
+}
+.tabActive .tabBadge { background: var(--nx-teal-100); color: var(--nx-teal-700); }

@@ -54,3 +54,10 @@ export function humanize(value: string | null | undefined): string {
   if (!value) return "—";
   return value.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 }
+
+/** Display rounding only (the backend's weighted risk score, 1 low to 5 high); the stored value is never changed. */
+export function formatRisk(score: number | string | null | undefined): string {
+  if (score === null || score === undefined || score === "") return "—";
+  const n = Number(score);
+  return Number.isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: 2 }) : String(score);
+}

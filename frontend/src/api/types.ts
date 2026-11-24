@@ -133,6 +133,8 @@ export interface RunDetail extends RunSummary {
   error: { code: string; message: string; node: string } | null;
   report_available: boolean;
   config: Record<string, unknown>;
+  /** A5: the Supplier Context node's stored output (null before that node ran). */
+  supplier_context?: SupplierContext | null;
 }
 
 export interface RunHistory {
@@ -213,4 +215,91 @@ export interface ReadyResponse {
   ready: boolean;
   components: Record<string, ReadyComponent>;
   config: Record<string, unknown>;
+}
+
+// ---- Stage 4 (A3, A5, A6) --------------------------------------------------------------------------------
+export interface Supplier {
+  supplier_id: string;
+  name: string;
+  allowlist_status: "approved" | "not_approved" | "suspended";
+  lead_time_days: number;
+  capacity_units: number;
+  unit_price_cents: number;
+  risk_rating: number;
+  contract_ref: string | null;
+}
+
+export interface InventoryItem {
+  item_id: string;
+  description: string;
+  stock_on_hand: number;
+  reorder_level: number;
+  demand_units: number;
+}
+
+export interface LogisticsOption {
+  option_id: string;
+  route: string;
+  mode: "air" | "sea" | "road" | "rail";
+  cost_cents: number;
+  transit_days: number;
+  risk_rating: number;
+}
+
+export interface ReferenceData {
+  suppliers: Supplier[];
+  inventory_items: InventoryItem[];
+  logistics_options: LogisticsOption[];
+}
+
+export interface SupplierContext {
+  affected_supplier_id: string;
+  affected_item_id: string;
+  affected_supplier_remaining_capacity: number;
+  inventory_item: InventoryItem | null;
+  available_on_hand: number | null;
+  suppliers: Record<string, Supplier & { case_capacity: number }>;
+  logistics_options: Record<string, LogisticsOption>;
+}
+
+export interface ChunkDetail {
+  chunk_id: string;
+  doc_id: string;
+  version: number;
+  doc_name: string;
+  doc_type: string;
+  approval_status: string;
+  approved_by: string | null;
+  effective_date: string;
+  review_due_date: string;
+  expiry_date: string | null;
+  page: number;
+  section_id: string;
+  section_heading: string | null;
+  text: string;
+  char_start: number;
+  char_end: number;
+  tags: Array<{ tag: string; scope_supplier_ids: string[] | null; scope_modes: string[] | null }>;
+  index_build_id: string;
+  in_active_index: boolean;
+  validity: string;
+  as_of: string;
+}
+
+export interface ProposalAction {
+  supplier_id: string;
+  item_id: string;
+  quantity: number;
+  logistics_option_id: string;
+  evidence_refs: string[];
+}
+
+export interface Proposal {
+  title: string;
+  use_on_hand_units: number;
+  on_hand_evidence_refs: string[];
+  actions: ProposalAction[];
+  assumptions: Array<{ text: string; evidence_refs: string[] }>;
+  trade_offs: Array<{ text: string; evidence_refs: string[] }>;
+  risk_narrative: string;
 }

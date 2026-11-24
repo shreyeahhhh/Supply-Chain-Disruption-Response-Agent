@@ -27,6 +27,17 @@ export function run(overrides: Record<string, unknown> = {}) {
   };
 }
 
+/** Full RunDetail shape (T10 GET /runs/{id}); empty sections unless overridden. */
+export function runDetail(overrides: Record<string, unknown> = {}) {
+  return {
+    ...run(), counters: { budget_seq: 1, attempt_in_budget: 1, max_scenario_attempts: 3, manual_review_retries_used: 0,
+      max_manual_review_retries: 1 },
+    case: null, data_flags: [], evidence: {}, scenarios: [], feasible_scenario_ids: [], comparison: null,
+    pending_action: null, selected_scenario_id: null, manual_review: null, error: null, report_available: false,
+    config: {}, supplier_context: null, ...overrides,
+  };
+}
+
 export const SOURCES = {
   as_of: "2026-12-01",
   active_index_build: { index_build_id: "IB-test", embedding_model: "sentence-transformers/all-MiniLM-L6-v2" },
@@ -94,7 +105,7 @@ function defaults(call: Call, directoryEnabled: boolean, runs: unknown[]) {
   const detail = path.match(/^\/runs\/([^/]+)$/);
   if (detail) {
     const r = runs.find((x) => (x as { run_id: string }).run_id === detail[1]);
-    return r ? json(200, { ...(r as object), pending_action: null, feasible_scenario_ids: [] })
+    return r ? json(200, runDetail(r as Record<string, unknown>))
       : json(404, { error_code: "not_found", message: "unknown run" });
   }
   if (path === "/knowledge/sources") return json(200, SOURCES);
