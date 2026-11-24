@@ -68,7 +68,7 @@ describe("Approvals & Reviews", () => {
       return undefined;
     });
     expect(await screen.findByText(/3 feasible scenarios/)).toBeInTheDocument();
-    expect(await screen.findByText(/Stale source document/)).toBeInTheDocument();
+    expect(await screen.findByText(/A supporting document is out of date/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /DEMO-001/ })).toHaveAttribute("href", `/cases/${id(1)}?tab=decision`);
     expect(screen.getByRole("link", { name: /DEMO-002/ })).toHaveAttribute("href", `/cases/${id(2)}?tab=decision`);
     expect(screen.queryByText("DEMO-003")).not.toBeInTheDocument();

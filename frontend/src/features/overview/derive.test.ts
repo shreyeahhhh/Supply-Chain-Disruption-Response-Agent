@@ -48,19 +48,19 @@ describe("activity from run histories", () => {
 
   it("lists real events only, with actors and validation detail", () => {
     const items = activityFromHistory(history);
-    expect(items.map((i) => i.title)).toEqual(["Disruption submitted", "Constraint validation completed", "Scenario approved"]);
-    expect(items[1]!.detail).toBe("2 of 3 scenarios feasible");
+    expect(items.map((i) => i.title)).toEqual(["Disruption submitted", "Plans checked against company rules", "Plan approved"]);
+    expect(items[1]!.detail).toBe("2 of 3 plans passed every check");
     expect(items[2]).toMatchObject({ actorId: "U-MGR-01", detail: "Lowest risk." });
   });
 
   it("merges newest first and returns nothing for no histories", () => {
-    expect(mergeActivity([history])[0]!.title).toBe("Scenario approved");
+    expect(mergeActivity([history])[0]!.title).toBe("Plan approved");
     expect(mergeActivity([])).toEqual([]);
   });
 
   it("reports intake rejections once", () => {
     const rejected = { ...history, node_events: [{ step: 1, node: "signal_intake", status: "failed", finished_at: "2026-12-01T09:00:01Z" }],
       decisions: [], errors: [{ step: 1, node: "signal_intake", error_code: "SCHEMA_INVALID", created_at: "2026-12-01T09:00:01Z" }] } as unknown as RunHistory;
-    expect(activityFromHistory(rejected).filter((i) => i.kind === "error").map((i) => i.title)).toEqual(["Signal rejected at intake"]);
+    expect(activityFromHistory(rejected).filter((i) => i.kind === "error").map((i) => i.title)).toEqual(["Disruption report rejected"]);
   });
 });

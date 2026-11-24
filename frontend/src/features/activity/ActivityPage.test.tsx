@@ -54,35 +54,35 @@ afterEach(() => vi.unstubAllGlobals());
 describe("activity derivation", () => {
   it("keeps the Overview's compact feed unchanged by default", () => {
     const compact = activityFromHistory(HISTORY_A).map((i) => i.title);
-    expect(compact).not.toContain("Signal validated and accepted");
+    expect(compact).not.toContain("Disruption report accepted");
     expect(compact).not.toContain("Generation attempt 1 (budget 1)");
-    expect(compact).toContain("Scenario approved");
+    expect(compact).toContain("Plan approved");
   });
 
   it("adds every recorded node, generation attempt, review opened and error in detailed mode", () => {
     const a = activityFromHistory(HISTORY_A, { detailed: true });
-    expect(a.map((i) => i.title)).toEqual(expect.arrayContaining(["Disruption submitted", "Signal validated and accepted", "Supplier context assembled",
-      "Approved evidence retrieved", "Generation attempt 1 (budget 1)", "Scenarios generated", "Constraint validation completed",
-      "Feasible scenarios compared", "Paused for manager approval", "Manager decision applied to the workflow", "Scenario approved", "Final report issued"]));
-    expect(a.find((i) => i.title.startsWith("Generation attempt"))!.detail).toBe("Initial generation · Scenarios generated · 3,500 prompt / 900 completion tokens");
-    expect(a.find((i) => i.title === "Constraint validation completed")!.detail).toBe("3 of 3 scenarios feasible (3 distinct)");
-    const approve = a.find((i) => i.title === "Scenario approved")!;
+    expect(a.map((i) => i.title)).toEqual(expect.arrayContaining(["Disruption submitted", "Disruption report accepted", "Supplier data gathered",
+      "Supporting documents found", "Generation attempt 1 (budget 1)", "Response plans drafted", "Plans checked against company rules",
+      "Plans that pass every check compared", "Waiting for manager approval", "Manager decision applied", "Plan approved", "Final report issued"]));
+    expect(a.find((i) => i.title.startsWith("Generation attempt"))!.detail).toBe("First draft · Plans drafted · 3,500 prompt / 900 completion tokens");
+    expect(a.find((i) => i.title === "Plans checked against company rules")!.detail).toBe("3 of 3 plans passed every check (3 distinct)");
+    const approve = a.find((i) => i.title === "Plan approved")!;
     expect([approve.category, approve.actorId, approve.detail]).toEqual(["decision", "U-MGR-01", "Lowest cost and on time."]);
 
     const b = activityFromHistory(HISTORY_B, { detailed: true });
-    expect(b.find((i) => i.title === "Manual review 1 opened")).toMatchObject({ category: "review", detail: "Fewer than two feasible scenarios" });
-    expect(b.find((i) => i.title === "Domain expert consulted")).toMatchObject({ category: "review", actorId: "U-MGR-01" });
-    expect(b.find((i) => i.category === "error")).toMatchObject({ title: "Scenario Generation error", detail: "rate_limited: Groq 429" });
-    expect(b.find((i) => i.title.startsWith("Generation attempt"))!.detail).toContain("Automatic regeneration");
+    expect(b.find((i) => i.title === "Further review 1 opened")).toMatchObject({ category: "review", detail: "Fewer than two response plans passed every check" });
+    expect(b.find((i) => i.title === "Domain Expert consulted")).toMatchObject({ category: "review", actorId: "U-MGR-01" });
+    expect(b.find((i) => i.category === "error")).toMatchObject({ title: "Error at “Draft response plans”", detail: "rate_limited: Groq 429" });
+    expect(b.find((i) => i.title.startsWith("Generation attempt"))!.detail).toContain("Automatic redraft");
   });
 
   it("filters by category, case, user, and text, and groups by day", () => {
     const all = mergeActivity([HISTORY_A, HISTORY_B], 1000, { detailed: true });
     const names = new Map([["U-MGR-01", "Demo Supply-Chain Manager A (synthetic)"]]);
-    expect(filterActivity(all, { ...NO_ACTIVITY_FILTERS, category: "decision" }, names).map((i) => i.title)).toEqual(["Scenario approved"]);
+    expect(filterActivity(all, { ...NO_ACTIVITY_FILTERS, category: "decision" }, names).map((i) => i.title)).toEqual(["Plan approved"]);
     expect(filterActivity(all, { ...NO_ACTIVITY_FILTERS, caseId: RUN_B.run_id }, names).every((i) => i.caseId === "DEMO-005")).toBe(true);
     expect(filterActivity(all, { ...NO_ACTIVITY_FILTERS, actor: "U-MGR-01" }, names).length).toBe(2); // the approval and the consultation record
-    expect(filterActivity(all, { ...NO_ACTIVITY_FILTERS, search: "caldera" }, names).map((i) => i.title)).toEqual(["Domain expert consulted"]);
+    expect(filterActivity(all, { ...NO_ACTIVITY_FILTERS, search: "caldera" }, names).map((i) => i.title)).toEqual(["Domain Expert consulted"]);
     const days = groupByDay(all);
     expect(days).toHaveLength(2);
     expect(days[0]!.items.every((i) => i.caseId === "DEMO-005")).toBe(true); // newest day first
@@ -104,8 +104,8 @@ describe("Activity History page", () => {
 
   it("shows recorded events with timestamps, cases, responsible users and roles", async () => {
     const { calls } = renderPage();
-    expect(await screen.findByText("Scenario approved")).toBeInTheDocument();
-    const approve = screen.getByText("Scenario approved").closest("li")!;
+    expect(await screen.findByText("Plan approved")).toBeInTheDocument();
+    const approve = screen.getByText("Plan approved").closest("li")!;
     expect(within(approve).getByRole("link", { name: "DEMO-001" })).toHaveAttribute("href", `/cases/${RUN_A.run_id}`);
     expect(within(approve).getByText(/Supply-Chain Manager A · Supply-Chain Manager/)).toBeInTheDocument();
     expect(within(approve).getByText("Lowest cost and on time.")).toBeInTheDocument();
@@ -117,10 +117,10 @@ describe("Activity History page", () => {
   it("filters with the event-type chips", async () => {
     renderPage();
     const user = userEvent.setup();
-    await screen.findByText("Scenario approved");
-    await user.click(screen.getByRole("button", { name: /Manual review \d/ }));
-    await waitFor(() => expect(screen.queryByText("Scenario approved")).not.toBeInTheDocument());
-    expect(screen.getByText("Manual review 1 opened")).toBeInTheDocument();
-    expect(screen.getByText("Domain expert consulted")).toBeInTheDocument();
+    await screen.findByText("Plan approved");
+    await user.click(screen.getByRole("button", { name: /Further review \d/ }));
+    await waitFor(() => expect(screen.queryByText("Plan approved")).not.toBeInTheDocument());
+    expect(screen.getByText("Further review 1 opened")).toBeInTheDocument();
+    expect(screen.getByText("Domain Expert consulted")).toBeInTheDocument();
   });
 });

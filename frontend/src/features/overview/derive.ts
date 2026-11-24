@@ -101,7 +101,7 @@ export const ACTIVITY_CATEGORIES: Record<ActivityCategory, string> = {
   generation: "Scenario generation",
   validation: "Validation results",
   decision: "Manager decisions",
-  review: "Manual review",
+  review: "Further review",
   error: "Errors",
 };
 
@@ -120,13 +120,13 @@ export interface ActivityItem {
 }
 
 const DECISION_TITLES: Record<string, string> = {
-  approve: "Scenario approved",
-  reject: "Scenarios rejected",
-  request_changes: "Changes requested",
-  regenerate: "Manual review: regeneration authorised",
-  retry_retrieval: "Manual review: evidence retrieval retried",
-  close: "Manual review: case closed",
-  escalate: "Manual review: case escalated",
+  approve: "Plan approved",
+  reject: "All plans rejected",
+  request_changes: "New plans requested",
+  regenerate: "Further review: new plans requested",
+  retry_retrieval: "Further review: document search repeated",
+  close: "Further review: case closed",
+  escalate: "Further review: case escalated",
 };
 
 function str(v: unknown): string | undefined {
@@ -157,42 +157,42 @@ export function activityFromHistory(h: RunHistory, opts: { detailed?: boolean } 
     const id = `${runId}:${String(e.step)}:${node}`;
     if (status === "interrupted") {
       items.push({ id, at, runId, caseId, kind: "workflow", category: node === "manager_approval" ? "transition" : "review",
-        tone: "warning", title: node === "manager_approval" ? "Paused for manager approval" : "Paused for manual review" });
+        tone: "warning", title: node === "manager_approval" ? "Waiting for manager approval" : "Waiting for further review" });
     } else if (status === "failed" && node !== "signal_intake") { // intake rejections come from run errors below
-      items.push({ id, at, runId, caseId, kind: "error", category: "error", tone: "danger", title: `${nodeLabel(node)} failed`,
+      items.push({ id, at, runId, caseId, kind: "error", category: "error", tone: "danger", title: `Stopped at “${nodeLabel(node)}”`,
         detail: str(detail.error_code) });
     } else if (status === "succeeded") {
       if (route === "manual_review") {
         items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "danger",
-          title: `${nodeLabel(node)} routed the case to manual review` });
+          title: `Sent for further review after “${nodeLabel(node)}”` });
       } else if (node === "scenario_generation") {
-        items.push({ id, at, runId, caseId, kind: "workflow", category: "generation", tone: "info", title: "Scenarios generated",
-          detail: typeof detail.scenarios === "number" ? `${detail.scenarios} scenarios · attempt ${String(detail.attempt_in_budget ?? "")}` : undefined });
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "generation", tone: "info", title: "Response plans drafted",
+          detail: typeof detail.scenarios === "number" ? `${detail.scenarios} plans · attempt ${String(detail.attempt_in_budget ?? "")}` : undefined });
       } else if (node === "constraint_validation") {
         const feasible = detail.feasible, total = detail.scenarios, distinct = detail.distinct_feasible;
         items.push({ id, at, runId, caseId, kind: "workflow", category: "validation", tone: route === "regenerate" ? "warning" : "info",
-          title: route === "regenerate" ? "Validation: fewer than two feasible scenarios, regenerating" : "Constraint validation completed",
+          title: route === "regenerate" ? "Fewer than two plans passed every check; drafting new plans" : "Plans checked against company rules",
           detail: typeof feasible === "number" && typeof total === "number"
-            ? `${feasible} of ${total} scenarios feasible${detailed && typeof distinct === "number" ? ` (${distinct} distinct)` : ""}`
+            ? `${feasible} of ${total} plans passed every check${detailed && typeof distinct === "number" ? ` (${distinct} distinct)` : ""}`
             : undefined });
       } else if (node === "risk_comparison") {
-        items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "info", title: "Feasible scenarios compared" });
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "info", title: "Plans that pass every check compared" });
       } else if (node === "reporting") {
         items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "success", title: "Final report issued" });
       } else if (detailed && node === "signal_intake") {
-        items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "neutral", title: "Signal validated and accepted" });
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "neutral", title: "Disruption report accepted" });
       } else if (detailed && node === "supplier_context") {
         const flags = Array.isArray(detail.data_flags) ? detail.data_flags.length : null;
-        items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "neutral", title: "Supplier context assembled",
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "neutral", title: "Supplier data gathered",
           detail: flags === null ? undefined : flags ? `${flags} data flag(s)` : "no data flags" });
       } else if (detailed && node === "policy_retrieval") {
-        items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "neutral", title: "Approved evidence retrieved",
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "neutral", title: "Supporting documents found",
           detail: typeof detail.overall === "string" ? `evidence ${detail.overall.replace(/_/g, " ")}` : undefined });
       } else if (detailed && node === "manager_approval") {
         items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "neutral",
-          title: "Manager decision applied to the workflow", detail: route ? `route: ${route.replace(/_/g, " ")}` : undefined });
+          title: "Manager decision applied", detail: route ? `route: ${route.replace(/_/g, " ")}` : undefined });
       } else if (detailed && node === "manual_review") {
-        items.push({ id, at, runId, caseId, kind: "workflow", category: "review", tone: "neutral", title: "Manual review outcome applied",
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "review", tone: "neutral", title: "Further review decision applied",
           detail: route ? `route: ${route.replace(/_/g, " ")}` : undefined });
       }
     }
@@ -211,7 +211,7 @@ export function activityFromHistory(h: RunHistory, opts: { detailed?: boolean } 
     for (const r of h.review_cases) {
       const code = str(r.reason_code) ?? "";
       items.push({ id: `${runId}:review:${String(r.review_seq)}`, at: str(r.opened_at) ?? h.run.updated_at, runId, caseId,
-        kind: "workflow", category: "review", tone: "danger", title: `Manual review ${String(r.review_seq)} opened`,
+        kind: "workflow", category: "review", tone: "danger", title: `Further review ${String(r.review_seq)} opened`,
         detail: REVIEW_REASON_LABELS[code] ?? code.replace(/_/g, " ") });
     }
   }
@@ -224,17 +224,17 @@ export function activityFromHistory(h: RunHistory, opts: { detailed?: boolean } 
   }
   for (const c of h.consultations) {
     items.push({ id: `${runId}:consult:${String(c.consulted_user_id)}:${String(c.review_seq)}`, at: str(c.consulted_at) ?? h.run.updated_at,
-      runId, caseId, kind: "consultation", category: "review", title: "Domain expert consulted", detail: str(c.notes),
+      runId, caseId, kind: "consultation", category: "review", title: "Domain Expert consulted", detail: str(c.notes),
       actorId: str(c.recorded_by), tone: "accent" });
   }
   for (const err of h.errors) {
     const node = str(err.node) ?? "";
     if (node === "signal_intake") {
       items.push({ id: `${runId}:error:${String(err.step)}`, at: str(err.created_at) ?? h.run.updated_at, runId, caseId,
-        kind: "error", category: "error", title: "Signal rejected at intake", detail: str(err.error_code), tone: "danger" });
+        kind: "error", category: "error", title: "Disruption report rejected", detail: str(err.error_code), tone: "danger" });
     } else if (detailed) {
       items.push({ id: `${runId}:error:${String(err.step)}:${node}`, at: str(err.created_at) ?? h.run.updated_at, runId, caseId,
-        kind: "error", category: "error", title: `${nodeLabel(node)} error`,
+        kind: "error", category: "error", title: `Error at “${nodeLabel(node)}”`,
         detail: [str(err.error_code), str(err.message)].filter(Boolean).join(": "), tone: "danger" });
     }
   }

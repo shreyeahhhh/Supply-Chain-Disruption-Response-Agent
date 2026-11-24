@@ -49,7 +49,7 @@ export function Dialog({ open, title, onClose, children, footer }: {
 
 /** Confirmation for consequential actions. The action itself is performed (and validated) by the backend. */
 export function ConfirmDialog({ open, title, children, confirmLabel, confirmVariant = "primary", busy = false,
-  onConfirm, onCancel }: {
+  onConfirm, onCancel, busyLabel }: {
   open: boolean;
   title: string;
   children: ReactNode;
@@ -58,12 +58,18 @@ export function ConfirmDialog({ open, title, children, confirmLabel, confirmVari
   busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  busyLabel?: string;
 }) {
+  // Guard against a double click sending the action twice before ``busy`` re-renders: one confirm per opening.
+  const sent = useRef(false);
+  useEffect(() => { if (open) sent.current = false; }, [open]);
+  const confirm = () => { if (sent.current || busy) return; sent.current = true; onConfirm(); };
+  useEffect(() => { if (!busy && open) sent.current = false; }, [busy, open]); // allow a retry after a backend error
   return (
     <Dialog open={open} title={title} onClose={busy ? () => undefined : onCancel} footer={
       <>
         <Button variant="secondary" onClick={onCancel} disabled={busy}>Cancel</Button>
-        <Button variant={confirmVariant} onClick={onConfirm} loading={busy}>{confirmLabel}</Button>
+        <Button variant={confirmVariant} onClick={confirm} loading={busy} loadingText={busyLabel}>{confirmLabel}</Button>
       </>
     }>
       {children}

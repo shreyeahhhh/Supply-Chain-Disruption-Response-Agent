@@ -28,8 +28,33 @@
 .ghost:hover:not(:disabled) { background: var(--nx-surface-sunken); color: var(--nx-text); }
 .danger { background: var(--nx-danger); color: var(--nx-text-inverse); }
 .danger:hover:not(:disabled) { filter: brightness(0.94); }
+.dangerOutline { background: var(--nx-surface); border-color: var(--nx-danger); color: var(--nx-danger); }
+.dangerOutline:hover:not(:disabled) { background: var(--nx-danger-bg); }
 .iconOnly { width: 36px; padding: 0; }
 .sm.iconOnly { width: 30px; }
+/* touch screens: at least 40 px tap targets */
+@media (pointer: coarse) {
+  .button { min-height: 40px; }
+  .iconOnly { min-width: 40px; }
+}
+
+/* ---- Action bar: buttons plus a visible reason when the main action is unavailable ------------------- */
+.actionBar { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--nx-space-2) var(--nx-space-4); }
+.actionBarStart { justify-content: flex-start; }
+.actionHint { margin: 0; margin-right: auto; font-size: var(--nx-fs-sm); color: var(--nx-text-secondary); }
+.actionBarStart .actionHint { order: 2; margin-right: 0; }
+.actionButtons { display: flex; flex-wrap: wrap; gap: var(--nx-space-2); }
+
+/* ---- Disclosure ("Technical details") ------------------------------------------------------------------ */
+.disclosure { border-top: 1px solid var(--nx-border); }
+.disclosureSummary { display: flex; align-items: center; gap: var(--nx-space-2); padding: var(--nx-space-3) 0; list-style: none; cursor: pointer;
+  font-size: var(--nx-fs-sm); font-weight: var(--nx-fw-medium); color: var(--nx-text-secondary); }
+.disclosureSummary::-webkit-details-marker { display: none; }
+.disclosureSummary:hover { color: var(--nx-text); }
+.disclosureIcon { flex: none; transition: transform var(--nx-duration) var(--nx-ease); }
+.disclosure[open] > .disclosureSummary .disclosureIcon { transform: rotate(90deg); }
+.disclosureHint { font-size: var(--nx-fs-xs); font-weight: var(--nx-fw-regular); color: var(--nx-text-muted); }
+.disclosureBody { padding-bottom: var(--nx-space-3); font-size: var(--nx-fs-sm); }
 
 /* ---- Spinner ---------------------------------------------------------------------------------- */
 .spinner {

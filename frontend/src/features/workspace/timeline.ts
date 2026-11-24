@@ -55,9 +55,9 @@ export const STATE_META: Record<StageState, { label: string; tone: "success" | "
   completed: { label: "Completed", tone: "success" },
   active: { label: "Active", tone: "info" },
   awaiting: { label: "Awaiting approval", tone: "warning" },
-  paused: { label: "Paused for review", tone: "warning" },
+  paused: { label: "Waiting for further review", tone: "warning" },
   failed: { label: "Failed", tone: "danger" },
-  routed: { label: "Routed to manual review", tone: "danger" },
+  routed: { label: "Sent for further review", tone: "warning" },
   pending: { label: "Pending", tone: "neutral" },
   not_reached: { label: "Not reached", tone: "neutral" },
 };

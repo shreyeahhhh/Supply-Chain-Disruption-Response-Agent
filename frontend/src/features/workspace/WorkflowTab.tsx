@@ -1,3 +1,4 @@
+import { REVIEW_REASON_LABELS } from "@/lib/vocabulary";
 import { useState } from "react";
 import { Check, ChevronDown, ChevronRight, CircleDot, Clock, Pause, TriangleAlert, X } from "lucide-react";
 import type { NodeName } from "@/api/types";
@@ -75,7 +76,7 @@ export function WorkflowTab({ data }: { data: CaseData }) {
                 <li key={`rc-${String(rc.review_seq)}`}>
                   <div className={s.attemptTop}><span className={s.strong}>Review case {String(rc.review_seq)}</span>
                     <Badge tone={rc.status === "open" ? "warning" : "neutral"}>{String(rc.status)}</Badge></div>
-                  <div className={s.sub}>{String(rc.reason_code).replace(/_/g, " ")} · opened {formatDateTime(String(rc.opened_at))}</div>
+                  <div className={s.sub}>{REVIEW_REASON_LABELS[String(rc.reason_code)] ?? String(rc.reason_code).replace(/_/g, " ")} · opened {formatDateTime(String(rc.opened_at))}</div>
                 </li>
               ))}
             </ul>

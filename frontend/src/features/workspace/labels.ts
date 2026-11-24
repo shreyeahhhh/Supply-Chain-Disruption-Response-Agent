@@ -1,12 +1,8 @@
-/** Display labels for backend vocabularies used in the workspace. */
+/** Workspace display labels. Shared wording lives in @/lib/vocabulary and is re-exported here. */
 
-export const CHECK_LABELS: Record<string, { title: string; text: string }> = {
-  stock: { title: "Stock availability", text: "On-hand use plus ordered units cover demand, within available stock and supplier capacity" },
-  lead_time: { title: "Lead-time compliance", text: "Every delivery arrives by the required-by date" },
-  spend_limit: { title: "Spend-limit compliance", text: "Purchase plus logistics cost is within the approved spend limit" },
-  supplier_allowlist: { title: "Supplier allowlist compliance", text: "Every supplier is approved (not suspended or not approved)" },
-};
-export const CHECK_ORDER = ["stock", "lead_time", "spend_limit", "supplier_allowlist"];
+export { CHECK_LABELS } from "@/lib/vocabulary";
+import { CHECK_ORDER as ORDER } from "@/lib/vocabulary";
+export const CHECK_ORDER: string[] = [...ORDER];
 
 export function claimLabel(ref: string): string {
   const [kind, idx] = ref.split(":");
@@ -17,21 +13,7 @@ export function claimLabel(ref: string): string {
   return ref;
 }
 
-export const TRIGGER_LABELS: Record<string, string> = {
-  initial: "Initial generation",
-  auto_retry_insufficient_feasible: "Automatic regeneration (fewer than two feasible)",
-  manager_request_changes: "Manager requested changes",
-  manual_review_regenerate: "Manual review: regenerate",
-  manual_review_retry_retrieval: "Manual review: retry retrieval",
-};
-
-export const OUTCOME_LABELS: Record<string, string> = {
-  scenarios_generated: "Scenarios generated",
-  model_output_invalid: "Model output invalid",
-  provider_error: "Provider error",
-  rate_limited: "Rate limited",
-  context_budget_exceeded: "Prompt budget exceeded",
-};
+export { OUTCOME_LABELS, TRIGGER_LABELS } from "@/lib/vocabulary";
 
 export const ACTION_TEXT: Record<string, { label: string; text: string; variant: "primary" | "secondary" | "danger" }> = {
   retry_retrieval: { label: "Retry evidence retrieval", text: "Retrieve evidence again (for example after a corrected document was approved and indexed), with a fresh attempt budget.", variant: "primary" },

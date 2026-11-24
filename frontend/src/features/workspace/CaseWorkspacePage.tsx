@@ -72,9 +72,9 @@ export function CaseWorkspacePage() {
       </header>
 
       {pa && (
-        <div className={`${pa.kind === "manager_approval" ? s.bannerWarn : s.bannerDanger} nx-no-print`} role="status">
+        <div className={`${s.bannerWarn} nx-no-print`} role="status">
           <div>
-            <strong>{pa.kind === "manager_approval" ? "Awaiting manager approval" : "In manual review"}</strong>
+            <strong>{pa.kind === "manager_approval" ? STATUS_META.awaiting_approval.label : STATUS_META.manual_review.label}</strong>
             <span> · {pa.kind === "manager_approval"
               ? `${pa.feasible_scenario_ids?.length ?? 0} feasible scenarios ready for a decision (attempt ${pa.attempt_in_budget ?? "?"})`
               : REVIEW_REASON_LABELS[pa.reason_code ?? ""] ?? pa.reason_code}</span>

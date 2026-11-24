@@ -1,5 +1,6 @@
 export { Badge, type Tone } from "./Badge";
-export { Button, type ButtonProps, type ButtonVariant } from "./Button";
+export { ActionBar, Button, type ButtonProps, type ButtonVariant } from "./Button";
+export { Disclosure, TechnicalDetails } from "./Disclosure";
 export { DataTable, type Column } from "./DataTable";
 export { ConfirmDialog, Dialog } from "./Dialog";
 export { Callout, EmptyState, ErrorState, Skeleton, Spinner } from "./Feedback";

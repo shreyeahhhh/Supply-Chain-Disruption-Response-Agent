@@ -26,10 +26,10 @@ describe("Overview", () => {
     renderAs("U-MGR-01");
     expect(await screen.findByText(/2 cases need your decision/)).toBeInTheDocument();
     const kpis = screen.getByRole("group", { name: "Operational summary" });
-    expect(within(kpis).getByRole("button", { name: /Awaiting approval\s*1/ })).toBeInTheDocument();
-    expect(within(kpis).getByRole("button", { name: /Manual review\s*1/ })).toBeInTheDocument();
+    expect(within(kpis).getByRole("button", { name: /Awaiting manager approval\s*1/ })).toBeInTheDocument();
+    expect(within(kpis).getByRole("button", { name: /Needs further review\s*1/ })).toBeInTheDocument();
     expect(within(kpis).getByRole("button", { name: /Completed\s*1/ })).toBeInTheDocument();
-    expect(screen.getByText("DEMO-001 · approval required")).toBeInTheDocument();
+    expect(screen.getByText("DEMO-001 · awaiting your approval")).toBeInTheDocument();
     const table = screen.getByRole("table", { name: "Disruption cases" });
     // decisions first: awaiting approval, then manual review, then failed, then completed
     const ids = within(table).getAllByRole("row").slice(1).map((r) => r.textContent ?? "");
@@ -68,7 +68,7 @@ describe("Overview", () => {
   it("domain experts see knowledge health with stale documents flagged", async () => {
     renderAs("U-EXP-01");
     const kpis = await screen.findByRole("group", { name: "Operational summary" });
-    expect(await within(kpis).findByRole("button", { name: /Manual review\s*1/ })).toBeInTheDocument();
+    expect(await within(kpis).findByRole("button", { name: /Needs further review\s*1/ })).toBeInTheDocument();
     expect(await screen.findByText("SOP-DISR-001 v1 · not usable as evidence")).toBeInTheDocument();
   });
 

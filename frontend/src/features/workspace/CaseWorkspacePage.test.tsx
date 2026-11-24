@@ -107,7 +107,7 @@ describe("Case workspace · manual review", () => {
     const { calls } = renderCase("U-MGR-01", REVIEW, (c) => c.method === "POST" && c.path.endsWith("/manual-review")
       ? json(200, { ...REVIEW, status: "escalated", pending_action: null }) : undefined);
     const user = userEvent.setup();
-    expect((await screen.findAllByText("Evidence not found")).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText("No supporting document was found")).length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Retry evidence retrieval" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close case" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Escalate case" })).toBeInTheDocument();

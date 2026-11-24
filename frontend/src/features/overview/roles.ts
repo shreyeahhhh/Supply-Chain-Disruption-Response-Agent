@@ -58,8 +58,8 @@ export function welcomeLine(role: Role, { data, userId }: Ctx): string {
     case "domain_expert": {
       const reviews = by(runs, "manual_review");
       const evidence = reviews.filter((r) => EVIDENCE_REASONS.has(reasonCode(data, r) ?? "")).length;
-      return reviews.length ? `${plural(reviews.length, "case")} in manual review; ${evidence} relate to evidence.`
-        : "No cases are waiting in manual review.";
+      return reviews.length ? `${plural(reviews.length, "case")} ${reviews.length === 1 ? "needs" : "need"} further review; ${evidence} relate to supporting documents.`
+        : "No cases need further review.";
     }
     case "compliance_reviewer": {
       const decisions = data.histories.reduce((n, h) => n + h.decisions.length, 0);
@@ -81,8 +81,8 @@ export function kpisFor(role: Role, { data, userId }: Ctx): Kpi[] {
   switch (role) {
     case "supply_chain_manager":
       return [
-        { key: "approval", label: "Awaiting approval", value: n(by(runs, "awaiting_approval").length), caption: "Feasible scenarios ready for your decision", tone: "warning", filter: { status: "awaiting_approval" } },
-        { key: "review", label: "Manual review", value: n(by(runs, "manual_review").length), caption: "Cases routed to you for review", tone: "danger", filter: { status: "manual_review" } },
+        { key: "approval", label: "Awaiting manager approval", value: n(by(runs, "awaiting_approval").length), caption: "Plans that pass every check, ready for your decision", tone: "warning", filter: { status: "awaiting_approval" } },
+        { key: "review", label: "Needs further review", value: n(by(runs, "manual_review").length), caption: "Cases you need to review", tone: "warning", filter: { status: "manual_review" } },
         { key: "progress", label: "In progress", value: n(by(runs, "in_progress").length), caption: "Workflow currently running", tone: "info", filter: { status: "in_progress" } },
         { key: "completed", label: "Completed", value: n(by(runs, "completed").length), caption: "Approved plans with a final report", tone: "success", filter: { status: "completed" } },
       ];
@@ -96,7 +96,7 @@ export function kpisFor(role: Role, { data, userId }: Ctx): Kpi[] {
     case "domain_expert": {
       const reviews = by(runs, "manual_review");
       return [
-        { key: "review", label: "Manual review", value: n(reviews.length), caption: "Cases waiting for a manager decision", tone: "danger", filter: { status: "manual_review" } },
+        { key: "review", label: "Needs further review", value: n(reviews.length), caption: "Cases waiting for a manager decision", tone: "warning", filter: { status: "manual_review" } },
         { key: "evidence", label: "Evidence issues", value: loaded && !data.detailsLoading ? reviews.filter((r) => EVIDENCE_REASONS.has(reasonCode(data, r) ?? "")).length : null, caption: "Reviews caused by missing or stale evidence", tone: "warning", filter: { status: "manual_review" } },
         { key: "usable", label: "Usable documents", value: data.sourcesQuery.isSuccess ? `${health.usable} / ${health.approved}` : null, caption: "Approved documents valid as evidence today", tone: "success" },
         { key: "stale", label: "Documents not usable", value: data.sourcesQuery.isSuccess ? health.notUsable.length : null, caption: "Approved but stale, superseded or expired", tone: health.notUsable.length ? "warning" : "neutral" },
@@ -106,8 +106,8 @@ export function kpisFor(role: Role, { data, userId }: Ctx): Kpi[] {
       return [
         { key: "completed", label: "Final reports", value: n(by(runs, "completed").length), caption: "Approved plans with an evidence-linked report", tone: "success", filter: { status: "completed" } },
         { key: "decisions", label: "Recorded decisions", value: loaded && !data.historiesLoading ? data.histories.reduce((a, h) => a + h.decisions.length, 0) : null, caption: data.historyCapped ? "In the 20 most recent cases" : "Approvals, rejections and reviews", tone: "accent" },
-        { key: "closed", label: "Closed", value: n(by(runs, "closed").length), caption: "Closed in manual review", filter: { status: "closed" } },
-        { key: "escalated", label: "Escalated", value: n(by(runs, "escalated").length), caption: "Escalated in manual review", filter: { status: "escalated" } },
+        { key: "closed", label: "Closed", value: n(by(runs, "closed").length), caption: "Closed by a manager without a plan", filter: { status: "closed" } },
+        { key: "escalated", label: "Escalated", value: n(by(runs, "escalated").length), caption: "Escalated by a manager outside NEXUS", filter: { status: "escalated" } },
       ];
     case "administrator": {
       const ready = data.readyQuery.data;
@@ -128,17 +128,17 @@ export function actionsFor(role: Role, { data, userId }: Ctx): ActionItem[] {
   if (role === "supply_chain_manager") {
     for (const r of by(runs, "awaiting_approval")) {
       const feasible = data.details.get(r.run_id)?.feasible_scenario_ids.length;
-      out.push({ key: r.run_id, title: `${label(r)} · approval required`, tone: "warning", href: link(r),
-        meta: [feasible !== undefined ? plural(feasible, "feasible scenario") : null, sev(r)].filter(Boolean).join(" · ") });
+      out.push({ key: r.run_id, title: `${label(r)} · awaiting your approval`, tone: "warning", href: link(r),
+        meta: [feasible !== undefined ? `${feasible} ${feasible === 1 ? "plan passes" : "plans pass"} every check` : null, sev(r)].filter(Boolean).join(" · ") });
     }
     for (const r of by(runs, "manual_review")) {
-      out.push({ key: r.run_id, title: `${label(r)} · manual review`, tone: "danger", href: link(r),
+      out.push({ key: r.run_id, title: `${label(r)} · needs further review`, tone: "warning", href: link(r),
         meta: [reasonOf(data, r), sev(r)].filter(Boolean).join(" · ") || "Review required" });
     }
   } else if (role === "business_user") {
     const mine = runs.filter((r) => r.submitted_by === userId);
-    for (const r of by(mine, "awaiting_approval")) out.push({ key: r.run_id, title: `${label(r)} · waiting for manager decision`, meta: sev(r) ?? "", tone: "warning", href: link(r) });
-    for (const r of by(mine, "manual_review")) out.push({ key: r.run_id, title: `${label(r)} · under manual review`, meta: reasonOf(data, r) ?? "", tone: "danger", href: link(r) });
+    for (const r of by(mine, "awaiting_approval")) out.push({ key: r.run_id, title: `${label(r)} · awaiting manager approval`, meta: sev(r) ?? "", tone: "warning", href: link(r) });
+    for (const r of by(mine, "manual_review")) out.push({ key: r.run_id, title: `${label(r)} · needs further review`, meta: reasonOf(data, r) ?? "", tone: "warning", href: link(r) });
     for (const r of by(mine, "completed")) out.push({ key: r.run_id, title: `${label(r)} · report ready`, meta: "Approved plan with evidence", tone: "success", href: link(r) });
     for (const r of by(mine, "failed")) out.push({ key: r.run_id, title: `${label(r)} · rejected at intake`, meta: "Correct the signal and submit again", tone: "danger", href: link(r) });
   } else if (role === "domain_expert") {
@@ -148,7 +148,7 @@ export function actionsFor(role: Role, { data, userId }: Ctx): ActionItem[] {
     for (const d of knowledgeHealth(data.sourcesQuery.data?.sources ?? []).notUsable) {
       out.push({ key: `${d.doc_id}:${d.version}`, title: `${d.doc_id} v${d.version} · not usable as evidence`, meta: STATUS_TEXT[d.validity] ?? d.validity, tone: "warning", href: "/knowledge" });
     }
-    for (const r of reviews.filter((x) => !evidence.includes(x))) out.push({ key: r.run_id, title: `${label(r)} · manual review`, meta: reasonOf(data, r) ?? "", tone: "neutral", href: link(r) });
+    for (const r of reviews.filter((x) => !evidence.includes(x))) out.push({ key: r.run_id, title: `${label(r)} · needs further review`, meta: reasonOf(data, r) ?? "", tone: "neutral", href: link(r) });
   } else if (role === "compliance_reviewer") {
     for (const r of by(runs, "completed")) out.push({ key: r.run_id, title: `${label(r)} · final report available`, meta: "Decision, rationale and evidence recorded", tone: "success", href: link(r) });
     for (const r of by(runs, "closed", "escalated")) out.push({ key: r.run_id, title: `${label(r)} · ${STATUS_META[r.status].label.toLowerCase()}`, meta: "Manual-review outcome recorded", tone: "neutral", href: link(r) });
