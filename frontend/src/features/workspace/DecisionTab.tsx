@@ -114,7 +114,7 @@ function ApprovalForm({ detail: d, onRecorded, onOpen }: { detail: RunDetail; on
   return (
     <>
       <Panel title="Choose a response plan"
-             description="Only plans eligible for approval can be selected: each passed all four company checks and is backed by approved supporting documents. The comparison rank is for information only; NEXUS does not choose a plan.">
+             description="Only eligible plans can be selected. The comparison rank is for information only; NEXUS does not choose a plan.">
         <div className={s.planCards} role="radiogroup" aria-label="Plans eligible for approval">
           {eligible.map((sc) => (
             <PlanCard key={sc.scenario_id} sc={sc} title={titleOf(sc.scenario_id)} rank={ranking.get(sc.scenario_id)} selected={selected === sc.scenario_id}

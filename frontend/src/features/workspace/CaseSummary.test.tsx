@@ -18,7 +18,7 @@ describe("nextStep", () => {
   it("awaiting approval: states the backend's plan count and that NEXUS does not choose", () => {
     const n = nextStep(AWAITING, history(), names);
     expect(n.headline).toBe("2 response plans are eligible for approval and ready for a decision.");
-    expect(n.detail).toMatch(/passed all four company checks and is backed by approved supporting documents/);
+    expect(n.detail).toMatch(/passed all four company checks and has approved supporting documents/);
     expect(n.detail).toMatch(/NEXUS does not choose a plan/);
     expect(n.whoActs).toBe("Supply-Chain Manager");
   });

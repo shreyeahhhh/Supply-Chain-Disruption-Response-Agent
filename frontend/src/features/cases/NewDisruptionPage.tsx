@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Check, CircleDot, Clock, FileUp, Pencil, Send, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CircleDot, Clock, FileSearch, FileUp, ListChecks, Pencil, Send, UserCheck, X } from "lucide-react";
 import { ApiError } from "@/api/client";
 import { referenceApi, runsApi } from "@/api/endpoints";
 import type { NodeName, RunHistory, RunSummary } from "@/api/types";
@@ -82,13 +82,13 @@ export function buildSignal(f: FormState): Record<string, unknown> {
 
 const STEPS: Array<{ title: string; short: string; tab?: string; intro: string; fields: Field[] }> = [
   { title: "What happened?", short: "What happened", fields: ["disruption_type", "affected_supplier_id", "affected_supplier_remaining_capacity", "affected_item_id", "severity", "description"],
-    intro: "Tell us which supplier and item are affected and how serious it is." },
+    intro: "Supplier, item and severity." },
   { title: "What do you need?", short: "What you need", fields: ["required_demand_units", "required_by_date", "signal_date"],
-    intro: "How many units you need, and by when. NEXUS checks every response plan against these." },
+    intro: "Quantity and deadline. Every plan is checked against them." },
   { title: "Budget and reference", short: "Budget and reference", tab: "Budget", fields: ["approved_spend_limit", "case_id"],
-    intro: "The most you are authorised to spend, and a reference so everyone can find this case." },
+    intro: "Your spend limit and a case reference." },
   { title: "Review and submit", short: "Review", fields: [],
-    intro: "Check your report. You can still change anything before you submit." },
+    intro: "Check your entries before you submit." },
 ];
 
 const SEVERITIES: Array<{ value: string; label: string; text: string }> = [
@@ -173,8 +173,9 @@ export function NewDisruptionPage() {
 
   return (
     <div className={s.page}>
-      <PageHeader eyebrow="Report a disruption" title="Tell NEXUS what has happened"
-                  description="Four short steps. NEXUS then finds the approved documents that apply, drafts response plans and passes them to a Supply-Chain Manager. Nothing is decided until a manager approves a plan." />
+      <PageHeader eyebrow="Operations" title="Report a disruption"
+                  actions={!fileMode ? <button type="button" className={s.textLink} onClick={() => setFileMode(true)}><FileUp size={14} aria-hidden="true" /> Upload a signal file</button> : undefined} />
+      {!fileMode && <AfterSubmit />}
 
       {apiError && (
         <div className={s.error} role="alert">
@@ -209,7 +210,7 @@ export function NewDisruptionPage() {
                       <FieldGroup>
                         <TextField label="Type of disruption" required value={form.disruption_type} onChange={set("disruption_type")} onBlur={touch("disruption_type")}
                                    error={err("disruption_type")} placeholder="e.g. Supplier plant shutdown" maxLength={80}
-                                   hint="In a few words. Choose an example or write your own." />
+                                   hint="A few words, or pick an example." />
                         <div className={s.examples} aria-label="Examples">
                           {TYPE_EXAMPLES.map((t) => (
                             <button key={t} type="button" className={cx(s.example, form.disruption_type === t && s.exampleOn)}
@@ -219,7 +220,7 @@ export function NewDisruptionPage() {
                       </FieldGroup>
                       <div className={s.row}>
                         <SelectField label="Affected supplier" required value={form.affected_supplier_id} onChange={set("affected_supplier_id")} onBlur={touch("affected_supplier_id")}
-                                     error={err("affected_supplier_id")} hint="The supplier that cannot deliver as planned">
+                                     error={err("affected_supplier_id")}>
                           <option value="">Choose a supplier</option>
                           {ref.data!.suppliers.map((sp) => <option key={sp.supplier_id} value={sp.supplier_id}>{plain(sp.name)} ({sp.supplier_id})</option>)}
                         </SelectField>
@@ -230,13 +231,13 @@ export function NewDisruptionPage() {
                       </div>
                       <SelectField label="Affected item" required value={form.affected_item_id} onChange={set("affected_item_id")} onBlur={touch("affected_item_id")}
                                    error={err("affected_item_id")}
-                                   hint={item ? `${item.stock_on_hand.toLocaleString()} units in stock; ${item.reorder_level.toLocaleString()} are kept as a protected minimum.` : "The product you will be short of"}>
+                                   hint={item ? `${item.stock_on_hand.toLocaleString()} units in stock; ${item.reorder_level.toLocaleString()} are kept as a protected minimum.` : undefined}>
                         <option value="">Choose an item</option>
                         {ref.data!.inventory_items.map((it) => <option key={it.item_id} value={it.item_id}>{plain(it.description)} ({it.item_id})</option>)}
                       </SelectField>
                       <fieldset className={s.choiceSet} aria-describedby="severity-hint">
                         <legend className={s.legend}>How severe is it? <span className={s.req} aria-hidden="true">*</span><span className="sr-only"> (required)</span></legend>
-                        <p id="severity-hint" className={s.hint}>Severity can change which responses are allowed. For example, the disruption procedure permits expedited air freight only for high or critical disruptions.</p>
+                        <p id="severity-hint" className={s.hint}>Affects which responses are allowed (e.g. air freight only for high or critical).</p>
                         <div className={s.choices}>
                           {SEVERITIES.map((sv) => (
                             <label key={sv.value} className={cx(s.choice, form.severity === sv.value && s.choiceOn)}>
@@ -251,7 +252,7 @@ export function NewDisruptionPage() {
                       </fieldset>
                       <TextAreaField label="Description (optional)" value={form.description} onChange={set("description")} onBlur={touch("description")} rows={3}
                                      error={err("description")} maxLength={1000} placeholder="e.g. Fire at the Aurora plant; restart expected in three weeks."
-                                     hint={`Anything that helps a manager understand the situation. ${form.description.length}/1,000 characters.`} />
+                                     hint={`${form.description.length}/1,000 characters`} />
                     </>
                   )}
 
@@ -260,17 +261,17 @@ export function NewDisruptionPage() {
                       <TextField label="Quantity needed (units)" required type="number" min={1} step={1} inputMode="numeric"
                                  value={form.required_demand_units} onChange={set("required_demand_units")} onBlur={touch("required_demand_units")}
                                  error={err("required_demand_units")} placeholder="e.g. 1000"
-                                 hint="The total number of units that must arrive, including any you could take from stock." />
+                                 hint="Total units that must arrive, including any taken from stock." />
                       <div className={s.row}>
                         <TextField label={TERMS.requiredDate} required type="date" min={form.signal_date || undefined}
                                    value={form.required_by_date} onChange={set("required_by_date")} onBlur={touch("required_by_date")}
-                                   error={err("required_by_date")} hint="The last day the units can arrive and still be useful." />
+                                   error={err("required_by_date")} hint="Last useful arrival day." />
                         <TextField label="Date you learned about it" required type="date"
                                    value={form.signal_date} onChange={set("signal_date")} onBlur={touch("signal_date")}
-                                   error={err("signal_date")} hint="Usually today. Supporting documents are checked as valid on this date." />
+                                   error={err("signal_date")} hint="Usually today; documents are checked as valid on this date." />
                       </div>
                       {form.signal_date && form.required_by_date && form.required_by_date >= form.signal_date && (
-                        <p className={s.note}><Clock size={14} aria-hidden="true" /> That leaves {daysBetween(form.signal_date, form.required_by_date)} days between learning about the disruption and the required delivery date.</p>
+                        <p className={s.note}><Clock size={14} aria-hidden="true" /> {daysBetween(form.signal_date, form.required_by_date)} days to the required delivery date.</p>
                       )}
                     </>
                   )}
@@ -282,12 +283,12 @@ export function NewDisruptionPage() {
                                    onChange={set("approved_spend_limit")} onBlur={touch("approved_spend_limit")} error={err("approved_spend_limit")} placeholder="e.g. 50000"
                                    hint={MONEY_RE.test(form.approved_spend_limit) && Number(form.approved_spend_limit) > 0
                                      ? `${formatCents(Math.round(Number(form.approved_spend_limit) * 100))}: the most a response plan may cost, purchase and freight together.`
-                                     : "The most a response plan may cost, purchase and freight together. Plans above it do not pass the spend check."} />
+                                     : "The most a plan may cost, purchase and freight together."} />
                       </div>
                       <div className={s.withAction}>
                         <TextField label="Case reference" required value={form.case_id} onChange={set("case_id")} onBlur={touch("case_id")} error={err("case_id")}
                                    placeholder="e.g. CASE-2026-014" maxLength={64}
-                                   hint="Letters, digits, '.', '_' or '-'. Use your own reference or a suggested one." />
+                                   hint="Letters, digits, '.', '_' or '-'." />
                         <Button variant="ghost" size="sm" onClick={suggestReference}>Suggest a reference</Button>
                       </div>
                     </>
@@ -306,23 +307,6 @@ export function NewDisruptionPage() {
             </div>
           </form>
 
-          <aside className={s.aside}>
-            <div className={s.asideBlock}>
-              <div className={s.asideTitle}>What happens after you submit</div>
-              <ol className={s.flow}>
-                <li><strong>NEXUS checks your report</strong> and gathers supplier and stock data.</li>
-                <li><strong>It finds the approved documents</strong> that apply: contracts, procedures, supplier policy.</li>
-                <li><strong>It drafts response plans</strong> and checks each one against company rules and those documents.</li>
-                <li><strong>A Supply-Chain Manager decides.</strong> You can follow the case and see the outcome.</li>
-              </ol>
-              <p className={s.asideNote}>Processing can take up to a minute. You do not need to do anything else unless NEXUS cannot accept the report.</p>
-            </div>
-            <div className={s.asideBlock}>
-              <div className={s.asideTitle}>Have a signal file instead?</div>
-              <p className={s.asideNote}>If your system exports disruption signals as JSON, you can upload the file directly.</p>
-              <button type="button" className={s.textLink} onClick={() => setFileMode(true)}><FileUp size={14} aria-hidden="true" /> Upload a signal file</button>
-            </div>
-          </aside>
         </div>
       )}
     </div>
@@ -331,6 +315,19 @@ export function NewDisruptionPage() {
 
 function daysBetween(a: string, b: string): number {
   return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+}
+
+/** What happens after submitting, as a compact visual flow instead of a paragraph. */
+function AfterSubmit() {
+  const flow: Array<{ icon: ReactNode; label: string }> = [
+    { icon: <Send size={15} />, label: "You report" }, { icon: <FileSearch size={15} />, label: "NEXUS finds approved documents" },
+    { icon: <ListChecks size={15} />, label: "Drafts and checks plans" }, { icon: <UserCheck size={15} />, label: "A manager decides" },
+  ];
+  return (
+    <ol className={s.flowStrip} aria-label="What happens after you submit">
+      {flow.map((f) => <li key={f.label}><span className={s.flowIcon} aria-hidden="true">{f.icon}</span>{f.label}</li>)}
+    </ol>
+  );
 }
 
 function FieldGroup({ children }: { children: ReactNode }) { return <div className={s.group}>{children}</div>; }
@@ -433,7 +430,7 @@ function SubmissionProgress({ caseId, startedAt }: { caseId: string | null; star
   return (
     <div className={s.page}>
       <PageHeader eyebrow="Report a disruption" title={caseId ? `Submitting ${caseId}` : "Submitting your signal file"}
-                  description="Keep this page open. When NEXUS pauses for a manager decision or a further review, you are taken to the case." />
+                  description="Keep this page open; you will be taken to the case." />
       <div className={s.progressSheet} role="status" aria-live="polite">
         <div className={s.progressHead}>
           <span className={s.spinner} aria-hidden="true" />

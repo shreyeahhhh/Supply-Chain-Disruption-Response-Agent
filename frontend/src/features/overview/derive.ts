@@ -117,6 +117,8 @@ export interface ActivityItem {
   detail?: string;
   actorId?: string;
   tone: ActivityTone;
+  /** Generation and routing metadata (attempts, token counts, applied routes); Activity History hides it by default. */
+  technical?: boolean;
 }
 
 const DECISION_TITLES: Record<string, string> = {
@@ -187,12 +189,12 @@ export function activityFromHistory(h: RunHistory, opts: { detailed?: boolean } 
           detail: flags === null ? undefined : flags ? `${flags} data flag(s)` : "no data flags" });
       } else if (detailed && node === "policy_retrieval") {
         items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "neutral", title: "Supporting documents found",
-          detail: typeof detail.overall === "string" ? `evidence ${detail.overall.replace(/_/g, " ")}` : undefined });
+          detail: typeof detail.overall === "string" && detail.overall !== "evidenced" ? `evidence ${detail.overall.replace(/_/g, " ")}` : undefined });
       } else if (detailed && node === "manager_approval") {
         items.push({ id, at, runId, caseId, kind: "workflow", category: "transition", tone: "neutral",
-          title: "Manager decision applied", detail: route ? `route: ${route.replace(/_/g, " ")}` : undefined });
+          technical: true, title: "Manager decision applied", detail: route ? `route: ${route.replace(/_/g, " ")}` : undefined });
       } else if (detailed && node === "manual_review") {
-        items.push({ id, at, runId, caseId, kind: "workflow", category: "review", tone: "neutral", title: "Further review decision applied",
+        items.push({ id, at, runId, caseId, kind: "workflow", category: "review", tone: "neutral", technical: true, title: "Further review decision applied",
           detail: route ? `route: ${route.replace(/_/g, " ")}` : undefined });
       }
     }
@@ -204,7 +206,7 @@ export function activityFromHistory(h: RunHistory, opts: { detailed?: boolean } 
       const tokens = typeof a.prompt_tokens === "number" && typeof a.completion_tokens === "number"
         ? `${a.prompt_tokens.toLocaleString()} prompt / ${a.completion_tokens.toLocaleString()} completion tokens` : null;
       items.push({ id: `${runId}:attempt:${String(a.budget_seq)}:${String(a.attempt_in_budget)}`, at: str(a.started_at) ?? h.run.created_at,
-        runId, caseId, kind: "workflow", category: "generation", tone: !outcome || outcome === "scenarios_generated" ? "info" : "warning",
+        runId, caseId, kind: "workflow", category: "generation", technical: true, tone: !outcome || outcome === "scenarios_generated" ? "info" : "warning",
         title: `Generation attempt ${String(a.attempt_in_budget)} (budget ${String(a.budget_seq)})`,
         detail: [TRIGGER_LABELS[trigger] ?? trigger.replace(/_/g, " "), outcome ? OUTCOME_LABELS[outcome] ?? outcome.replace(/_/g, " ") : null, tokens].filter(Boolean).join(" · ") });
     }

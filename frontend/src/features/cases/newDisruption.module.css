@@ -1,9 +1,14 @@
 /* Report a disruption: a guided sheet with its own composition (stepper, numbered step heading, guidance column),
    built from the NEXUS tokens. */
-.page { max-width: 1120px; }
+.page { max-width: 820px; }
 .error { margin-bottom: var(--nx-space-5); }
 .error p + p { margin-top: 4px; }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--nx-space-8); align-items: start; }
+.layout { display: block; }
+/* what happens after submitting: one compact row */
+.flowStrip { display: flex; align-items: center; gap: var(--nx-space-2); margin: 0 0 var(--nx-space-5); padding: 0; list-style: none; font-size: var(--nx-fs-xs); color: var(--nx-text-secondary); }
+.flowStrip li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.flowStrip li + li::before { content: ""; width: 18px; height: 1px; margin-right: var(--nx-space-1); background: var(--nx-border-strong); }
+.flowIcon { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--nx-teal-50); color: var(--nx-teal-700); }
 
 /* ---- the sheet -------------------------------------------------------------------------------------------- */
 .sheet, .uploadSheet, .progressSheet {
@@ -27,10 +32,10 @@
 .step-done .stepDot { border-color: var(--nx-success); background: var(--nx-success); color: #fff; }
 .stepInvalid .stepDot { border-color: var(--nx-danger); background: var(--nx-danger); color: #fff; }
 
-.stepHead { padding: var(--nx-space-6) var(--nx-space-8) var(--nx-space-2); }
+.stepHead { padding: var(--nx-space-5) var(--nx-space-8) 0; }
 .stepNo { font-size: var(--nx-fs-xs); font-weight: var(--nx-fw-semibold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--nx-teal-700); }
-.stepTitle { margin-top: 4px; font-size: var(--nx-fs-xl); font-weight: var(--nx-fw-semibold); line-height: 1.25; outline: none; }
-.stepIntro { margin-top: 6px; max-width: 620px; color: var(--nx-text-secondary); line-height: 1.5; }
+.stepTitle { margin-top: 2px; font-size: var(--nx-fs-lg); font-weight: var(--nx-fw-semibold); line-height: 1.25; outline: none; }
+.stepIntro { margin-top: 2px; font-size: var(--nx-fs-sm); max-width: 620px; color: var(--nx-text-secondary); line-height: 1.5; }
 .stepBody { display: flex; flex-direction: column; gap: var(--nx-space-5); padding: var(--nx-space-4) var(--nx-space-8) 0; animation: stepIn 180ms var(--nx-ease); }
 @keyframes stepIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .stepBody { animation: none; } }
@@ -116,6 +121,8 @@
   .aside { position: static; }
 }
 @media (max-width: 760px) {
+  .flowStrip { flex-wrap: wrap; row-gap: var(--nx-space-2); }
+  .flowStrip li + li::before { display: none; }
   .stepper { grid-template-columns: repeat(4, auto); overflow-x: auto; }
   .stepName { display: none; }
   .step-current .stepName { display: inline; }

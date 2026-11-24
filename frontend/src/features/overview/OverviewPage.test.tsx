@@ -58,6 +58,11 @@ describe("Supply-Chain Manager dashboard", () => {
     expect(order[2]).toContain("DEMO-002"); // 20 Dec
     expect(await within(queue).findByText(/3 plans eligible for approval/)).toBeInTheDocument();
     expect(await within(queue).findByText(/A supporting document is out of date/)).toBeInTheDocument();
+    const tiles = screen.getByRole("group", { name: "Decision workload" });
+    expect(within(tiles).getByRole("link", { name: /1\s*Plans to approve/ })).toBeInTheDocument();
+    expect(within(tiles).getByRole("link", { name: /2\s*Further reviews/ })).toBeInTheDocument();
+    const lanes = screen.getByRole("list", { name: /required delivery date/ });
+    expect(within(lanes).getAllByRole("listitem")).toHaveLength(3);
   });
 
   it("shows the manager's own recorded decisions", async () => {
@@ -71,9 +76,14 @@ describe("Business User dashboard", () => {
     renderAs("U-BIZ-01");
     const hero = await screen.findByRole("region", { name: "What you need to do" });
     expect(await within(hero).findByText("Nothing needs your action right now.")).toBeInTheDocument();
-    expect(within(hero).getByText(/2 with a Supply-Chain Manager, 1 with an approved plan/)).toBeInTheDocument();
     expect(within(hero).getByRole("link", { name: /Report a disruption/ })).toHaveAttribute("href", "/cases/new");
-    const list = screen.getByText("Submitted by you").closest("section")!;
+    const tiles = screen.getByRole("group", { name: "Your reports at a glance" });
+    expect(within(tiles).getByRole("link", { name: /3\s*Reported by you/ })).toHaveAttribute("href", "/cases?view=all&mine=1");
+    expect(within(tiles).getByRole("link", { name: /2\s*With a manager/ })).toBeInTheDocument();
+    expect(within(tiles).getByRole("link", { name: /1\s*Resolved/ })).toBeInTheDocument();
+    const list = screen.getByRole("list", { name: "Your cases" });
+    // each case shows its progress through the four phases, from the backend status
+    expect(within(list).getByRole("list", { name: "DEMO-001 progress: Decision" })).toBeInTheDocument();
     expect(within(list).queryByText("DEMO-002")).not.toBeInTheDocument(); // submitted by the manager
     expect(await within(list).findByText(/Next: a Supply-Chain Manager chooses a plan/)).toBeInTheDocument();
     expect(await within(list).findByText(/Plan approved · final report ready/)).toBeInTheDocument();
@@ -91,7 +101,7 @@ describe("Domain Expert dashboard", () => {
     renderAs("U-EXP-01");
     const hero = await screen.findByRole("region", { name: "Your consultations" });
     expect(await within(hero).findByText("1 consultation has been recorded with you.")).toBeInTheDocument();
-    expect(within(hero).getByText(/NEXUS does not send consultation requests or collect replies/)).toBeInTheDocument();
+    expect(within(hero).getByText("Only consultations a manager records in NEXUS appear here.")).toBeInTheDocument();
     expect(screen.getByText(/Policy v3 still applies to Caldera/)).toBeInTheDocument();
     expect(screen.queryByText(/Another expert's advice/)).not.toBeInTheDocument();
     expect(within(hero).getByRole("link", { name: /Check documents/ })).toHaveAttribute("href", "/knowledge");
@@ -112,6 +122,10 @@ describe("Compliance Reviewer dashboard", () => {
     expect(await within(hero).findByText("1 decision recorded · 1 plan approved.")).toBeInTheDocument();
     expect(within(hero).getByRole("link", { name: /Open audit trail/ })).toHaveAttribute("href", "/activity");
     expect(screen.getByText(/By Supply-Chain Manager A/)).toBeInTheDocument();
+    const tiles = screen.getByRole("group", { name: "Audit records" });
+    expect(within(tiles).getByText("Decisions recorded").previousSibling).toHaveTextContent("1");
+    expect(within(tiles).getByText("Plans approved").previousSibling).toHaveTextContent("1");
+    expect(screen.getByRole("img", { name: /Recorded decisions by type\. Approvals: 1/ })).toBeInTheDocument();
     expect(await screen.findByRole("link", { name: "Open report" })).toHaveAttribute("href", `/cases/${id(4)}?tab=report`);
     expect(screen.queryByRole("link", { name: /Report a disruption|Review and decide/ })).not.toBeInTheDocument();
   });
@@ -123,7 +137,10 @@ describe("Administrator dashboard", () => {
     const hero = await screen.findByRole("region", { name: "Platform readiness" });
     expect(await within(hero).findByText("All required services are ready.")).toBeInTheDocument();
     expect(within(hero).getByRole("link", { name: /Open System Health/ })).toHaveAttribute("href", "/system");
-    expect(screen.getByText("Plan-drafting service")).toBeInTheDocument();
+    const services = screen.getByRole("list", { name: "Service health" });
+    expect(within(services).getByText("Plan-drafting service")).toBeInTheDocument();
+    expect(within(services).getAllByText("Ready").length).toBeGreaterThan(0);
+    expect(await screen.findByRole("img", { name: /Cases by status\. Awaiting manager approval: 1, Needs further review: 2, Could not be processed: 1, Plan approved: 1/ })).toBeInTheDocument();
     expect(screen.getByText("Technical details").closest("details")!.open).toBe(false);
     expect(screen.queryByRole("list", { name: "Decision queue" })).not.toBeInTheDocument();
   });

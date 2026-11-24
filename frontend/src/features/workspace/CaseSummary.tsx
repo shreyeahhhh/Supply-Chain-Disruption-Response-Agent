@@ -41,7 +41,7 @@ export function nextStep(d: RunDetail, history: RunHistory | undefined, names: M
     const n = pa.feasible_scenario_ids?.length ?? d.feasible_scenario_ids.length;
     return { whoActs: meta.whoActs,
       headline: `${plural(n, "response plan is", "response plans are")} eligible for approval and ready for a decision.`,
-      detail: `Eligible means ${n === 1 ? "it" : "each"} passed all four company checks and is backed by approved supporting documents. A Supply-Chain Manager now approves one plan, rejects them, or requests new plans. NEXUS does not choose a plan.` };
+      detail: `${n === 1 ? "It" : "Each"} passed all four company checks and has approved supporting documents. NEXUS does not choose a plan.` };
   }
   if (d.status === "manual_review" && pa?.kind === "manual_review") {
     const code = pa.reason_code ?? "";

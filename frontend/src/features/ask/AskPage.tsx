@@ -77,8 +77,7 @@ export function AskPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Knowledge" title="Ask Documents"
-                  description="Ask questions about supplier contracts, disruption procedures and supplier policies. Answers come only from approved documents, with citations you can open." />
+      <PageHeader eyebrow="Knowledge" title="Ask Documents" />
       <div className={s.layout}>
         <div className={s.main}>
           <Panel>
@@ -100,7 +99,7 @@ export function AskPage() {
                 <Button type="submit" variant="primary" icon={<FileSearch size={15} />} loading={ask.isPending} disabled={tooShort}>
                   Ask documents</Button>
               </div>
-              <p className={s.hint}>Ctrl + Enter to ask. Questions are answered read-only: nothing is stored on the backend.</p>
+              <p className={s.hint}>Ctrl + Enter to ask · nothing is stored</p>
             </form>
           </Panel>
 
@@ -112,9 +111,8 @@ export function AskPage() {
               <div className={s.intro}>
                 <CircleHelp size={22} aria-hidden="true" />
                 <div>
-                  <div className={s.introTitle}>Grounded answers, or an honest “not evidenced”</div>
-                  <p>NEXUS searches the approved knowledge index, answers only with statements it can cite, and tells you when the
-                    documents do not cover your question. Try one of the suggested questions.</p>
+                  <div className={s.introTitle}>Answers only from approved documents</div>
+                  <p>Every statement is cited; uncovered questions are marked “not evidenced”.</p>
                 </div>
               </div>
             </Panel>
@@ -122,7 +120,7 @@ export function AskPage() {
         </div>
 
         <aside className={s.aside}>
-          <Panel title="Suggested questions" description="Topics covered by the approved knowledge pack">
+          <Panel title="Suggested questions">
             <ul className={s.suggestions}>
               {SUGGESTIONS.map((sg) => (
                 <li key={sg.question}>

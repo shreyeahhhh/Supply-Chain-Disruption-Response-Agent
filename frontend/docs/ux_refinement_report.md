@@ -580,3 +580,126 @@ Screenshots are in `docs/screenshots/ux/r6/`. `03` and `06` were taken before a 
 - **The presentation library has one version per document.** Multi-version history is covered by unit tests rather than seen in the browser.
 - **Register filters run in the browser** over up to 200 runs from `GET /runs`, which has no search, severity or supplier filter of its own. This is enough for the presentation and scratch datasets.
 - **Deferred to R7:** the Ask and Activity polish items from the original plan (technical metadata moved into details; a key-events toggle in Activity History) are not part of this R6 scope.
+
+
+## Visual design pass: dashboards, Activity History, New Disruption, text reduction
+
+Goal: a user should see what is happening and what to do without reading paragraphs.
+
+### Shared visual building blocks (`src/components/viz/`)
+
+These are small SVG/CSS components with no new dependency, in the NEXUS palette (navy, teal, semantic tones), with no gradients.
+- **Pieces:** stat tiles, donut with legend, ring meter, stacked bar, step track, day-bar chart, deadline lanes and a light section heading.
+- **Accessibility:** every chart has a text alternative (aria-label with the values).
+- **Data:** they draw only the numbers they are given.
+- **`features/overview/visual.ts`** turns backend records into chart input:
+  - Status segments (distinct chart colours where both waiting states share an amber badge).
+  - Case phases from the status.
+  - Recorded events per day.
+  - Plan counts per case.
+  - Evidence coverage.
+  - Workflow totals.
+
+### Five dashboards, each built around its primary task
+
+Every dashboard shares a compact greeting (title, name · role · date) and a navy focus band: one statement, one primary action. The detail paragraphs are gone. The compositions differ:
+
+- **Business User ("Your disruptions"):**
+  - Tiles: reported by you, with a manager, being analysed, resolved, and need correcting (shown only when there are any).
+  - Case cards, each with a four-phase step track (Reported → Analysis → Decision → Outcome) taken from the backend status, plus the next step.
+  - A recent-updates feed.
+- **Supply-Chain Manager ("Decision centre"):**
+  - Workload tiles: plans to approve, further reviews, needed within 7 days, being analysed.
+  - Decision queue in urgency order, with the decision type and severity. Approvals also show plan-eligibility pips (eligible versus drafted, from the run detail).
+  - Deadline lanes showing days to each waiting case's required delivery date.
+  - Your recent decisions.
+- **Domain Expert ("Consultations & documents"):**
+  - Only consultations recorded with you, plus a one-line note that only consultations a manager records appear.
+  - Cases under further review, with the backend reason.
+  - Document validity ring.
+  - Review-due lanes per approved document (from the backend's `as_of`).
+- **Compliance Reviewer ("Audit overview"):**
+  - Audit tiles: decisions recorded, plans approved, rejections, final reports ready.
+  - Recorded activity over the last 14 days.
+  - An audit list of recorded decisions with rationale.
+  - Decision-mix donut.
+  - Evidence coverage across the loaded run details: plans fully supported and cited claims passed.
+  - Final reports.
+- **Administrator ("Platform status"):**
+  - Service health grid with an icon and state per component; technical values stay in a collapsed disclosure.
+  - Cases-by-status donut.
+  - Document-index ring.
+  - Workflow totals from recorded history: drafting attempts, further reviews, decisions, errors.
+  - Could not be processed.
+
+### Activity History
+
+- **Grouping:** by day (sticky day heading with event count), then by case: a case header with status badge and event count, and an icon timeline per event.
+- **Event-type chips:** with icons. Types with no events are hidden.
+- **Technical details switch (off by default):** hides generation attempts, token counts, applied-route events and user IDs. When off, the switch shows how many items are hidden.
+  - These items are marked `technical` in `derive.ts`; nothing is removed from the data.
+- Decision and consultation reasons are shown as quotations.
+- The redundant "evidence evidenced" detail is dropped.
+
+### New Disruption
+
+- **Removed:** the long "What happens after you submit" side panel and the header paragraph.
+- **Added:** a one-row visual flow (You report → NEXUS finds approved documents → Drafts and checks plans → A manager decides), and "Upload a signal file" moved into the header.
+- **Layout:** the form is a single centred column (820 px).
+- **Text:** step intros and field hints are shortened, and obvious hints are removed. Validation, required marking, examples and the severity rule are kept.
+
+### Knowledge & Documents
+
+- **Removed:** the header paragraph, replaced by a "Read-only library" marker that explains the governed ingestion process on hover.
+- **Shelves:** the description lines are gone.
+- **Detail pane:** the extra footnote is gone.
+
+### Text reduced elsewhere
+
+- **Page descriptions:**
+  - Removed on Disruption cases, System Health and Ask Documents.
+  - Shortened on Decisions and the submission progress page.
+- **Ask Documents:** guidance cut to one line; shorter hint.
+- **Case workspace:** the repeated "eligible means…" explanation is shortened in the summary and the decision screen. It still says that NEXUS does not choose a plan.
+
+### Data truthfulness and boundaries
+
+- Every tile, chart, pip, lane and count is a count of records returned by `GET /runs`, `/runs/{id}`, `/runs/{id}/history`, `/knowledge/sources` or `/ready`.
+- Activity charts and workflow totals say which cases they cover: the 20 most recently updated cases for dashboards, 40 for Activity History.
+- No backend, API, schema, workflow, permission or dataset change.
+- No write path was changed, so no scratch write test was needed. The presentation data is unchanged: five runs, DEMO-001 awaiting approval with 0 decisions. `git status backend` is clean.
+
+### Tests
+
+- **Overview tests** were updated for the new compositions:
+  - Tiles (manager workload, Business User glance, audit records).
+  - The Business User's per-case progress track.
+  - Deadline lanes.
+  - Decision-mix and status donut alternatives.
+  - The service health list.
+  - The Domain Expert note.
+- **Activity tests:** events are grouped per case, and a new test checks that generation metadata is hidden until the technical switch is on.
+- **Knowledge test:** asserts the read-only marker.
+- **CaseSummary test:** new wording.
+- **Results:** 144 frontend tests pass (19 files); `tsc -b` is clean; the build succeeds; `npm audit` finds 0 vulnerabilities.
+
+### Browser review
+
+- **Sizes:** all five dashboards at 1440, 768 and 375 px; Activity History, Knowledge and New Disruption at desktop and phone.
+- **Fixes found during review:**
+  - The focus band now wraps on tablets.
+  - Tiles fit four across on tablets.
+  - The admin service grid is two columns on phones.
+  - Case IDs no longer wrap in compact rows.
+  - Name and role are no longer repeated when they are identical.
+  - The Activity time column no longer wraps.
+- **Width:** no page scrolls sideways at 375 px.
+
+Screenshots are in `docs/screenshots/ux/visual/` (01–08 desktop, 09–13 tablet, 14–20 phone). `08` was taken just before two obvious field hints were removed. `20` was captured during the step fade-in, so the form appears lighter.
+
+### Known limitations
+
+- **Evidence coverage and "Final reports ready"** cover the run details a dashboard loads (decisions waiting plus up to 12 approved cases), not every case ever recorded.
+- **Activity and workflow charts** cover the most recently updated cases (20 on dashboards, 40 on Activity History), because there is no aggregate endpoint.
+- **The presentation dataset has no decisions, consultations or approved plans**, so the Compliance decision mix, final reports and the Domain Expert consultation list show their empty states. Populated states are covered by tests.
+- **Still to do:** an identify-page polish and a full-journey regression including the backend suite (planned as R7) were not part of this pass.

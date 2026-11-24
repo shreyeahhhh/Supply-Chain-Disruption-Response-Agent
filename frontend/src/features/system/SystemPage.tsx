@@ -68,7 +68,6 @@ export function SystemPage() {
   return (
     <>
       <PageHeader eyebrow="Governance" title="System Health"
-                  description="Readiness of the services NEXUS depends on, as reported by the backend."
                   actions={<Button size="sm" icon={<RefreshCw size={14} />} onClick={() => void ready.refetch()}
                                    loading={ready.isFetching}>Refresh</Button>} />
 

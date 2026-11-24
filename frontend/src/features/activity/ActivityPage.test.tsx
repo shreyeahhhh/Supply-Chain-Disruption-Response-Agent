@@ -104,9 +104,11 @@ describe("Activity History page", () => {
 
   it("shows recorded events with timestamps, cases, responsible users and roles", async () => {
     const { calls } = renderPage();
-    expect(await screen.findByText("Plan approved")).toBeInTheDocument();
-    const approve = screen.getByText("Plan approved").closest("li")!;
-    expect(within(approve).getByRole("link", { name: "DEMO-001" })).toHaveAttribute("href", `/cases/${RUN_A.run_id}`);
+    expect(await screen.findByText("Lowest cost and on time.")).toBeInTheDocument();
+    const approve = screen.getByText("Lowest cost and on time.").closest("li")!;
+    const group = approve.closest("section")!; // events are grouped per case within a day
+    expect(within(group).getByRole("link", { name: "DEMO-001" })).toHaveAttribute("href", `/cases/${RUN_A.run_id}`);
+    expect(within(group).getAllByText("Plan approved")).toHaveLength(2); // the case status and the event
     expect(within(approve).getByText(/Supply-Chain Manager A · Supply-Chain Manager/)).toBeInTheDocument();
     expect(within(approve).getByText("Lowest cost and on time.")).toBeInTheDocument();
     expect(within(approve).getByRole("time")).toHaveAttribute("datetime", "2026-11-23T09:20:00Z");
@@ -114,12 +116,24 @@ describe("Activity History page", () => {
     expect(calls.some((c) => c.path.startsWith("/activity"))).toBe(false);
   });
 
+  it("hides generation metadata until technical details are switched on", async () => {
+    renderPage();
+    const user = userEvent.setup();
+    await screen.findByText("Lowest cost and on time.");
+    expect(screen.queryByText("Generation attempt 1 (budget 1)")).not.toBeInTheDocument();
+    expect(screen.queryByText(/prompt \/ .* completion tokens/)).not.toBeInTheDocument();
+    expect(screen.getByText("Response plans drafted", { exact: false })).toBeInTheDocument();
+    await user.click(screen.getByRole("switch", { name: /Technical details/ }));
+    expect(await screen.findByText("Generation attempt 1 (budget 1)")).toBeInTheDocument();
+    expect(screen.getByText(/3,500 prompt \/ 900 completion tokens/)).toBeInTheDocument();
+  });
+
   it("filters with the event-type chips", async () => {
     renderPage();
     const user = userEvent.setup();
-    await screen.findByText("Plan approved");
+    await screen.findByText("Lowest cost and on time.");
     await user.click(screen.getByRole("button", { name: /Further review \d/ }));
-    await waitFor(() => expect(screen.queryByText("Plan approved")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText("Lowest cost and on time.")).not.toBeInTheDocument());
     expect(screen.getByText("Further review 1 opened")).toBeInTheDocument();
     expect(screen.getByText("Domain Expert consulted")).toBeInTheDocument();
   });

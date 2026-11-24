@@ -7,7 +7,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { CalendarClock, FileSearch, FileText, Library, RotateCcw, Search, ShieldCheck } from "lucide-react";
+import { CalendarClock, FileSearch, FileText, Library, Lock, RotateCcw, Search } from "lucide-react";
 import { identityApi, knowledgeApi } from "@/api/endpoints";
 import type { KnowledgeSource } from "@/api/types";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -77,7 +77,7 @@ export function KnowledgePage() {
   return (
     <div className={s.page}>
       <PageHeader eyebrow="Knowledge" title="Knowledge & Documents"
-                  description="The approved contracts, procedures and supplier policies NEXUS may cite as supporting documents. Read-only: documents are approved and indexed through the governed ingestion process." />
+                  actions={<span className={s.readOnly} title="Documents are approved and indexed through the governed ingestion process."><Lock size={13} aria-hidden="true" /> Read-only library</span>} />
 
       <section className={s.libraryBar} aria-label="Library status">
         {q.isLoading ? <Skeleton width="50%" height={20} /> : q.isError ? null : (
@@ -123,7 +123,7 @@ export function KnowledgePage() {
                         if (items.length === 0) return null;
                         return (
                           <section key={shelf.type} className={s.shelf} aria-label={shelf.plural}>
-                            <header className={s.shelfHead}><h2>{shelf.plural} <span className={s.shelfCount}>{items.length}</span></h2><p>{shelf.what}</p></header>
+                            <header className={s.shelfHead}><h2>{shelf.plural} <span className={s.shelfCount}>{items.length}</span></h2></header>
                             <ul className={s.docList}>
                               {items.map((d) => {
                                 const v = VALIDITY_META[d.current.validity];
@@ -229,7 +229,6 @@ function DocumentDetail({ doc, evaluatedOn, names, inDrawer }: { doc: DocumentEn
       <div className={s.detailActions}>
         <Link to={`/ask?q=${encodeURIComponent(`What does the ${plain(doc.name)} say about `)}`} className={s.askLink}>
           <FileSearch size={15} aria-hidden="true" /> Ask a question about this document</Link>
-        <p className={s.subtle}><ShieldCheck size={13} aria-hidden="true" /> Answers cite the exact passage and use only approved, current documents.</p>
       </div>
     </div>
   );
