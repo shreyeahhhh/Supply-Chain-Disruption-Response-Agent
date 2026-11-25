@@ -12,7 +12,9 @@
 | WALK-104 | Awaiting manager approval | Live approval (backup if the live submission is slow) |
 | *Live case* | Submitted during the talk | Submission, live progress, evidence, plans |
 
-Before you start: run through the [checklist](demo_checklist.md). Keep the [recovery plan](recovery_plan.md) open in a second window.
+Before you start: run through the [checklist](demo_checklist.md). Keep the [recovery plan](recovery_plan.md) open in a second window. For background and answers to judges' questions, see the [presentation guide](presentation_guide.md).
+
+**The principle to repeat at every step:** the model proposes, deterministic rules decide what's eligible, a person decides what happens, and everything is recorded with its evidence.
 
 ---
 

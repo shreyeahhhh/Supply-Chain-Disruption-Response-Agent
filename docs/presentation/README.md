@@ -7,6 +7,7 @@
 | [Technical checklist](demo_checklist.md) | Before, during and after the presentation |
 | [Recovery plan](recovery_plan.md) | Response times, Groq limits, restarts, reset, labelled backups |
 | [Verification record](verification.md) | The end-to-end run, states verified and test results |
+| [Presentation guide](presentation_guide.md) | The whole project explained, from the business problem to the formulas, plus judge questions with answers |
 
 ## Capability coverage, case by case
 
