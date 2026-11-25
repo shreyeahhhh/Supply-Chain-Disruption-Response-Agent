@@ -703,3 +703,63 @@ Screenshots are in `docs/screenshots/ux/visual/` (01–08 desktop, 09–13 table
 - **Activity and workflow charts** cover the most recently updated cases (20 on dashboards, 40 on Activity History), because there is no aggregate endpoint.
 - **The presentation dataset has no decisions, consultations or approved plans**, so the Compliance decision mix, final reports and the Domain Expert consultation list show their empty states. Populated states are covered by tests.
 - **Still to do:** an identify-page polish and a full-journey regression including the backend suite (planned as R7) were not part of this pass.
+
+
+## R7. Shell, identify page and final review
+
+### Changes
+
+- **Identify page:**
+  - Once an account is chosen, the primary button reads **"Continue as {name}"**.
+  - On phones (≤480 px) the button is full width and the role summary next to it is hidden, so neither is squeezed.
+  - The "Identification only, not authentication" notice and the synthetic-environment disclosure are unchanged.
+- **Ask Documents:**
+  - The answer footer shows only "Documents valid on {date}".
+  - The index build ID, model name and latency moved into a collapsed "Technical details" disclosure. Nothing is removed.
+- **New Disruption:** the process strip now wraps, so the page no longer scrolls sideways on a tablet (it was 813 px wide at a 768 px viewport).
+
+### Five-role journey review
+
+A script in the browser visited each role's main pages in turn and checked three things on each one:
+- no sideways scrolling (page width not greater than the viewport);
+- no "could not be loaded" or error state;
+- no access-denied message.
+
+Routes covered:
+
+| Role | Pages |
+| --- | --- |
+| Business User | Overview, Disruption cases, Report a disruption, DEMO-001, Knowledge, Ask, Activity |
+| Supply-Chain Manager | Overview, Decisions, Disruption cases, DEMO-001 decision and plans tabs, Report a disruption, Knowledge, Activity |
+| Domain Expert | Overview, Disruption cases, DEMO-001, Knowledge, Ask, Activity |
+| Compliance Reviewer | Overview, Disruption cases, DEMO-001 progress and documents tabs, Activity, Knowledge, Ask |
+| Administrator | Overview, System Health, Disruption cases, Activity, Knowledge, Ask |
+
+Results:
+- **375 px:** all pages pass for all five roles.
+- **768 px:**
+  - **New Disruption overflow:** fixed (see above) and rechecked: the page is now 753 px wide.
+  - **Domain Expert on DEMO-001:** one error state appeared during the fast route-switching run. On a direct reload and a full rerun, the page loaded and every API request returned 200; the aborted requests were development double-fetches. So it was a transient load during the scripted run, not a defect. All roles then pass.
+- **1440 px:** all pages pass for all five roles.
+- **Role boundaries:** a Business User opening `/approvals` or `/system` is sent to Overview, and the navigation shows only that role's pages.
+
+Earlier stages already checked the visual layouts of every dashboard, the register, the library, Activity History and New Disruption at all three sizes. This pass confirms that the full journeys work end to end.
+
+### Final verification
+
+- **Frontend:** 144 tests pass (19 files); `tsc -b` is clean; the production build succeeds; `npm audit` finds 0 vulnerabilities.
+- **Backend regression suite:** 872 passed, 45 deselected (the integration, slow and live-LLM markers excluded by `pytest.ini`), exit code 0.
+- **Data and boundaries:**
+  - `git status backend` is clean.
+  - The presentation dataset is unchanged: five official runs, DEMO-001 awaiting approval with 0 decisions, DEMO-002 to DEMO-005 in further review.
+  - No API, schema, workflow, validation, approval or permission change was made in any refinement stage.
+
+Screenshots are in `docs/screenshots/ux/r7/`.
+
+### Known limitations (whole refinement)
+
+- **Identification is not authentication.** The identity selector is clearly labelled as such; real authentication is out of scope.
+- **Dashboard and activity summaries are limited.** They count the most recently updated cases (20 for dashboards, 40 for Activity History) and the run details each dashboard loads, because the backend has no aggregate endpoint. Each panel says what it covers.
+- **The register filters in the browser** over up to 200 runs, because `GET /runs` has no search, severity or supplier filter of its own.
+- **Some states can't be seen with the presentation data.** It has no decisions, consultations or approved plans, so those dashboard panels show their empty states in the demo. Their populated states are covered by tests.
+- **The predictive delivery-delay model was not implemented**, as instructed.
