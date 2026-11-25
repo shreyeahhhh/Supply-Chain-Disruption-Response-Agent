@@ -1,0 +1,24 @@
+{
+  "_label": "CAPTURE recorded during verification on the walkthrough environment; not a live result",
+  "_recorded_at": "2026-11-25 16:24:08",
+  "_http_status": 200,
+  "_seconds": 3.4,
+  "response": {
+    "question": "What is the warranty period for the V200 control valve?",
+    "status": "Not Evidenced",
+    "answer": null,
+    "statements": [],
+    "citations": [],
+    "excluded_sources": [],
+    "reason": "the retrieved approved passages do not address the question",
+    "as_of": "2026-11-25",
+    "index_build_id": "IB-a0858148170490f3",
+    "model": "openai/gpt-oss-120b",
+    "llm_called": true,
+    "usage": {
+      "prompt_tokens": 894,
+      "completion_tokens": 42,
+      "latency_ms": 1140
+    }
+  }
+}

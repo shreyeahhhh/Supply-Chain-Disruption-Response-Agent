@@ -1,0 +1,468 @@
+{
+  "_label": "CAPTURE recorded during verification on the walkthrough environment; not a live result",
+  "_recorded_at": "2026-11-25 16:28:31",
+  "case_id": "CASE-20261125-1625",
+  "report": {
+    "run_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0",
+    "selected_scenario_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0:b1:a1:s0",
+    "approval_decision_seq": 1,
+    "created_at": "2026-11-25T10:57:29.182527+00:00",
+    "report": {
+      "case": {
+        "affected_item_id": "ITEM-VALVE-200",
+        "affected_supplier_id": "SUP-AURORA",
+        "affected_supplier_remaining_capacity": 0,
+        "approved_spend_limit_cents": 5000000,
+        "case_id": "CASE-20261125-1625",
+        "description": null,
+        "disruption_type": "Supplier plant shutdown",
+        "received_at": "2026-11-25T10:55:55.695110Z",
+        "required_by_date": "2026-12-15",
+        "required_demand_units": 1000,
+        "run_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0",
+        "severity": "high",
+        "signal_date": "2026-11-25",
+        "source_filename": "CASE-20261125-1625.json",
+        "source_sha256": "c0e8b3450ad62514902b310e0651817a2799426348550f394492b45380ee3a53"
+      },
+      "checks": [
+        {
+          "check": "lead_time",
+          "observed": "2026-12-04",
+          "passed": true,
+          "threshold": "2026-12-15",
+          "violation": null
+        },
+        {
+          "check": "spend_limit",
+          "observed": "4500000",
+          "passed": true,
+          "threshold": "5000000",
+          "violation": null
+        },
+        {
+          "check": "stock",
+          "observed": "1000",
+          "passed": true,
+          "threshold": "1000",
+          "violation": null
+        },
+        {
+          "check": "supplier_allowlist",
+          "observed": "SUP-BRIGHTON:approved,SUP-CALDERA:approved",
+          "passed": true,
+          "threshold": "approved",
+          "violation": null
+        }
+      ],
+      "comparison": {
+        "attempt_in_budget": 1,
+        "budget_seq": 1,
+        "ranking": [
+          {
+            "latest_delivery_date": "2026-12-04",
+            "lead_time_days": 9,
+            "normalised": {
+              "cost": 0.777778,
+              "lead_time": 0.0,
+              "risk": 0.0
+            },
+            "rank": 1,
+            "risk_score": 1.5,
+            "scenario_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0:b1:a1:s0",
+            "score": 0.311111,
+            "total_cost_cents": 4500000
+          },
+          {
+            "latest_delivery_date": "2026-12-06",
+            "lead_time_days": 11,
+            "normalised": {
+              "cost": 0.0,
+              "lead_time": 1.0,
+              "risk": 0.666667
+            },
+            "rank": 2,
+            "risk_score": 1.625,
+            "scenario_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0:b1:a1:s1",
+            "score": 0.5,
+            "total_cost_cents": 4150000
+          },
+          {
+            "latest_delivery_date": "2026-12-06",
+            "lead_time_days": 11,
+            "normalised": {
+              "cost": 0.111111,
+              "lead_time": 1.0,
+              "risk": 1.0
+            },
+            "rank": 3,
+            "risk_score": 1.6875,
+            "scenario_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0:b1:a1:s3",
+            "score": 0.644444,
+            "total_cost_cents": 4200000
+          },
+          {
+            "latest_delivery_date": "2026-12-06",
+            "lead_time_days": 11,
+            "normalised": {
+              "cost": 1.0,
+              "lead_time": 1.0,
+              "risk": 0.889067
+            },
+            "rank": 4,
+            "risk_score": 1.6667,
+            "scenario_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0:b1:a1:s2",
+            "score": 0.96672,
+            "total_cost_cents": 4600000
+          }
+        ],
+        "rationale": [
+          {
+            "evidence": [
+              "IB-a0858148170490f3:CTR-AURORA-2026:v2:s3:c0",
+              "IB-a0858148170490f3:SOP-DISR-001:v1:s3:c0",
+              "IB-a0858148170490f3:SOP-DISR-001:v1:s5:c0",
+              "IB-a0858148170490f3:SOP-DISR-001:v1:s6:c0"
+            ],
+            "rank": 1,
+            "scenario_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0:b1:a1:s0",
+            "text": "Rank 1: Use full on\u2011hand stock, air freight from both approved alternates. Total USD 45,000.00, latest delivery 2026-12-04 (9 days), risk 1.5; USD 3,500.00 more than the cheapest; fastest delivery; lowest risk. All four mandatory checks passed and every material action is evidence-supported."
+          },
+          {
+            "evidence": [
+              "IB-a0858148170490f3:CTR-AURORA-2026:v2:s3:c0",
+              "IB-a0858148170490f3:SOP-DISR-001:v1:s3:c0",
+              "IB-a0858148170490f3:SOP-DISR-001:v1:s4:c0",
+              "IB-a0858148170490f3:SOP-DISR-001:v1:s5:c0",
+              "IB-a0858148170490f3:SOP-DISR-001:v1:s6:c0"
+            ],
+            "rank": 2,
+            "scenario_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0:b1:a1:s1",
+            "text": "Rank 2: On\u2011hand stock, air for Brighton, road for Caldera. Total USD 41,500.00, latest delivery 2026-12-06 (11 days), risk 1.625; lowest cost; 2 day(s) slower than the fastest; risk 1.625 vs lowest 1.5. All four mandatory checks passed and every material action is evidence-supported."
+          },
+          {
+            "evidence": [
+              "IB-a0858148170490f3:CTR-AURORA-2026:v2:s3:c0",
+              "IB-a0858148170490f3:SOP-DISR-001:v1:s3:c0",
+              "IB-a0858148170490f3:SOP-DISR-001:v1:s4:c0",
+              "IB-a0858148170490f3:SOP-DISR-001:v1:s5:c0",
+              "IB-a0858148170490f3:SOP-DISR-001:v1:s6:c0"
+            ],
+            "rank": 3,
+            "scenario_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0:b1:a1:s3",
+            "text": "Rank 3: Full on\u2011hand, Brighton air, Caldera road with adjusted quantities. Total USD 42,000.00, latest delivery 2026-12-06 (11 days), risk 1.6875; USD 500.00 more than the cheapest; 2 day(s) slower than the fastest; risk 1.6875 vs lowest 1.5. All four mandatory checks passed and every material action is evidence-supported."
+          },
+          {
+            "evidence": [
+              "IB-a0858148170490f3:CTR-AURORA-2026:v2:s3:c0",
+              "IB-a0858148170490f3:SOP-DISR-001:v1:s3:c0",
+              "IB-a0858148170490f3:SOP-DISR-001:v1:s4:c0",
+              "IB-a0858148170490f3:SOP-DISR-001:v1:s5:c0"
+            ],
+            "rank": 4,
+            "scenario_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0:b1:a1:s2",
+            "text": "Rank 4: Allocate part of on\u2011hand stock, air from Brighton, road from Caldera. Total USD 46,000.00, latest delivery 2026-12-06 (11 days), risk 1.6667; USD 4,500.00 more than the cheapest; 2 day(s) slower than the fastest; risk 1.6667 vs lowest 1.5. All four mandatory checks passed and every material action is evidence-supported."
+          }
+        ],
+        "weights": {
+          "cost": 0.4,
+          "lead_time": 0.3,
+          "risk": 0.3
+        }
+      },
+      "data_flags": [],
+      "decision": {
+        "approver_id": "U-MGR-01",
+        "approver_name": "Demo Supply-Chain Manager A (synthetic)",
+        "decided_at": "2026-11-25T10:57:29.172516+00:00",
+        "decision": "approve",
+        "decision_seq": 1,
+        "interrupt_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0:approval:1",
+        "rationale": "Arrives five days early and stays within budget; lowest risk of the eligible plans."
+      },
+      "evidence_checks": [
+        {
+          "claim_ref": "action:0",
+          "passed": true,
+          "required_tag": "alternate_supplier_sourcing",
+          "supporting_chunk_ids": [
+            "IB-a0858148170490f3:CTR-AURORA-2026:v2:s3:c0"
+          ]
+        },
+        {
+          "claim_ref": "action:0",
+          "passed": true,
+          "required_tag": "expedited_air_freight",
+          "supporting_chunk_ids": [
+            "IB-a0858148170490f3:SOP-DISR-001:v1:s5:c0"
+          ]
+        },
+        {
+          "claim_ref": "action:1",
+          "passed": true,
+          "required_tag": "alternate_supplier_sourcing",
+          "supporting_chunk_ids": [
+            "IB-a0858148170490f3:CTR-AURORA-2026:v2:s3:c0"
+          ]
+        },
+        {
+          "claim_ref": "action:1",
+          "passed": true,
+          "required_tag": "expedited_air_freight",
+          "supporting_chunk_ids": [
+            "IB-a0858148170490f3:SOP-DISR-001:v1:s5:c0"
+          ]
+        },
+        {
+          "claim_ref": "assumption:0",
+          "passed": true,
+          "required_tag": "membership_only",
+          "supporting_chunk_ids": [
+            "IB-a0858148170490f3:SOP-DISR-001:v1:s6:c0"
+          ]
+        },
+        {
+          "claim_ref": "on_hand",
+          "passed": true,
+          "required_tag": "use_on_hand_inventory",
+          "supporting_chunk_ids": [
+            "IB-a0858148170490f3:SOP-DISR-001:v1:s3:c0"
+          ]
+        },
+        {
+          "claim_ref": "trade_off:0",
+          "passed": true,
+          "required_tag": "membership_only",
+          "supporting_chunk_ids": [
+            "IB-a0858148170490f3:SOP-DISR-001:v1:s5:c0"
+          ]
+        }
+      ],
+      "generation": {
+        "attempt_in_budget": 1,
+        "budget_seq": 1,
+        "manual_review_retries_used": 0,
+        "total_generation_attempts": 1
+      },
+      "model_config": {
+        "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+        "index_build_id": "IB-a0858148170490f3",
+        "llm_model": "openai/gpt-oss-120b",
+        "llm_provider": "groq",
+        "reasoning_effort": "low"
+      },
+      "node_history": [
+        {
+          "node": "signal_intake",
+          "route": "ok",
+          "status": "succeeded",
+          "step": 1
+        },
+        {
+          "node": "supplier_context",
+          "route": "ok",
+          "status": "succeeded",
+          "step": 2
+        },
+        {
+          "node": "policy_retrieval",
+          "route": "ok",
+          "status": "succeeded",
+          "step": 3
+        },
+        {
+          "node": "scenario_generation",
+          "route": "ok",
+          "status": "succeeded",
+          "step": 4
+        },
+        {
+          "node": "constraint_validation",
+          "route": "ok",
+          "status": "succeeded",
+          "step": 5
+        },
+        {
+          "node": "risk_comparison",
+          "route": "ok",
+          "status": "succeeded",
+          "step": 6
+        },
+        {
+          "node": "manager_approval",
+          "route": "approve",
+          "status": "succeeded",
+          "step": 7
+        }
+      ],
+      "retrieval": {
+        "index_metadata": {
+          "chunk_overlap": 80,
+          "chunk_size": 700,
+          "distance": "inner_product_on_unit_vectors",
+          "embedding_dim": 384,
+          "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+          "index_build_id": "IB-a0858148170490f3",
+          "knowledge_fingerprint": "e31eb2a9e7af00740f0b1357d8783fe65ed2d555ac2f8ba4c432d84c52c036b2",
+          "manifest_sha256": "535cbdd5e0f7b68f761a8d4754d4ebe17eb346e10869e35e7ec4fc79b0924d15",
+          "normalized": true
+        },
+        "per_query": {
+          "Q-AIR": "evidenced",
+          "Q-ALLOW": "evidenced",
+          "Q-ALT": "evidenced",
+          "Q-INV": "evidenced",
+          "Q-SPEND": "evidenced",
+          "Q-STD": "evidenced"
+        },
+        "retrieval_round": 1
+      },
+      "run_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0",
+      "selected_scenario": {
+        "actions": [
+          {
+            "action_idx": 0,
+            "citations": [
+              {
+                "chunk_id": "IB-a0858148170490f3:CTR-AURORA-2026:v2:s3:c0",
+                "doc_id": "CTR-AURORA-2026",
+                "doc_name": "Master Supply Agreement: Aurora Precision Valves (synthetic)",
+                "doc_type": "contract",
+                "evidence_status": "usable",
+                "page": 3,
+                "query_id": "Q-ALT",
+                "score": 0.758075,
+                "section_id": "s3",
+                "version": 2
+              },
+              {
+                "chunk_id": "IB-a0858148170490f3:SOP-DISR-001:v1:s5:c0",
+                "doc_id": "SOP-DISR-001",
+                "doc_name": "Supply Disruption Response Procedure (synthetic)",
+                "doc_type": "sop",
+                "evidence_status": "usable",
+                "page": 5,
+                "query_id": "Q-AIR",
+                "score": 0.739409,
+                "section_id": "s5",
+                "version": 1
+              }
+            ],
+            "delivery_date": "2026-12-02",
+            "item_id": "ITEM-VALVE-200",
+            "line_purchase_cost_cents": 2400000,
+            "logistics_option_id": "LOG-AIR-01",
+            "quantity": 600,
+            "required_tags": [
+              "alternate_supplier_sourcing",
+              "expedited_air_freight"
+            ],
+            "supplier_id": "SUP-BRIGHTON"
+          },
+          {
+            "action_idx": 1,
+            "citations": [
+              {
+                "chunk_id": "IB-a0858148170490f3:CTR-AURORA-2026:v2:s3:c0",
+                "doc_id": "CTR-AURORA-2026",
+                "doc_name": "Master Supply Agreement: Aurora Precision Valves (synthetic)",
+                "doc_type": "contract",
+                "evidence_status": "usable",
+                "page": 3,
+                "query_id": "Q-ALT",
+                "score": 0.758075,
+                "section_id": "s3",
+                "version": 2
+              },
+              {
+                "chunk_id": "IB-a0858148170490f3:SOP-DISR-001:v1:s5:c0",
+                "doc_id": "SOP-DISR-001",
+                "doc_name": "Supply Disruption Response Procedure (synthetic)",
+                "doc_type": "sop",
+                "evidence_status": "usable",
+                "page": 5,
+                "query_id": "Q-AIR",
+                "score": 0.739409,
+                "section_id": "s5",
+                "version": 1
+              }
+            ],
+            "delivery_date": "2026-12-04",
+            "item_id": "ITEM-VALVE-200",
+            "line_purchase_cost_cents": 900000,
+            "logistics_option_id": "LOG-AIR-01",
+            "quantity": 200,
+            "required_tags": [
+              "alternate_supplier_sourcing",
+              "expedited_air_freight"
+            ],
+            "supplier_id": "SUP-CALDERA"
+          }
+        ],
+        "assumptions": [
+          {
+            "evidence_refs": [
+              "IB-a0858148170490f3:SOP-DISR-001:v1:s6:c0"
+            ],
+            "label": "Evidenced",
+            "text": "All shipments arrive by 2026\u201112\u201115 (signal 25\u2011Nov + lead + transit)."
+          }
+        ],
+        "attempt_in_budget": 1,
+        "budget_seq": 1,
+        "cost_breakdown": {
+          "delivery_dates": [
+            "2026-12-02",
+            "2026-12-04"
+          ],
+          "logistics_cost_cents": 1200000,
+          "missing_data": [],
+          "purchase_cost_cents": 3300000,
+          "quantity_by_supplier": {
+            "SUP-BRIGHTON": 600,
+            "SUP-CALDERA": 200
+          },
+          "requested_supply_units": 1000,
+          "shipment_legs": [
+            "SUP-BRIGHTON/LOG-AIR-01",
+            "SUP-CALDERA/LOG-AIR-01"
+          ],
+          "total_cost_cents": 4500000
+        },
+        "latest_delivery_date": "2026-12-04",
+        "lead_time_days": 9,
+        "logistics_cost_cents": 1200000,
+        "on_hand_citations": [
+          {
+            "chunk_id": "IB-a0858148170490f3:SOP-DISR-001:v1:s3:c0",
+            "doc_id": "SOP-DISR-001",
+            "doc_name": "Supply Disruption Response Procedure (synthetic)",
+            "doc_type": "sop",
+            "evidence_status": "usable",
+            "page": 3,
+            "query_id": "Q-INV",
+            "score": 0.568868,
+            "section_id": "s3",
+            "version": 1
+          }
+        ],
+        "purchase_cost_cents": 3300000,
+        "risk_narrative": "Relies on both alternate suppliers; if either faces further constraints the plan may need revision.",
+        "risk_score": 1.5,
+        "scenario_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0:b1:a1:s0",
+        "title": "Use full on\u2011hand stock, air freight from both approved alternates",
+        "total_cost_cents": 4500000,
+        "trade_offs": [
+          {
+            "evidence_refs": [
+              "IB-a0858148170490f3:SOP-DISR-001:v1:s5:c0"
+            ],
+            "label": "Evidenced",
+            "text": "Air freight incurs high freight cost but meets tight delivery window."
+          }
+        ],
+        "use_on_hand_units": 200
+      }
+    }
+  }
+}

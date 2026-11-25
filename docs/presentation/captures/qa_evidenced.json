@@ -1,0 +1,44 @@
+{
+  "_label": "CAPTURE recorded during verification on the walkthrough environment; not a live result",
+  "_recorded_at": "2026-11-25 16:22:54",
+  "_http_status": 200,
+  "_seconds": 3.7,
+  "response": {
+    "question": "When is expedited air freight allowed during a supply disruption?",
+    "status": "Evidenced",
+    "answer": "Expedited air freight via LOG-AIR-01 is allowed for disruptions classified as high or critical.",
+    "statements": [
+      {
+        "text": "Expedited air freight via LOG-AIR-01 is allowed for disruptions classified as high or critical.",
+        "citations": [
+          "IB-a0858148170490f3:SOP-DISR-001:v1:s5:c0"
+        ]
+      }
+    ],
+    "citations": [
+      {
+        "chunk_id": "IB-a0858148170490f3:SOP-DISR-001:v1:s5:c0",
+        "doc_id": "SOP-DISR-001",
+        "doc_name": "Supply Disruption Response Procedure (synthetic)",
+        "version": 1,
+        "doc_type": "sop",
+        "page": 5,
+        "section_id": "s5",
+        "score": 0.65292,
+        "approval_status": "approved",
+        "evidence_status": "usable"
+      }
+    ],
+    "excluded_sources": [],
+    "reason": null,
+    "as_of": "2026-11-25",
+    "index_build_id": "IB-a0858148170490f3",
+    "model": "openai/gpt-oss-120b",
+    "llm_called": true,
+    "usage": {
+      "prompt_tokens": 1390,
+      "completion_tokens": 142,
+      "latency_ms": 1530
+    }
+  }
+}

@@ -1,0 +1,111 @@
+# NEXUS: presentation script (13–14 minutes)
+
+**One business problem, end to end:** Aurora Precision Valves, the sole supplier of the V200 industrial control valve, has shut its plant. Demo Plant needs 1,000 valves by a fixed date, within an approved budget. We follow that disruption from the first report to an approved, evidence-backed response, and then show how the record holds up to audit.
+
+**Environment:** walkthrough environment at http://localhost:5175 (header shows *Walkthrough environment*). Prepared cases:
+
+| Case | State | Used for |
+|---|---|---|
+| WALK-101 | Plan approved, final report | Final report; recorded approval |
+| WALK-102 | Open further review, Domain Expert consultation recorded | A plan failing a check; further review; expert workspace |
+| WALK-103 | Further review closed by the manager | A recorded further-review decision |
+| WALK-104 | Awaiting manager approval | Live approval (backup if the live submission is slow) |
+| *Live case* | Submitted during the talk | Submission, live progress, evidence, plans |
+
+Before you start: run through the [checklist](demo_checklist.md). Keep the [recovery plan](recovery_plan.md) open in a second window.
+
+---
+
+### 1 · Entry page and product value (0:00–1:00)
+
+- **Screen:** http://localhost:5175 (entry page, top).
+- **Say:** "NEXUS handles supply-chain disruptions. A disruption comes in. NEXUS gathers the supplier context, finds the approved company documents that apply, drafts response plans, and checks every plan against company rules. A manager then makes the decision. Everything you'll see runs live on synthetic data."
+- **Do:** Point along the diagram: Signal → Context → Evidence → Scenarios → Validation → Decision. Point at the four checks panel.
+- **Judges see:** The product's purpose and its real workflow on one screen.
+- **Capability:** The six workflow stages, deterministic validation and human approval (BRD workflow).
+
+### 2 · A Business User reports the disruption (1:00–3:15)
+
+- **Screen:** Scroll to *Choose an account* → **Business User** → *Continue as Business User*. On the overview, click **Report a disruption**.
+- **Say:** "Our business user has just heard that the Aurora plant is shut. They don't need to know how NEXUS works. They describe the problem in four short steps."
+- **Do:**
+  1. *What happened:* click **Supplier plant shutdown**. Choose **Aurora Precision Valves**, enter **0** units it can still deliver, choose the **V200 valve**, and set severity **High**. Point out the hint showing stock on hand and the protected minimum.
+  2. *What you need:* enter **1000** units. For *Required delivery date*, enter **the presentation date + 20 days**. Leave *Date you learned about it* as today.
+  3. *Budget:* enter **50000**, then click **Suggest a reference**.
+  4. *Review:* click **Submit disruption report**.
+- **Judges see:** The live progress list: *Check the report → Gather supplier data → Find supporting documents → Draft response plans → Check plans against company rules → Compare plans*. Each step turns *Done* as the backend records it. Then the page opens the new case with a confirmation.
+- **Say while it runs (30–90 s):** "These steps are not an animation. Each one appears when the backend records it. Plan drafting uses a language model; everything after it is deterministic."
+- **Capability:** Guided intake with validation; the real LangGraph workflow; recorded node events.
+- **If it takes longer than 2 minutes:** say "The model service is busy, so let's continue with the same disruption reported earlier this morning," and open **WALK-104**. See the recovery plan.
+
+### 3 · Approved evidence (3:15–4:30)
+
+- **Screen:** The new case (or WALK-104) → **Supporting documents** tab.
+- **Say:** "NEXUS only uses approved, current documents: the supplier contract, the disruption procedure and the supplier policy. Every passage it relies on is listed, with its document, version and section."
+- **Do:** Point at the "topics backed" summary (6 of 6 in the verified run), then click **Read passage** on the Aurora contract (section 3, *Force majeure and alternate sourcing*). A side panel shows the exact text, approval and validity.
+- **Judges see:** Retrieved passages with document ID, version and validity; the full passage in a drawer, without leaving the case.
+- **Capability:** Retrieval over the approved knowledge pack (FAISS + MiniLM), document governance, source traceability.
+
+### 4 · Response scenarios and trade-offs (4:30–5:45)
+
+- **Screen:** **Response plans** tab.
+- **Say:** "The model drafted several alternative plans: different suppliers, quantities and freight. For each one NEXUS calculates the cost, the latest delivery date and a risk score. The model doesn't calculate these figures."
+- **Do:** Compare two plans: cost against the $50,000 limit, delivery date against the required date, risk.
+- **Judges see:** Plans side by side with figures, comparison rank and rationale.
+- **Capability:** Scenario generation (Groq); deterministic cost, lead-time and risk calculation; comparison of eligible plans.
+
+### 5 · Deterministic validation, including a failing plan (5:45–6:45)
+
+- **Screen:** Switch to **WALK-102** (Disruption cases → WALK-102) → **Response plans**.
+- **Say:** "Here the approved budget was only $30,000. Every plan NEXUS drafted costs more, so each one fails the spend check. That's a deterministic rule, not a judgement by the model. The explanation shows the actual figures."
+- **Do:** Open a failing plan; show the failed *Within the approved spend limit* check with observed and threshold values, and the other three checks.
+- **Judges see:** The four checks (stock, required date, spend limit, approved supplier), shown separately from evidence support, with the real values behind each failure.
+- **Capability:** Deterministic validation (BRD 5.1). A plan is eligible only if all four checks pass *and* it is evidence-supported.
+
+### 6 · The manager decides: human in the loop (6:45–8:45)
+
+- **Screen:** Account menu (top right) → **Supply-Chain Manager** (one click).
+- **Say:** "Now the person who's accountable. The decision centre puts the most urgent decisions first and compares the eligible plans for the case at the top."
+- **Do:**
+  1. Point at the workload tiles, the plan comparison (cost against the limit marker, delivery, risk, checks) and the required-date bars.
+  2. Open the live case (or **WALK-104**) → **Decisions** tab.
+  3. Select a plan. Type a reason that matches the figures on screen (plans vary from run to run), for example: *"Arrives five days early and stays within budget; lowest risk of the eligible plans."* Click **Approve selected plan**, then **Approve plan** in the confirmation dialog.
+- **Say:** "NEXUS never picks a plan. The comparison rank is information only. Only eligible plans can be selected, and a reason is required. Reject or request new plans would be recorded the same way."
+- **Judges see:** The confirmation dialog, then the outcome: *Plan approved*, approved by Supply-Chain Manager A, *Final report ready*.
+- **Capability:** Human-in-the-loop approval (LangGraph interrupt and resume), role permissions, rationale capture.
+
+### 7 · The evidence-backed final report (8:45–9:45)
+
+- **Screen:** **Open final report** on the case just approved. If you used WALK-104, use that case; **WALK-101** is a prepared alternative.
+- **Say:** "The final report records the disruption, the approved plan with its figures and check results, the supporting passages, and who decided what, when and why."
+- **Do:** Scroll through the sections; open one cited passage.
+- **Judges see:** A stored report generated from the approved plan, with citations.
+- **Capability:** Report generation after approval; evidence carried through to the outcome.
+
+### 8 · Further review (9:45–10:45)
+
+- **Screen:** **WALK-102** → **Further review** tab.
+- **Say:** "When fewer than two distinct plans pass, NEXUS doesn't lower the bar. It redrafts automatically, and then hands the case to a manager. Here a Domain Expert's advice is already on record. The manager can draft new plans, close the case or escalate it. NEXUS offers only the actions that apply to this reason; searching the documents again isn't offered here, because the evidence wasn't the problem."
+- **Do:** Show the reason, the allowed actions with their consequences, and the recorded consultation in the decision record. Optionally open **Progress** to show the automatic redraft. Then open **WALK-103** and show the closed outcome with the manager's reason.
+- **Capability:** Bounded regeneration, the manual-review route, recorded consultation, no rule relaxation.
+
+### 9 · Compliance: decisions and audit history (10:45–12:00)
+
+- **Screen:** Account menu → **Compliance Reviewer**.
+- **Say:** "Compliance sees everything and can change nothing. The decisions recorded today, approvals against rejections, evidence coverage, and the final reports."
+- **Do:** Point at the decision list with reasons and at the evidence-coverage ring. Open **Audit trail** (Activity History): events grouped by day and case. Toggle **Technical details** to show the generation attempts and token counts being revealed.
+- **Judges see:** The approval you just made at the top, with its reason; a complete event history.
+- **Capability:** Audit trail from recorded history; read-only role; decision traceability.
+
+### 10 · Ask the documents, plus the expert and admin views (12:00–13:30)
+
+- **Screen:** **Ask Documents** (any role).
+- **Do and say:**
+  1. Click the suggested question *"When is expedited air freight allowed during a supply disruption?"* (it is sent immediately). "The answer is built only from approved passages, and every statement is cited." Open one source.
+  2. Click the suggestion under *Outside the documents*: *"What is the warranty period for the V200 control valve?"* (it is sent immediately). "The documents don't cover warranties, so NEXUS says so. It doesn't make up an answer."
+  3. *(If time)* Switch to **Domain Expert**: the consultation recorded on WALK-102, document validity and review dates. Then **Administrator**: service readiness and the document index.
+- **Capability:** Grounded Q&A with citations; the insufficient-evidence status; role-specific workspaces.
+
+### Close (13:30–14:00)
+
+- **Say:** "One disruption, from report to an approved, evidence-backed decision. The model drafts options, deterministic rules decide what's eligible, a person decides, and everything is on record."

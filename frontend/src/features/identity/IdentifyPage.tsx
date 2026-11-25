@@ -19,6 +19,7 @@ import { ROLE_LABELS, ROLE_ORDER, ROLE_SUMMARIES } from "@/auth/permissions";
 import { Wordmark } from "@/components/layout/Logo";
 import { Button, Callout, ErrorState, Skeleton, TextField } from "@/components/ui";
 import { cx } from "@/lib/cx";
+import { ENVIRONMENT, IS_WALKTHROUGH } from "@/lib/environment";
 import { personName } from "@/lib/format";
 import { ProcessDiagram } from "./ProcessDiagram";
 import s from "./landing.module.css";
@@ -101,7 +102,7 @@ export function IdentifyPage() {
       <section className={s.hero} aria-labelledby="hero-title">
         <div className={s.topbar}>
           <Wordmark inverse />
-          <span className={s.env} title="All cases, suppliers and documents in this environment are synthetic">Synthetic environment</span>
+          <span className={s.env} title={ENVIRONMENT.title}>{IS_WALKTHROUGH ? ENVIRONMENT.label : "Synthetic environment"}</span>
         </div>
         <div className={s.heroGrid}>
           <div className={s.heroText}>

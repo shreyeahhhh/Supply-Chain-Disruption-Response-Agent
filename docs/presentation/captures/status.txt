@@ -1,0 +1,17 @@
+CAPTURE recorded during verification on the walkthrough environment (2026-11-25 16:55), final prepared state after reset; not a live result
+
+{"case": "WALK-101", "submitted": "awaiting_approval", "action": "approved 62a5f854-8977-4804-91c6-541e0c17ac23:b1:a1:s0 (HTTP 200)", "now": "completed", "expected": "completed", "ok": true, "seconds": 44.8}
+  pacing 90s for the Groq token window...
+{"case": "WALK-102", "submitted": "manual_review", "action": "consultation with U-EXP-01 recorded (HTTP 201)", "now": "manual_review", "expected": "manual_review", "ok": true, "seconds": 56.3}
+  pacing 90s for the Groq token window...
+{"case": "WALK-103", "submitted": "manual_review", "action": "closed (HTTP 200)", "now": "closed", "expected": "closed", "ok": true, "seconds": 56.7}
+  pacing 90s for the Groq token window...
+{"case": "WALK-104", "submitted": "awaiting_approval", "action": "left as submitted", "now": "awaiting_approval", "expected": "awaiting_approval", "ok": true, "seconds": 10.8}
+walkthrough backend: http://localhost:8002
+  WALK-101: completed          plans 3 (eligible 3, failing checks 0) | evidence passages 18 | decisions 1 | consultations 0 | report yes  [OK]
+  WALK-102: manual_review      plans 2 (eligible 0, failing checks 2) | evidence passages 18 | decisions 0 | consultations 1 | report no | review reason insufficient_feasible_scenarios  [OK]
+  WALK-103: closed             plans 2 (eligible 0, failing checks 2) | evidence passages 18 | decisions 1 | consultations 0 | report no | review reason insufficient_feasible_scenarios  [OK]
+  WALK-104: awaiting_approval  plans 2 (eligible 2, failing checks 0) | evidence passages 18 | decisions 0 | consultations 0 | report no  [OK]
+all prepared states as expected
+
+[exited with code 0]

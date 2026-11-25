@@ -1,0 +1,188 @@
+{
+  "_label": "CAPTURE recorded during verification on the walkthrough environment; not a live result",
+  "_recorded_at": "2026-11-25 16:28:31",
+  "case_id": "CASE-20261125-1625",
+  "history": {
+    "run": {
+      "run_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0",
+      "case_id": "CASE-20261125-1625",
+      "status": "completed",
+      "current_node": "reporting",
+      "submitted_by": "U-BIZ-01",
+      "created_at": "2026-11-25T10:55:55.695110+00:00",
+      "updated_at": "2026-11-25T10:57:29.182527+00:00",
+      "severity": null,
+      "disruption_type": null,
+      "affected_supplier_id": null,
+      "affected_supplier_name": null,
+      "affected_item_id": null,
+      "affected_item_description": null,
+      "signal_date": null,
+      "required_by_date": null,
+      "required_demand_units": null
+    },
+    "node_events": [
+      {
+        "run_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0",
+        "step": 1,
+        "node": "signal_intake",
+        "status": "succeeded",
+        "route": "ok",
+        "detail": null,
+        "started_at": "2026-11-25T10:55:55.705904Z",
+        "finished_at": "2026-11-25T10:55:55.716049Z"
+      },
+      {
+        "run_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0",
+        "step": 2,
+        "node": "supplier_context",
+        "status": "succeeded",
+        "route": "ok",
+        "detail": {
+          "data_flags": []
+        },
+        "started_at": "2026-11-25T10:55:55.716049Z",
+        "finished_at": "2026-11-25T10:55:55.723728Z"
+      },
+      {
+        "run_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0",
+        "step": 3,
+        "node": "policy_retrieval",
+        "status": "succeeded",
+        "route": "ok",
+        "detail": {
+          "overall": "evidenced",
+          "retrieval_round": 1
+        },
+        "started_at": "2026-11-25T10:55:55.723728Z",
+        "finished_at": "2026-11-25T10:55:55.783189Z"
+      },
+      {
+        "run_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0",
+        "step": 4,
+        "node": "scenario_generation",
+        "status": "succeeded",
+        "route": "ok",
+        "detail": {
+          "attempt_in_budget": 1,
+          "budget_seq": 1,
+          "completion_tokens": 2778,
+          "prompt_tokens": 3502,
+          "scenarios": 4,
+          "trigger": "initial"
+        },
+        "started_at": "2026-11-25T10:55:55.786319Z",
+        "finished_at": "2026-11-25T10:56:03.183624Z"
+      },
+      {
+        "run_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0",
+        "step": 5,
+        "node": "constraint_validation",
+        "status": "succeeded",
+        "route": "ok",
+        "detail": {
+          "distinct_feasible": 4,
+          "feasible": 4,
+          "scenarios": 4
+        },
+        "started_at": "2026-11-25T10:56:03.187673Z",
+        "finished_at": "2026-11-25T10:56:03.201826Z"
+      },
+      {
+        "run_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0",
+        "step": 6,
+        "node": "risk_comparison",
+        "status": "succeeded",
+        "route": "ok",
+        "detail": {
+          "ranked": [
+            "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0:b1:a1:s0",
+            "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0:b1:a1:s1",
+            "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0:b1:a1:s3",
+            "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0:b1:a1:s2"
+          ]
+        },
+        "started_at": "2026-11-25T10:56:03.204596Z",
+        "finished_at": "2026-11-25T10:56:03.210967Z"
+      },
+      {
+        "run_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0",
+        "step": 7,
+        "node": "manager_approval",
+        "status": "succeeded",
+        "route": "approve",
+        "detail": {
+          "decision": "approve"
+        },
+        "started_at": "2026-11-25T10:56:03.219216Z",
+        "finished_at": "2026-11-25T10:57:29.175685Z"
+      },
+      {
+        "run_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0",
+        "step": 8,
+        "node": "reporting",
+        "status": "succeeded",
+        "route": "ok",
+        "detail": null,
+        "started_at": "2026-11-25T10:57:29.175685Z",
+        "finished_at": "2026-11-25T10:57:29.182527Z"
+      }
+    ],
+    "errors": [],
+    "generation_budgets": [
+      {
+        "run_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0",
+        "budget_seq": 1,
+        "max_attempts": 2,
+        "granted_by": "initial",
+        "granted_by_decision_seq": null,
+        "granted_at": "2026-11-25T10:55:55.695110Z"
+      }
+    ],
+    "generation_attempts": [
+      {
+        "run_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0",
+        "budget_seq": 1,
+        "attempt_in_budget": 1,
+        "trigger": "initial",
+        "trigger_decision_seq": null,
+        "feedback": [],
+        "outcome": "scenarios_generated",
+        "llm_latency_ms": 7390,
+        "prompt_tokens": 3502,
+        "completion_tokens": 2778,
+        "rate_limit_429_count": 0,
+        "rate_limit_wait_ms": 0,
+        "rate_limit_headers": {
+          "x-ratelimit-limit-requests": "1000",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "993",
+          "x-ratelimit-remaining-tokens": "2763",
+          "x-ratelimit-reset-requests": "10m4.8s",
+          "x-ratelimit-reset-tokens": "39.277s"
+        },
+        "evidence_chunk_count": 12,
+        "started_at": "2026-11-25T10:55:55.788326Z"
+      }
+    ],
+    "decisions": [
+      {
+        "run_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0",
+        "decision_seq": 1,
+        "kind": "approval",
+        "decision": "approve",
+        "scenario_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0:b1:a1:s0",
+        "budget_seq": 1,
+        "attempt_in_budget": 1,
+        "review_seq": null,
+        "rationale": "Arrives five days early and stays within budget; lowest risk of the eligible plans.",
+        "actor_id": "U-MGR-01",
+        "interrupt_id": "4a48f3a5-b2bd-4705-ae23-8eb3870ed4b0:approval:1",
+        "grants_new_budget": false,
+        "decided_at": "2026-11-25T10:57:29.172516Z"
+      }
+    ],
+    "review_cases": [],
+    "consultations": []
+  }
+}

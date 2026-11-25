@@ -11,6 +11,7 @@ import { useIdentity } from "@/auth/IdentityProvider";
 import { ROLE_LABELS, ROLE_ORDER } from "@/auth/permissions";
 import { Badge, Button } from "@/components/ui";
 import { cx } from "@/lib/cx";
+import { ENVIRONMENT, IS_WALKTHROUGH } from "@/lib/environment";
 import { initials, personName } from "@/lib/format";
 import s from "./layout.module.css";
 
@@ -71,7 +72,7 @@ export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
               : <span className={s.pendingLabel}>No pending actions</span>}
           </Link>
         )}
-        <Badge tone="outline" title="All data in this environment is synthetic">Synthetic data</Badge>
+        <Badge tone={IS_WALKTHROUGH ? "accent" : "outline"} title={ENVIRONMENT.title}>{ENVIRONMENT.label}</Badge>
         <div className={s.userMenuWrap} ref={menuRef}>
           <button type="button" className={cx(s.userButton, open && s.userButtonOpen)} aria-haspopup="menu"
                   aria-expanded={open} onClick={() => setOpen((v) => !v)}

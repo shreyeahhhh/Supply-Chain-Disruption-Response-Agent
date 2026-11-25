@@ -1,0 +1,79 @@
+{
+  "_label": "CAPTURE recorded during verification on the walkthrough environment; not a live result",
+  "_recorded_at": "2026-11-25 16:28:31",
+  "case_id": "WALK-102",
+  "status": "manual_review",
+  "pending_action": {
+    "kind": "manual_review",
+    "allowed_actions": [
+      "regenerate",
+      "close",
+      "escalate"
+    ],
+    "budget_seq": null,
+    "attempt_in_budget": null,
+    "feasible_scenario_ids": null,
+    "review_seq": 1,
+    "reason_code": "insufficient_feasible_scenarios",
+    "detail": {
+      "feasible_count": 0,
+      "distinct_feasible_count": 0,
+      "budget_seq": 1,
+      "attempt_in_budget": 2,
+      "feedback": [
+        {
+          "scenario_id": "6fb234ef-3fda-4685-94a1-d09225a4323c:b1:a2:s0",
+          "failed_checks": {
+            "spend_limit": [
+              "OVER_LIMIT:3800000>3000000"
+            ]
+          },
+          "unsupported_claims": []
+        },
+        {
+          "scenario_id": "6fb234ef-3fda-4685-94a1-d09225a4323c:b1:a2:s1",
+          "failed_checks": {
+            "spend_limit": [
+              "OVER_LIMIT:4200000>3000000"
+            ]
+          },
+          "unsupported_claims": []
+        }
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "scenario": "6fb234ef-3fda-4685-94a1-d09225a4323c:b1:a2:s0",
+      "total_cost_cents": 3800000,
+      "failed_checks": [
+        {
+          "scenario_id": "6fb234ef-3fda-4685-94a1-d09225a4323c:b1:a2:s0",
+          "check": "spend_limit",
+          "passed": false,
+          "observed": "3800000",
+          "threshold": "3000000",
+          "violations": [
+            "OVER_LIMIT:3800000>3000000"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": "6fb234ef-3fda-4685-94a1-d09225a4323c:b1:a2:s1",
+      "total_cost_cents": 4200000,
+      "failed_checks": [
+        {
+          "scenario_id": "6fb234ef-3fda-4685-94a1-d09225a4323c:b1:a2:s1",
+          "check": "spend_limit",
+          "passed": false,
+          "observed": "4200000",
+          "threshold": "3000000",
+          "violations": [
+            "OVER_LIMIT:4200000>3000000"
+          ]
+        }
+      ]
+    }
+  ]
+}
