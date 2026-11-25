@@ -119,4 +119,5 @@ def history(repos: Repositories, run_id: str) -> dict[str, Any]:
     return {"run": run_summary(h.run, None if h.disruption is None else h.disruption.case_id).model_dump(mode="json"),
             "node_events": dump(h.node_events), "errors": dump(h.errors), "generation_budgets": dump(h.budgets),
             "generation_attempts": dump(h.attempts), "decisions": dump(h.decisions),
-            "review_cases": dump(h.review_cases), "consultations": dump(h.consultations)}
+            "review_cases": dump(h.review_cases), "consultations": dump(h.consultations),
+            "recovery_analyses": repos.recovery.list_for_run(run_id)}

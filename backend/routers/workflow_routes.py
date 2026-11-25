@@ -178,3 +178,26 @@ def add_consultation(request: Request, run_id: str, body: ConsultationRequest,
             raise ApiError(409, "conflict", "the consultation is not allowed in the current review state") from None
     return {"run_id": run_id, "review_seq": case.review_seq, "consulted_user_id": expert.user_id,
             "recorded_by": user.user_id, "notes": body.notes}
+
+
+# ---- Recovery Advisor (advisory; docs/design/recovery_advisor.md) ----------------------------------------
+@router.post("/runs/{run_id}/recovery-analysis", status_code=status.HTTP_201_CREATED,
+             responses={**ERRORS, 429: {"model": ErrorResponse}},
+             summary="Analyse what would have to change for two compliant plans to exist, and what policy says about "
+                     "it (further review for insufficient feasible scenarios only; changes nothing in the run)")
+def recovery_analysis(request: Request, run_id: str, user: User = Depends(require_roles(MANAGERS))) -> dict:
+    _known_run(request, run_id)
+    with request.app.state.run_locks(run_id):
+        snap = _runner(request).snapshot(run_id)
+        try:
+            return request.app.state.recovery_advisor.analyse(snap, actor_id=user.user_id)
+        except ConstraintViolationError:
+            raise ApiError(409, "conflict", "a recovery analysis is not allowed in the current review state",
+                           run_id=run_id) from None
+
+
+@router.get("/runs/{run_id}/recovery-analyses", responses=ERRORS,
+            summary="Recovery analyses recorded for the run, newest first (read-only)")
+def list_recovery_analyses(request: Request, run_id: str, _: User = Depends(require_roles(ALL_ROLES))) -> list[dict]:
+    _known_run(request, run_id)
+    return request.app.state.repos.recovery.list_for_run(run_id)

@@ -37,7 +37,8 @@
                   "pm.collectionVariables.set('runStamp', stamp);",
                   "pm.collectionVariables.set('caseRef', `PM-${stamp}-A`);",
                   "pm.collectionVariables.set('reviewCaseRef', `PM-${stamp}-B`);",
-                  "pm.collectionVariables.set('badCaseRef', `PM-${stamp}-X`);"
+                  "pm.collectionVariables.set('badCaseRef', `PM-${stamp}-X`);",
+                  "pm.collectionVariables.set('recoveryCaseRef', `PM-${stamp}-R`);"
                 ]
               }
             },
@@ -1705,6 +1706,42 @@
           ]
         },
         {
+          "id": "5614078e-6096-5c65-924a-c95e61b54a58",
+          "name": "Recovery analysis on a rejected case \u2192 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{managerId}}"
+              }
+            ],
+            "description": "The Recovery Advisor is available only when fewer than two plans passed the checks. A rejection means compliant plans existed, so the request is refused (201 only if the case went straight to further review for insufficient feasible scenarios).",
+            "url": {
+              "raw": "{{baseUrl}}/runs/{{reviewRunId}}/recovery-analysis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runs",
+                "{{reviewRunId}}",
+                "recovery-analysis"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('only for insufficient feasible scenarios', () => pm.expect([409, 201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "id": "4f609f69-553b-5e9c-9100-ee879f1b591d",
           "name": "Disallowed review action \u2192 409",
           "request": {
@@ -2152,6 +2189,393 @@
           ]
         }
       ]
+    },
+    {
+      "name": "8 \u00b7 Recovery Advisor (live model)",
+      "item": [
+        {
+          "id": "cdc95061-e019-5b77-ad6a-6f3017955b1b",
+          "name": "Submit an over-budget disruption ($30,000 limit)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{businessUserId}}"
+              }
+            ],
+            "description": "Two Groq calls (draft, automatic redraft). No plan fits within $30,000, so the case goes to further review with reason insufficient_feasible_scenarios.",
+            "url": {
+              "raw": "{{baseUrl}}/cases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "(built by the pre-request script)"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Pause so the Groq tokens-per-minute window can refill before another model call (see README).",
+                  "const ms = Number(pm.collectionVariables.get('groqPauseMs') || pm.environment.get('groqPauseMs') || 0);",
+                  "if (ms > 0) { setTimeout(() => {}, ms); }",
+                  "const signal = {\"schema_version\": \"1.0\", \"case_id\": \"__CASE__\", \"disruption_type\": \"supplier_plant_shutdown\", \"affected_supplier_id\": \"SUP-AURORA\", \"affected_item_id\": \"ITEM-VALVE-200\", \"affected_supplier_remaining_capacity\": 0, \"severity\": \"high\", \"signal_date\": \"2026-12-01\", \"required_by_date\": \"2026-12-15\", \"required_demand_units\": 1000, \"approved_spend_limit\": \"30000.00\", \"description\": \"Synthetic: cheapest compliant plan costs more than the approved limit.\"};",
+                  "signal.case_id = pm.collectionVariables.get('recoveryCaseRef');",
+                  "const content = JSON.stringify(signal);",
+                  "const boundary = 'NEXUSPostmanBoundary7d1c';",
+                  "const body = `--${boundary}\\r\\nContent-Disposition: form-data; name=\"file\"; filename=\"signal.json\"\\r\\nContent-Type: application/json\\r\\n\\r\\n${content}\\r\\n--${boundary}--\\r\\n`;",
+                  "pm.request.body.update({ mode: 'raw', raw: body });",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: `multipart/form-data; boundary=${boundary}` });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('recoveryRunId', j.run_id);",
+                  "const reason = j.pending_action && j.pending_action.reason_code;",
+                  "pm.test('further review: fewer than two eligible plans (rate_limited means wait and re-run)', () => pm.expect(['insufficient_feasible_scenarios', 'rate_limited']).to.include(reason));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "a013b820-2b52-559c-b814-7daf74ce4c3f",
+          "name": "Recovery analysis as Business User \u2192 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{businessUserId}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/runs/{{recoveryRunId}}/recovery-analysis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runs",
+                "{{recoveryRunId}}",
+                "recovery-analysis"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "ce496b3d-d848-5e6a-86e5-5628131f3043",
+          "name": "Analyse recovery options",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{managerId}}"
+              }
+            ],
+            "description": "One Groq call. Pauses first (groqPauseMs). The figures are deterministic; the model assesses policy with citations. Changes nothing in the run.",
+            "url": {
+              "raw": "{{baseUrl}}/runs/{{recoveryRunId}}/recovery-analysis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runs",
+                "{{recoveryRunId}}",
+                "recovery-analysis"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const ms = Number(pm.collectionVariables.get('groqPauseMs') || pm.environment.get('groqPauseMs') || 0);",
+                  "if (ms > 0) { setTimeout(() => {}, ms); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "const spend = j.options.options.find((o) => o.kind === 'spend_limit');",
+                  "pm.test('two compliant plans need a $41,500 limit (cheapest $38,000)', () => { pm.expect(spend.required.approved_spend_limit_cents).to.eql(4150000); pm.expect(spend.required.cheapest_compliant_cost_cents).to.eql(3800000); });",
+                  "pm.test('every resulting plan passes all four checks (hypothetically)', () => j.options.options.filter((o) => o.available).forEach((o) => o.plans.forEach((p) => pm.expect(Object.values(p.checks).every(Boolean) || o.kind === 'unapproved_supplier').to.eql(true))));",
+                  "pm.test('policy assessed, or deterministic options only', () => pm.expect(['assessed', 'assessment_unavailable']).to.include(j.assessment_status));",
+                  "if (j.assessment_status === 'assessed') { pm.test('an unapproved supplier is never permitted', () => { const a = j.assessment.assessments.find((x) => x.option_id === 'OPT-UNAPPROVED'); if (a) pm.expect(a.policy_status).to.eql('not_permitted'); }); pm.test('every assessment that is not 'not_addressed' cites a passage', () => j.assessment.assessments.forEach((a) => { if (a.policy_status !== 'not_addressed') pm.expect(a.citations.length).to.be.above(0); })); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "e987693e-e791-5632-97ea-354fb27b28e9",
+          "name": "Analyse again immediately \u2192 429",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{managerId}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/runs/{{recoveryRunId}}/recovery-analysis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runs",
+                "{{recoveryRunId}}",
+                "recovery-analysis"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 429', () => pm.response.to.have.status(429));",
+                  "pm.test('error_code is rate_limited', () => pm.expect(pm.response.json().error_code).to.eql('rate_limited'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "d1698153-2b5f-5fb1-b5c1-ada622db3d2a",
+          "name": "Recovery analyses (Compliance Reviewer)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{complianceId}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/runs/{{recoveryRunId}}/recovery-analyses",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runs",
+                "{{recoveryRunId}}",
+                "recovery-analyses"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('one analysis stored', () => pm.expect(pm.response.json().length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "d8ae48c7-29b5-53a5-849c-59cfbe5de7ac",
+          "name": "History includes the analysis",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{complianceId}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/runs/{{recoveryRunId}}/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runs",
+                "{{recoveryRunId}}",
+                "history"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('recovery_analyses in history', () => pm.expect(pm.response.json().recovery_analyses.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "995db9f1-d5ef-5531-8fb9-cdb8e4c51a6e",
+          "name": "Run unchanged by the analysis",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{complianceId}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/runs/{{recoveryRunId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runs",
+                "{{recoveryRunId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('still in further review, no retry used', () => { pm.expect(j.status).to.eql('manual_review'); pm.expect(j.counters.manual_review_retries_used).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "434935c4-94bd-5629-91ab-f2b67c53d8e5",
+          "name": "Close the over-budget case",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{managerId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/runs/{{recoveryRunId}}/manual-review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runs",
+                "{{recoveryRunId}}",
+                "manual-review"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"close\",\n  \"rationale\": \"Postman: closing to resubmit with a revised, authorised spend limit.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('closed', () => pm.expect(pm.response.json().status).to.eql('closed'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "062780ce-59ef-5895-abea-932259aa9524",
+          "name": "Analysis after close \u2192 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{managerId}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/runs/{{recoveryRunId}}/recovery-analysis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runs",
+                "{{recoveryRunId}}",
+                "recovery-analysis"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
@@ -2172,6 +2596,10 @@
       "value": ""
     },
     {
+      "key": "recoveryCaseRef",
+      "value": ""
+    },
+    {
       "key": "runId",
       "value": ""
     },
@@ -2181,6 +2609,10 @@
     },
     {
       "key": "reviewRunId",
+      "value": ""
+    },
+    {
+      "key": "recoveryRunId",
       "value": ""
     },
     {

@@ -12,6 +12,7 @@ import type {
   RunDetail,
   RunHistory,
   RunReport,
+  RecoveryAnalysis,
   RunSummary,
   WorkflowStatus,
 } from "./types";
@@ -49,6 +50,11 @@ export const runsApi = {
     request<RunDetail>(`/runs/${encodeURIComponent(runId)}/manual-review`, { json: body }),
   consult: (runId: string, body: { consulted_user_id: string; notes: string }) =>
     request<Record<string, unknown>>(`/runs/${encodeURIComponent(runId)}/manual-review/consultations`, { json: body }),
+  /** Recovery Advisor: advisory analysis during further review (changes nothing in the run). */
+  analyseRecovery: (runId: string) =>
+    request<RecoveryAnalysis>(`/runs/${encodeURIComponent(runId)}/recovery-analysis`, { method: "POST" }),
+  recoveryAnalyses: (runId: string, signal?: AbortSignal) =>
+    request<RecoveryAnalysis[]>(`/runs/${encodeURIComponent(runId)}/recovery-analyses`, { signal }),
 };
 
 export const knowledgeApi = {

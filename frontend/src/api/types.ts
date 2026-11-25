@@ -146,6 +146,64 @@ export interface RunHistory {
   decisions: Array<Record<string, unknown>>;
   review_cases: Array<Record<string, unknown>>;
   consultations: Array<Record<string, unknown>>;
+  /** Recovery Advisor analyses, newest first (additive; absent on older backends). */
+  recovery_analyses?: RecoveryAnalysis[];
+}
+
+// ---- Recovery Advisor (docs/design/recovery_advisor.md) ------------------------------------------------------
+export type RecoveryKind = "spend_limit" | "required_date" | "quantity" | "date_and_spend" | "unapproved_supplier";
+export type PolicyStatus = "permitted" | "requires_new_authorisation" | "not_permitted" | "not_addressed";
+
+export interface RecoveryPlan {
+  use_on_hand_units: number;
+  actions: Array<{ supplier_id: string; supplier_name: string; allowlist_status: string; quantity: number;
+    logistics_option_id: string; mode: string; delivery_date: string | null }>;
+  supply_units: number;
+  total_cost_cents: number | null;
+  latest_delivery_date: string | null;
+  risk_score: number | null;
+  checks: Record<string, boolean>;
+}
+
+export interface RecoveryOption {
+  option_id: string;
+  kind: RecoveryKind;
+  available: boolean;
+  current: Record<string, number | string>;
+  required: Record<string, number | string | string[]> | null;
+  plans: RecoveryPlan[];
+  reason: string | null;
+  count?: number;
+  suppliers?: Array<{ supplier_id: string; name: string; allowlist_status: string }>;
+}
+
+export interface RecoveryAssessment {
+  option_id: string;
+  policy_status: PolicyStatus;
+  model_status: PolicyStatus;
+  explanation: string;
+  override: string | null;
+  citations: Array<{ chunk_id: string; doc_id: string; doc_name: string; version: number; page: number; section_id: string }>;
+}
+
+export interface RecoveryAnalysis {
+  run_id: string;
+  review_seq: number;
+  analysis_seq: number;
+  requested_by: string;
+  options: {
+    case: { case_id: string; required_demand_units: number; required_by_date: string; approved_spend_limit_cents: number;
+      signal_date: string; severity: string; available_on_hand_units: number };
+    sources: { supplier_ids: string[]; logistics_option_ids: string[]; on_hand_allowed: boolean; excluded_logistics_option_ids: string[] };
+    candidates_evaluated: number;
+    currently_feasible: number;
+    options: RecoveryOption[];
+  };
+  assessment: { assessments: RecoveryAssessment[]; error?: string; validation_errors?: string[] } | null;
+  assessment_status: "assessed" | "assessment_unavailable" | "not_required";
+  llm_model: string | null;
+  index_build_id: string | null;
+  created_at: string;
 }
 
 export interface RunReport {

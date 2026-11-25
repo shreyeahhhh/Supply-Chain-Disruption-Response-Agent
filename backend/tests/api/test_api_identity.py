@@ -43,7 +43,8 @@ def test_submission_requires_cases_upload_roles(api):
 
 @pytest.mark.parametrize("who", ["business", "expert", "admin", "compliance"])
 def test_only_managers_decide_or_review(api, who):
-    for path, body in ((f"/runs/{RUN}/decision", DECISION), (f"/runs/{RUN}/manual-review", REVIEW)):
+    for path, body in ((f"/runs/{RUN}/decision", DECISION), (f"/runs/{RUN}/manual-review", REVIEW),
+                       (f"/runs/{RUN}/recovery-analysis", {})):
         resp = api.post(path, body, who=who)
         assert resp.status_code == 403 and resp.json()["error_code"] == "forbidden"
 
@@ -78,7 +79,10 @@ def test_route_inventory_has_no_bypass_endpoints(api):
         # frontend additions (docs/frontend_api_additions.md A1, A2): read-only
         "/me": {"get"}, "/identities": {"get"},
         # Stage 4 additions (A3, A6): read-only
-        "/reference": {"get"}, "/knowledge/chunks/{chunk_id}": {"get"}}
+        "/reference": {"get"}, "/knowledge/chunks/{chunk_id}": {"get"},
+        # Recovery Advisor (docs/design/recovery_advisor.md): advisory; managers only for POST, writes only
+        # recovery_analyses (no run, decision, selection or scenario change)
+        "/runs/{run_id}/recovery-analysis": {"post"}, "/runs/{run_id}/recovery-analyses": {"get"}}
 
 
 def test_validation_errors_do_not_echo_input_and_have_locations(api):

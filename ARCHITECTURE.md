@@ -16,7 +16,7 @@ flowchart TB
     SEC["require_roles()<br/>X-User-Id → active user → role check"]
     RUN["WorkflowRunner (graph/runner.py)<br/>start · decide · review"]
     G["LangGraph StateGraph (graph/builder.py)"]
-    SVC["Services<br/>retrieval · scenario generation · calculator ·<br/>constraint checks · evidence validator · comparison · Q&A"]
+    SVC["Services<br/>retrieval · scenario generation · calculator ·<br/>constraint checks · evidence validator · comparison · Q&A ·<br/>recovery advisor"]
     REPO["Repositories (persistence/repositories)"]
   end
   APPDB[("app.db (SQLite)<br/>business and audit records")]
@@ -25,11 +25,12 @@ flowchart TB
   GROQ["Groq API<br/>openai/gpt-oss-120b"]
   FE -- "/api/* (Vite proxy)" --> RT
   RT --> SEC --> RUN --> G
+  RT -. "recovery analysis (advisory, no state change)" .-> SVC
   G --> SVC
   SVC --> REPO --> APPDB
   G -. checkpointer .-> CKDB
   SVC --> IDX
-  SVC -- "drafting, Q&A only" --> GROQ
+  SVC -- "drafting, Q&A, recovery policy assessment" --> GROQ
 ```
 
 | Component | Responsibility |
@@ -38,7 +39,7 @@ flowchart TB
 | `backend/routers/` | HTTP contract (Pydantic request and response models), role checks, error mapping (`routers/errors.py`) |
 | `backend/graph/runner.py` | Starts runs, resumes them with a manager or reviewer decision (`Command(resume=…)`), validates every resume request before touching the graph |
 | `backend/graph/` | The workflow: typed state (`state.py`), nodes (`nodes/`), static routing table (`routing.py`), assembly (`builder.py`) |
-| `backend/services/` | Deterministic business logic, retrieval and the two LLM uses |
+| `backend/services/` | Deterministic business logic, retrieval and the three LLM uses (drafting, Q&A, recovery policy assessment) |
 | `backend/persistence/` | One SQLite connection per process, explicit `BEGIN IMMEDIATE` transactions, repositories, forward-only migrations |
 
 ---
@@ -190,6 +191,25 @@ A claim is backed only by a cited, usable passage carrying the required tag, und
 - **Distinctness:** plans that are equivalent in substance count once (`services/scenario_identity.py`), so the "at least two" rule can't be met with duplicates.
 - **The narrative text is display-only** and never used in checks, ranking or routing.
 
+### Recovery Advisor (`services/recovery_search.py`, `services/recovery_advisor.py`)
+
+An on-demand, advisory analysis for a run in manual review with reason `insufficient_feasible_scenarios`. It is **not a graph node**: the routing table, workflow state and allowed review actions are unchanged. Design: [`docs/design/recovery_advisor.md`](docs/design/recovery_advisor.md).
+
+| Python computes (`recovery_search.py`) | The LLM provides (`recovery_advisor.py`) |
+|---|---|
+| The sources, using the same eligibility as generation (`ScenarioGenerator.allowed_options` on the run's stored retrieval outcome) | For each available option: a policy status (`permitted`, `requires_new_authorisation`, `not_permitted`, `not_addressed`) |
+| Candidate plans: on-hand stock, then each supplier unused or with one freight option, filled cheapest first (exhaustive over supplier and freight choices) | A short explanation (≤ 400 characters) |
+| The minimum spend limit, required-date shift, quantity, or date-and-limit change giving ≥ 2 distinct plans; each plan re-verified with `calculate` and `run_checks` on a hypothetical `CaseContext` copy | Citations, restricted by the schema to this run's usable chunk IDs |
+| Diagnostic: plans that would pass only with a non-approved supplier | |
+
+**Validation after the call** (one re-ask on failure, then `assessment_unavailable`):
+- every available option is assessed exactly once;
+- citations are usable chunks of the run, and every status except `not_addressed` cites at least one;
+- **number guard:** each number in an explanation must appear in that option's facts, the case facts or the offered passages;
+- **overrides:** a non-approved supplier is always `not_permitted`; a change to a notice-bound value (limit, date, quantity) is never `permitted` and is downgraded to `requires_new_authorisation`. The model's original status and the reason are stored.
+
+Each analysis is one row in `recovery_analyses` (append-only). One analysis per review case every 2 minutes (429).
+
 ---
 
 ## 5. The four feasibility checks (`services/constraint_service.py`)
@@ -225,6 +245,7 @@ All checks **fail closed**: missing or inconsistent data fails them.
 | | `regenerate` | Fresh drafting budget; max 2 further-review retries |
 | | `close` / `escalate` | Terminal; no plan selected, no report |
 | | Record a consultation | `POST /runs/{id}/manual-review/consultations`: an active Domain Expert, notes, recorded by the manager. Advisory |
+| | Request a recovery analysis | `POST /runs/{id}/recovery-analysis`: only for `insufficient_feasible_scenarios`. Advisory; not a decision, uses no retry (§4) |
 
 - **Every decision stores** its kind, value, rationale (≥ 10 characters), actor, timestamp and interrupt ID.
 - **Decisions are immutable** (§7).
@@ -233,14 +254,14 @@ All checks **fail closed**: missing or inconsistent data fails them.
 
 ## 7. Persistence and audit (`backend/db/migrations/`)
 
-`app.db` holds 29 tables from three migrations, plus `schema_migrations` (maintained by the migration runner). The main groups:
+`app.db` holds 30 tables from four migrations, plus `schema_migrations` (maintained by the migration runner). The main groups:
 
 - **Reference:** `users`, `suppliers`, `inventory_items`, `logistics_options`.
 - **Knowledge:** `policy_sources`, `policy_sections`, `section_tags`, `index_builds`, `document_chunks`.
 - **Runs:** `workflow_runs`, `disruptions`, `node_events`, `run_errors`, `case_reference_claims`.
 - **Evidence:** `retrieved_evidence`, `evidence_assessments`.
 - **Generation and validation:** `generation_budgets`, `generation_attempts`, `response_scenarios`, `scenario_actions`, `constraint_results`, `evidence_checks`, `scenario_evidence`, `comparisons`.
-- **Decisions:** `manual_review_cases`, `review_consultations`, `manager_decisions`, `scenario_selections`, `reports`.
+- **Decisions:** `manual_review_cases`, `review_consultations`, `recovery_analyses`, `manager_decisions`, `scenario_selections`, `reports`.
 
 ```mermaid
 erDiagram
@@ -256,6 +277,7 @@ erDiagram
   workflow_runs ||--o| reports : "after approval"
   workflow_runs ||--o{ manual_review_cases : reviews
   manual_review_cases ||--o{ review_consultations : consults
+  manual_review_cases ||--o{ recovery_analyses : "advisory analyses"
   case_reference_claims }o--|| workflow_runs : "holds reference"
 ```
 
@@ -274,6 +296,7 @@ erDiagram
   - **Database guard:** triggers refuse inserting or moving a claim while a blocking run exists. This includes runs created before the migration, found through their `disruptions` row.
   - **Response:** a refused duplicate creates no run and returns **409 `duplicate_case_reference`** with the existing `run_id`.
   - **Retries:** the reference is free again once earlier runs are `failed`, `closed` or `escalated`.
+- **Recovery analyses** (migration `0004_recovery_analyses.sql`): STRICT, `json_valid` on both JSON columns, immutable. A trigger accepts an insert only from an active Supply-Chain Manager, on an **open** review case with reason `insufficient_feasible_scenarios`, numbered consecutively per review case.
 - **Configuration recorded per run:** each run stores its non-secret model and embedding configuration (`workflow_runs.config_json`, `llm_model`, `embedding_model`, `index_build_id`).
 - **Connection model:** one connection per process in autocommit mode, with explicit `BEGIN IMMEDIATE` transactions and savepoints for nesting. WAL mode. A re-entrant lock serialises the shared connection across FastAPI worker threads (`persistence/database.py`).
 
@@ -294,6 +317,8 @@ erDiagram
 | `POST /runs/{id}/decision` | Manager | approve / reject / request_changes |
 | `POST /runs/{id}/manual-review` | Manager | retry_retrieval / regenerate / close / escalate |
 | `POST /runs/{id}/manual-review/consultations` | Manager | Record a Domain Expert consultation |
+| `POST /runs/{id}/recovery-analysis` | Manager | Recovery Advisor analysis (201). 409 outside an open `insufficient_feasible_scenarios` review; 429 within 2 minutes of the last one |
+| `GET /runs/{id}/recovery-analyses` | all roles | Stored analyses, newest first (also in `GET /runs/{id}/history` as `recovery_analyses`) |
 | `GET /knowledge/sources` | all roles | Documents with validity for `as_of` |
 | `GET /knowledge/chunks/{chunk_id}` | all roles | A cited passage with validity |
 | `POST /knowledge/ask` | all roles | Grounded Q&A |

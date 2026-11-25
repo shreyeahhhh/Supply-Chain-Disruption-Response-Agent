@@ -32,6 +32,7 @@ from routers.knowledge_routes import router as knowledge_router
 from routers.reference_routes import router as reference_router
 from routers.workflow_routes import RunLocks, router as workflow_router
 from services.document_qa_service import DocumentQaService
+from services.recovery_advisor import RecoveryAdvisor
 from services.embedding_service import SentenceTransformerEmbedder
 from services.errors import ModelProviderError
 from services.ingestion_service import KnowledgeSource
@@ -70,9 +71,12 @@ def create_app(settings: Settings | None = None, *, embedder=None, llm=None,
         model = llm or (GroqStructuredClient(settings) if settings.groq_api_key_configured else UnconfiguredLlm())
         retrieval = RetrievalService(app.state.repos, embedder or SentenceTransformerEmbedder(), settings,
                                      [KnowledgeSource(m) for m in manifests])
+        generator = ScenarioGenerator(model, settings)
         app.state.runner = WorkflowRunner(GraphDeps(repos=app.state.repos, settings=settings, retrieval=retrieval,
-                                                    generator=ScenarioGenerator(model, settings)),
+                                                    generator=generator),
                                           app.state.checkpointer)
+        app.state.recovery_advisor = RecoveryAdvisor(app.state.repos, generator, model, settings,
+                                                     clock=app.state.runner.deps.clock)
         app.state.document_qa = DocumentQaService(retrieval, model, settings)
         app.state.run_locks = RunLocks()
         logger.info("Started: provider=%s model=%s", LLM_PROVIDER, settings.groq_model)  # never the key

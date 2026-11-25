@@ -252,3 +252,16 @@ div.stageHead { cursor: default; }
 @media (max-width: 640px) {
   .planCards { grid-template-columns: 1fr; }
 }
+
+/* ---- recovery options (Recovery Advisor) ------------------------------------------------------------------ */
+.recovery { display: flex; flex-direction: column; gap: var(--nx-space-3); margin-top: var(--nx-space-3); }
+.recoveryEmpty { display: flex; flex-direction: column; align-items: flex-start; gap: var(--nx-space-3); margin-top: var(--nx-space-3); }
+.recoveryCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--nx-space-3); }
+.recoveryCard { display: flex; flex-direction: column; gap: var(--nx-space-2); padding: var(--nx-space-4); border: 1px solid var(--nx-border); border-radius: var(--nx-radius); background: var(--nx-surface); min-width: 0; }
+.recoveryHead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--nx-space-2); flex-wrap: wrap; }
+.recoveryChange { font-size: var(--nx-fs-md); font-weight: var(--nx-fw-semibold); font-variant-numeric: tabular-nums; }
+.recoveryPolicy { display: flex; flex-direction: column; gap: var(--nx-space-2); padding: var(--nx-space-2) var(--nx-space-3); border-left: 3px solid var(--nx-border-strong); background: var(--nx-surface-sunken); border-radius: var(--nx-radius-sm); font-size: var(--nx-fs-sm); }
+.recoveryPolicy p { margin: 0; }
+.recoveryPlans { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--nx-space-1); font-size: var(--nx-fs-sm); }
+.recoveryPlans li { display: flex; flex-direction: column; gap: 1px; padding-top: var(--nx-space-1); border-top: 1px dashed var(--nx-border); }
+.recoveryList { margin: 0; padding-left: var(--nx-space-5); display: flex; flex-direction: column; gap: var(--nx-space-1); font-size: var(--nx-fs-sm); }

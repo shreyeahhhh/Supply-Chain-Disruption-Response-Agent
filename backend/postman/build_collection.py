@@ -98,6 +98,7 @@ SETUP = [
     "pm.collectionVariables.set('caseRef', `PM-${stamp}-A`);",
     "pm.collectionVariables.set('reviewCaseRef', `PM-${stamp}-B`);",
     "pm.collectionVariables.set('badCaseRef', `PM-${stamp}-X`);",
+    "pm.collectionVariables.set('recoveryCaseRef', `PM-${stamp}-R`);",
 ]
 
 folders = [
@@ -209,6 +210,11 @@ folders = [
         req("Record Domain Expert consultation", "POST", "/runs/{{reviewRunId}}/manual-review/consultations",
             body={"consulted_user_id": "{{expertId}}", "notes": "Postman: expert advises no exception to the approved policy."},
             tests=[status(201), T_JSON, "pm.test('recorded by the manager', () => pm.expect(j.recorded_by).to.eql(pm.collectionVariables.get('managerId') || pm.environment.get('managerId')));"]),
+        req("Recovery analysis on a rejected case → 409", "POST", "/runs/{{reviewRunId}}/recovery-analysis",
+            tests=["pm.test('only for insufficient feasible scenarios', () => pm.expect([409, 201]).to.include(pm.response.code));"],
+            description="The Recovery Advisor is available only when fewer than two plans passed the checks. A rejection "
+                        "means compliant plans existed, so the request is refused (201 only if the case went straight to "
+                        "further review for insufficient feasible scenarios)."),
         req("Disallowed review action → 409", "POST", "/runs/{{reviewRunId}}/manual-review",
             body={"action": "retry_retrieval", "rationale": "Documents have not changed, so this is not offered."},
             tests=[status(409)]),
@@ -236,6 +242,42 @@ folders = [
         req("Ask: question too short → 422", "POST", "/knowledge/ask", user="{{businessUserId}}",
             body={"question": "a"}, tests=[status(422)]),
     ]},
+    {"name": "8 · Recovery Advisor (live model)", "item": [
+        upload("Submit an over-budget disruption ($30,000 limit)", user="{{businessUserId}}", case_var="recoveryCaseRef",
+               changes={"approved_spend_limit": "30000.00",
+                        "description": "Synthetic: cheapest compliant plan costs more than the approved limit."},
+               pause=True,
+               tests=[status(201), T_JSON, "pm.collectionVariables.set('recoveryRunId', j.run_id);",
+                      "const reason = j.pending_action && j.pending_action.reason_code;",
+                      "pm.test('further review: fewer than two eligible plans (rate_limited means wait and re-run)', () => "
+                      "pm.expect(['insufficient_feasible_scenarios', 'rate_limited']).to.include(reason));"],
+               description="Two Groq calls (draft, automatic redraft). No plan fits within $30,000, so the case goes to "
+                           "further review with reason insufficient_feasible_scenarios."),
+        req("Recovery analysis as Business User → 403", "POST", "/runs/{{recoveryRunId}}/recovery-analysis",
+            user="{{businessUserId}}", tests=[status(403)]),
+        req("Analyse recovery options", "POST", "/runs/{{recoveryRunId}}/recovery-analysis", pre=["const ms = Number(pm.collectionVariables.get('groqPauseMs') || pm.environment.get('groqPauseMs') || 0);",
+                 "if (ms > 0) { setTimeout(() => {}, ms); }"],
+            tests=[status(201), T_JSON,
+                   "const spend = j.options.options.find((o) => o.kind === 'spend_limit');",
+                   "pm.test('two compliant plans need a $41,500 limit (cheapest $38,000)', () => { pm.expect(spend.required.approved_spend_limit_cents).to.eql(4150000); pm.expect(spend.required.cheapest_compliant_cost_cents).to.eql(3800000); });",
+                   "pm.test('every resulting plan passes all four checks (hypothetically)', () => j.options.options.filter((o) => o.available).forEach((o) => o.plans.forEach((p) => pm.expect(Object.values(p.checks).every(Boolean) || o.kind === 'unapproved_supplier').to.eql(true))));",
+                   "pm.test('policy assessed, or deterministic options only', () => pm.expect(['assessed', 'assessment_unavailable']).to.include(j.assessment_status));",
+                   "if (j.assessment_status === 'assessed') { pm.test('an unapproved supplier is never permitted', () => { const a = j.assessment.assessments.find((x) => x.option_id === 'OPT-UNAPPROVED'); if (a) pm.expect(a.policy_status).to.eql('not_permitted'); }); pm.test('every assessment that is not 'not_addressed' cites a passage', () => j.assessment.assessments.forEach((a) => { if (a.policy_status !== 'not_addressed') pm.expect(a.citations.length).to.be.above(0); })); }"],
+            description="One Groq call. Pauses first (groqPauseMs). The figures are deterministic; the model assesses "
+                        "policy with citations. Changes nothing in the run."),
+        req("Analyse again immediately → 429", "POST", "/runs/{{recoveryRunId}}/recovery-analysis",
+            tests=[status(429), error_code("rate_limited")]),
+        req("Recovery analyses (Compliance Reviewer)", "GET", "/runs/{{recoveryRunId}}/recovery-analyses",
+            user="{{complianceId}}", tests=[status(200), "pm.test('one analysis stored', () => pm.expect(pm.response.json().length).to.eql(1));"]),
+        req("History includes the analysis", "GET", "/runs/{{recoveryRunId}}/history", user="{{complianceId}}",
+            tests=[status(200), "pm.test('recovery_analyses in history', () => pm.expect(pm.response.json().recovery_analyses.length).to.eql(1));"]),
+        req("Run unchanged by the analysis", "GET", "/runs/{{recoveryRunId}}", user="{{complianceId}}",
+            tests=[status(200), T_JSON, "pm.test('still in further review, no retry used', () => { pm.expect(j.status).to.eql('manual_review'); pm.expect(j.counters.manual_review_retries_used).to.eql(0); });"]),
+        req("Close the over-budget case", "POST", "/runs/{{recoveryRunId}}/manual-review",
+            body={"action": "close", "rationale": "Postman: closing to resubmit with a revised, authorised spend limit."},
+            tests=[status(200), "pm.test('closed', () => pm.expect(pm.response.json().status).to.eql('closed'));"]),
+        req("Analysis after close → 409", "POST", "/runs/{{recoveryRunId}}/recovery-analysis", tests=[status(409)]),
+    ]},
 ]
 
 collection = {
@@ -245,8 +287,8 @@ collection = {
                              "header (identification only, not authentication). No secrets are used. See backend/postman/README.md."),
              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
     "item": folders,
-    "variable": [{"key": k, "value": ""} for k in ("runStamp", "caseRef", "reviewCaseRef", "badCaseRef", "runId",
-                                                    "scenarioId", "reviewRunId", "chunkId")]
+    "variable": [{"key": k, "value": ""} for k in ("runStamp", "caseRef", "reviewCaseRef", "badCaseRef", "recoveryCaseRef",
+                                                    "runId", "scenarioId", "reviewRunId", "recoveryRunId", "chunkId")]
                 + [{"key": "groqPauseMs", "value": "65000"}],
 }
 

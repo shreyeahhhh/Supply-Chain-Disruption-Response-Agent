@@ -74,6 +74,7 @@ Doing this by hand is slow and error-prone, and hard to audit afterwards. A gene
 | Append-only audit records (node events, evidence, check results, decisions, consultations) | Implemented |
 | Document Q&A with citations and Evidenced / Insufficient Evidence / Not Evidenced statuses | Implemented |
 | Duplicate case-reference protection (409; retries allowed after failed, closed or escalated runs) | Implemented |
+| **Recovery Advisor**: when fewer than two plans pass the checks, the smallest change that would give two compliant plans (computed exactly), with a cited policy assessment by the model. Advisory only | Implemented |
 | React frontend with five role workspaces | Implemented |
 | Postman collection (`backend/postman/`) | Implemented |
 | Secure authentication (SSO / OAuth) | **Not implemented**: the `X-User-Id` header identifies, but doesn't authenticate |
@@ -97,6 +98,7 @@ flowchart LR
   G --> LLM["Groq LLM<br/>scenario drafting only"]
   API --> QA["Document Q&A"] --> R
   QA --> LLM
+  API --> RA["Recovery Advisor<br/>(further review)"] --> LLM
 ```
 
 ## Technology stack
@@ -130,7 +132,7 @@ Signal Intake → Supplier Context → Policy Retrieval → Scenario Generation 
 | **6 Risk Comparison** | Ranks feasible plans (0.4 cost, 0.3 lead time, 0.3 risk, min-max normalised) with a rationale. Never selects a plan |
 | **7 Manager Approval** | **`interrupt()`**: the run pauses until a Supply-Chain Manager records approve, reject or request changes, with a reason of at least 10 characters. Reject goes to manual review; request changes redrafts, or goes to manual review once the budget is spent |
 | **8 Reporting** | Builds the final report only after approval: the selected plan, citations, check results and the decision |
-| *manual_review* | **`interrupt()`**: the manager may search the documents again (only if the approved documents changed), draft new plans (max 2 further-review retries), close or escalate. Each action needs a reason; Domain Expert consultations can be recorded. Nothing is selected or reported meanwhile |
+| *manual_review* | **`interrupt()`**: the manager may search the documents again (only if the approved documents changed), draft new plans (max 2 further-review retries), close or escalate. Each action needs a reason; Domain Expert consultations can be recorded. When fewer than two plans passed the checks, the manager can ask the **Recovery Advisor** (below). Nothing is selected or reported meanwhile |
 | *controlled_error* | Terminal safe stop for invalid input or unrecoverable failures |
 
 **The four deterministic checks** (any failure makes a plan infeasible):
@@ -141,6 +143,14 @@ Signal Intake → Supplier Context → Policy Retrieval → Scenario Generation 
 | Delivery date | Every action arrives on or before the required date (supplier lead time + transit) |
 | Spend limit | Total cost (purchase + freight) ≤ the approved spend limit |
 | Supplier allowlist | Every supplier is approved |
+
+**Recovery Advisor** (design: [`docs/design/recovery_advisor.md`](docs/design/recovery_advisor.md)). When a case is in further review because fewer than two plans passed the checks, a Supply-Chain Manager can click *Analyse recovery options*:
+
+1. **Deterministic search.** NEXUS tries every combination of evidence-backed approved supplier and freight option, filled cheapest first, on a *hypothetical copy* of the case. It finds the smallest change that would give at least two compliant plans: a higher spend limit, a later required date, a smaller quantity, both date and limit, or (shown as not permitted) a non-approved supplier. Every resulting plan is verified with the same calculator and four checks.
+2. **Policy assessment.** The model reads the run's retrieved, approved passages and says, for each change, whether policy permits it, needs new authorisation, forbids it or doesn't address it, with citations (strict schema; option and passage IDs are enums).
+3. **Python validation.** Citations must be usable passages of the run. Any number in an explanation must appear in the calculated facts. Overrides: a non-approved supplier is always *not permitted*, and a change to a value set by the disruption notice is never *permitted*. If the model fails, the exact options are still shown.
+
+The analysis changes nothing in the case: no status, decision, selection or retry. It is stored append-only (`recovery_analyses`) and appears in the case history. A change is made by closing the case and submitting a revised report; *Prepare revised report* pre-fills it.
 
 ## Setup
 
@@ -188,7 +198,7 @@ Pick an account on the entry page. These are seeded, synthetic identities (`back
 | User ID | Role | Can |
 |---|---|---|
 | `U-BIZ-01` | Business User | Report disruptions; follow cases; read plans, evidence and reports; ask documents |
-| `U-MGR-01` | Supply-Chain Manager | Everything above, plus approve / reject / request changes, resolve manual reviews, record consultations |
+| `U-MGR-01` | Supply-Chain Manager | Everything above, plus approve / reject / request changes, resolve manual reviews, record consultations, request recovery analyses |
 | `U-EXP-01` | Domain Expert | Read cases, evidence and documents; see consultations recorded with them |
 | `U-CMP-01` | Compliance Reviewer | Read-only: decisions, reports, evidence coverage, the full activity history |
 | `U-ADM-01` | Administrator | Read-only plus platform readiness (`/ready`) and non-secret configuration |
@@ -227,9 +237,9 @@ npm run build
 ```
 backend/            FastAPI app, LangGraph workflow, RAG, validation, persistence, tests, Postman
   graph/            state, nodes, routing table, runner (start, decide, review)
-  services/         retrieval, ingestion, scenario generation, calculator, checks, comparison, Q&A
+  services/         retrieval, ingestion, scenario generation, calculator, checks, comparison, Q&A, recovery advisor
   persistence/      SQLite database layer, repositories, migrations runner
-  db/migrations/    SQL schema (0001 initial, 0002 consultations, 0003 case-reference claims)
+  db/migrations/    SQL schema (0001 initial, 0002 consultations, 0003 case-reference claims, 0004 recovery analyses)
   knowledge_pack/   the three approved synthetic PDFs and their manifest
   data/             synthetic master data, official cases, walkthrough signals
   docs/             API reference and development reports (T7–T10), dataset procedures

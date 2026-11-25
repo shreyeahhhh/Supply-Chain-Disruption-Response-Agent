@@ -10,7 +10,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, CircleDot, Clock, FileSearch, FileUp, ListChecks, Pencil, Send, UserCheck, X } from "lucide-react";
 import { ApiError } from "@/api/client";
 import { referenceApi, runsApi } from "@/api/endpoints";
@@ -107,9 +107,14 @@ const EMPTY: FormState = {
 
 const plain = (name: string) => name.replace(/\s*\(synthetic\)/i, "");
 
+/** Navigation state from "Prepare revised report" (Recovery options): the original case with the changed value. */
+interface RevisionState { prefill?: Partial<FormState>; revision?: { caseId: string | null; runId: string; change: string } }
+
 export function NewDisruptionPage() {
   const ref = useQuery({ queryKey: ["reference"], queryFn: ({ signal }) => referenceApi.get(signal), staleTime: 300_000 });
-  const [form, setForm] = useState<FormState>(EMPTY);
+  const incoming = (useLocation().state ?? null) as RevisionState | null;
+  const revision = incoming?.revision ?? null;
+  const [form, setForm] = useState<FormState>(() => ({ ...EMPTY, ...(incoming?.prefill ?? {}) }));
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
   const [shown, setShown] = useState<Set<Field>>(new Set());
@@ -176,6 +181,14 @@ export function NewDisruptionPage() {
       <PageHeader eyebrow="Operations" title="Report a disruption"
                   actions={!fileMode ? <button type="button" className={s.textLink} onClick={() => setFileMode(true)}><FileUp size={14} aria-hidden="true" /> Upload a signal file</button> : undefined} />
       {!fileMode && <AfterSubmit />}
+      {revision && !fileMode && (
+        <Callout tone="info" title={`Revised report for ${revision.caseId ?? "the case"}`}>
+          <p>Prepared from the case's recovery options: {revision.change}. Every other field is copied from the original
+            report. Check each step, then submit; NEXUS runs the full workflow again from the start.</p>
+          <p>The same case reference is accepted once the original case is closed or escalated on its{" "}
+            <Link to={`/cases/${revision.runId}?tab=decision`}>Further review</Link> tab. Otherwise, change the reference.</p>
+        </Callout>
+      )}
 
       {apiError && (
         <div className={s.error} role="alert">

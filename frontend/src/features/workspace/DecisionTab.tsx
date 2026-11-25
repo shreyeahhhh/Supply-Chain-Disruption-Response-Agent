@@ -8,7 +8,7 @@
  * - Only the actions the backend currently allows are offered; each states what happens next.
  * - Every decision needs a reason and a confirmation; the backend validates it again and its answer is shown as-is.
  */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { Check, ClipboardCheck, FileCheck2, MessageSquareText, ShieldCheck, X } from "lucide-react";
@@ -24,6 +24,7 @@ import { CHECK_LABELS, CHECK_ORDER, DECISION_LABELS, EVIDENCE_SUPPORT, REVIEW_RE
 import { CitationChip } from "@/features/evidence/CitationChip";
 import { deliveryMargin, explainEvidenceCheck, explainViolation, planAssessment, supplierName, type ExplainContext } from "./explain";
 import { shortName } from "./labels";
+import { RecoveryPanel } from "./RecoveryPanel";
 import type { CaseData } from "./useCase";
 import s from "./workspace.module.css";
 
@@ -37,6 +38,12 @@ export function DecisionTab({ data, onOpen }: { data: CaseData; onOpen?: (tab: s
   const canDecide = !!user && can(user.role, "decisions:make");
   const [recorded, setRecorded] = useState<RunDetail | null>(null);
   const pa = d.pending_action;
+  const analyses = data.history.data?.recovery_analyses ?? [];
+  const recoveryOpen = pa?.kind === "manual_review" && pa.reason_code === "insufficient_feasible_scenarios";
+  const recovery = recoveryOpen || analyses.length > 0
+    ? <RecoveryPanel detail={d} analyses={analyses} canAnalyse={canDecide} names={data.names}
+                     canSubmit={!!user && can(user.role, "cases:submit")} />
+    : null;
   // Full width: the plan cards are the main content; the decision record follows below.
   return (
     <div className={s.stack}>
@@ -49,8 +56,10 @@ export function DecisionTab({ data, onOpen }: { data: CaseData; onOpen?: (tab: s
           </Callout>
         )}
         {!pa && <DecisionOutcome data={data} canDecide={canDecide} onOpen={onOpen} />}
+        {!pa && recovery}
         {pa?.kind === "manager_approval" && (canDecide ? <ApprovalForm detail={d} onRecorded={setRecorded} onOpen={onOpen} /> : <ReadOnly detail={d} />)}
-        {pa?.kind === "manual_review" && (canDecide ? <ReviewForm data={data} onRecorded={setRecorded} /> : <ReadOnly detail={d} />)}
+        {pa?.kind === "manual_review" && (canDecide ? <ReviewForm data={data} onRecorded={setRecorded} extra={recovery} />
+          : <><ReadOnly detail={d} />{recovery}</>)}
       </div>
       <DecisionHistory data={data} />
     </div>
@@ -285,7 +294,7 @@ const REVIEW_ACTIONS: Record<ReviewAction, { label: string; busy: string; conseq
 };
 const ALL_REVIEW_ACTIONS: ReviewAction[] = ["retry_retrieval", "regenerate", "close", "escalate"];
 
-function ReviewForm({ data, onRecorded }: { data: CaseData; onRecorded: (r: RunDetail) => void }) {
+function ReviewForm({ data, onRecorded, extra }: { data: CaseData; onRecorded: (r: RunDetail) => void; extra?: ReactNode }) {
   const d = data.detail.data!;
   const pa = d.pending_action!;
   const [rationale, setRationale] = useState("");
@@ -334,6 +343,7 @@ function ReviewForm({ data, onRecorded }: { data: CaseData; onRecorded: (r: RunD
           <p className={s.sub}>Your reason: “{rationale.trim()}”</p>
         </ConfirmDialog>
       </Panel>
+      {extra}
       <ConsultationForm data={data} />
     </>
   );
