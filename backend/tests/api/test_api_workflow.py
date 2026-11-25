@@ -114,7 +114,7 @@ def test_reject_and_request_changes_routing(api_factory):
     r = api.post(f"/runs/{rejected['run_id']}/decision", {"decision": "reject", "rationale": RATIONALE}).json()
     assert r["status"] == "manual_review" and r["pending_action"]["reason_code"] == "manager_rejected"
     assert r["selected_scenario_id"] is None
-    changed = submitted(api)
+    changed = submitted(api, reference="DEMO-001-B")  # DEMO-001 is held by the rejected run under review
     c = api.post(f"/runs/{changed['run_id']}/decision",
                  {"decision": "request_changes", "rationale": "Please prefer road freight only."}).json()
     assert c["status"] == "awaiting_approval" and c["pending_action"]["attempt_in_budget"] == 2

@@ -39,3 +39,16 @@ class RequestRejected(ValueError):
     def __init__(self, message: str, *, status: int):
         self.status = status
         super().__init__(message)
+
+
+class DuplicateCaseReference(RequestRejected):
+    """The case reference already has an active or completed run; no new run was created (HTTP 409)."""
+
+    def __init__(self, case_id: str, existing_run_id: str, existing_status: str):
+        self.case_id = case_id
+        self.existing_run_id = existing_run_id
+        self.existing_status = existing_status
+        super().__init__(
+            f"case reference {case_id!r} already has a run that is {existing_status.replace('_', ' ')}; "
+            "open that case, or submit with a new case reference. A new run for the same reference is allowed "
+            "once earlier runs are failed, closed or escalated.", status=409)

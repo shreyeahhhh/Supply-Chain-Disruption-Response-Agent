@@ -13,6 +13,8 @@
 
 from __future__ import annotations
 
+import json
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
@@ -22,7 +24,7 @@ from langgraph.types import Command
 from config.settings import EMBEDDING_MODEL_NAME, LLM_PROVIDER
 from graph.builder import RECURSION_LIMIT, build_graph
 from graph.deps import GraphDeps
-from graph.errors import RequestRejected
+from graph.errors import DuplicateCaseReference, RequestRejected
 from graph.nodes.workflow import RATIONALE_MIN_CHARS
 from graph.state import make_initial_state
 from models.domain import WorkflowRun
@@ -30,6 +32,22 @@ from models.enums import ApprovalDecision, ManualReviewAction, ManualReviewReaso
 from models.ids import content_sha256, is_valid_run_id, new_run_id
 from persistence.errors import RecordNotFoundError
 from services.comparison_service import DEFAULT_WEIGHTS
+
+_CASE_ID = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")  # the signal schema's EntityId pattern
+
+
+def _declared_case_id(text: str | None) -> str | None:
+    """The case reference a signal declares, read before the run is created so a duplicate never creates a run.
+    Returns None for anything Signal Intake would reject anyway (not JSON, not an object, no valid case_id)."""
+    if not isinstance(text, str):
+        return None
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return None
+    case_id = data.get("case_id") if isinstance(data, dict) else None
+    return case_id if isinstance(case_id, str) and _CASE_ID.match(case_id) else None
+
 
 SUBMITTER_ROLES = {Role.BUSINESS_USER, Role.SUPPLY_CHAIN_MANAGER}
 
@@ -108,11 +126,19 @@ class WorkflowRunner:
         model_config = {"llm_provider": LLM_PROVIDER, "llm_model": settings.groq_model,
                         "reasoning_effort": settings.groq_reasoning_effort, "embedding_model": EMBEDDING_MODEL_NAME,
                         "index_build_id": None}
-        self.deps.repos.runs.create_run(WorkflowRun(
+        run = WorkflowRun(
             run_id=run_id, submitted_by=actor_id, max_scenario_attempts=settings.max_scenario_attempts,
             max_manual_review_retries=settings.max_manual_review_retries, llm_model=settings.groq_model,
             llm_reasoning_effort=settings.groq_reasoning_effort, embedding_model=EMBEDDING_MODEL_NAME,
-            config=config, created_at=now, updated_at=now))
+            config=config, created_at=now, updated_at=now)
+        case_ref = _declared_case_id(text)
+        if case_ref is None:
+            # Unreadable or invalid signal: Signal Intake will reject it on the controlled-error path.
+            self.deps.repos.runs.create_run(run)
+        else:
+            holder = self.deps.repos.runs.create_run_claiming_case(run, case_ref)
+            if holder is not None:  # no run was created
+                raise DuplicateCaseReference(case_ref, *holder)
         raw_input = {"filename": filename, "content_type": content_type, "size_bytes": len(content),
                      "sha256": content_sha256(content), "text": text, "decode_error": decode_error,
                      "received_at": now.astimezone(timezone.utc).isoformat()}

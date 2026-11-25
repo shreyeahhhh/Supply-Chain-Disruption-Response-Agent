@@ -83,7 +83,7 @@ def test_approval_rejected_before_resume_for_invalid_requests(paused, world_fact
 
 def test_scenarios_of_another_run_or_a_previous_attempt_cannot_be_approved(paused):
     w, snap = paused
-    other = w.start("DEMO-001")
+    other = w.start("DEMO-001", reference="DEMO-001-OTHER")  # same signal, another case reference
     with pytest.raises(RequestRejected) as exc:
         w.runner.decide(snap.run_id, actor_id=MANAGER, decision="approve",
                         scenario_id=other.pending["feasible_scenario_ids"][0], rationale=RATIONALE)

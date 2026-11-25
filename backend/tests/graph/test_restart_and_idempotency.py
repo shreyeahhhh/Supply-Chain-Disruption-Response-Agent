@@ -126,9 +126,12 @@ def test_replaying_a_resume_after_completion_writes_nothing(world_factory):
 
 
 def test_several_runs_of_the_same_disruption_are_independent(world_factory):
+    # The same disruption data under two case references gives two independent runs. (One reference cannot have
+    # two active runs: see tests/graph/test_duplicate_case_reference.py.)
     w = world_factory("DEMO-001")
-    a, b = w.start("DEMO-001"), w.start("DEMO-001")
+    a, b = w.start("DEMO-001"), w.start("DEMO-001", reference="DEMO-001-SECOND")
     assert a.run_id != b.run_id
     approve_first(w, a)
     assert w.runner.snapshot(b.run_id).status == "awaiting_approval"
-    assert {r.run_id for r in w.repos.runs.list_runs_for_case("DEMO-001")} == {a.run_id, b.run_id}
+    assert {r.run_id for r in w.repos.runs.list_runs_for_case("DEMO-001")} == {a.run_id}
+    assert {r.run_id for r in w.repos.runs.list_runs_for_case("DEMO-001-SECOND")} == {b.run_id}

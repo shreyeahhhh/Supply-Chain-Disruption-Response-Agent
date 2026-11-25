@@ -185,6 +185,19 @@ describe("Report a disruption", () => {
     expect(within(screen.getByRole("region", { name: "Budget and reference" })).getByText("CASE-UI-001")).toBeInTheDocument();
   });
 
+  it("explains a duplicate case reference and links to the existing case", async () => {
+    const { user } = start((c) => (c.path === "/cases" && c.method === "POST"
+      ? json(409, { error_code: "duplicate_case_reference", message: "case reference 'CASE-UI-001' already has a run that is awaiting approval; open that case, or submit with a new case reference.",
+        details: [{ code: "DUPLICATE_CASE_REFERENCE", field: "case_id", existing_status: "awaiting_approval" }], run_id: "f0000000-0000-4000-8000-000000000011" })
+      : undefined));
+    await fillAll(user);
+    await user.click(await screen.findByRole("button", { name: /Submit disruption report/ }));
+    expect(await screen.findByText("This case reference is already in use")).toBeInTheDocument();
+    expect(screen.getByText(/No new case was created/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open the existing case" })).toHaveAttribute("href", "/cases/f0000000-0000-4000-8000-000000000011");
+    expect(within(screen.getByRole("region", { name: "Budget and reference" })).getByText("CASE-UI-001")).toBeInTheDocument();
+  });
+
   it("explains a backend error and keeps the entries", { timeout: 15000 }, async () => {
     const { user } = start((c) => (c.path === "/cases" && c.method === "POST" ? json(503, { error_code: "unavailable", message: "the service is starting" }) : undefined));
     await fillAll(user);

@@ -29,6 +29,7 @@ from models.enums import Role, WorkflowStatus
 from models.ids import is_valid_run_id
 from persistence.errors import ConflictingWriteError, ConstraintViolationError, RecordNotFoundError
 from routers import views
+from graph.errors import DuplicateCaseReference
 from routers.errors import ApiError
 from routers.security import ALL_ROLES, MANAGERS, SUBMITTERS, require_roles
 
@@ -68,8 +69,13 @@ def submit_case(request: Request, file: UploadFile = File(...),
     limit = request.app.state.settings.max_upload_bytes
     content = file.file.read(limit + 1)  # capped read: never buffers more than limit + 1 bytes
     runner = _runner(request)
-    snap = runner.start(content=content, filename=file.filename or "", content_type=file.content_type or "",
-                        actor_id=user.user_id)
+    try:
+        snap = runner.start(content=content, filename=file.filename or "", content_type=file.content_type or "",
+                            actor_id=user.user_id)
+    except DuplicateCaseReference as dup:  # no run was created; point the caller at the run holding the reference
+        raise ApiError(409, "duplicate_case_reference", str(dup), run_id=dup.existing_run_id,
+                       details=[{"code": "DUPLICATE_CASE_REFERENCE", "field": "case_id",
+                                 "existing_status": dup.existing_status}]) from None
     error = snap.values.get("error") or {}
     if snap.status == WorkflowStatus.FAILED.value and error.get("node") == "signal_intake":
         raise ApiError(422, "invalid_input", error.get("message") or "the signal was rejected",

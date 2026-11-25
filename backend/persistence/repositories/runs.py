@@ -38,6 +38,40 @@ class RunRepository(BaseRepository):
             self._insert_idempotent(conn, "generation_budgets", to_db_row(budget), ("run_id", "budget_seq"))
         return result
 
+    # ---- case-reference claims (duplicate-submission protection, migration 0003) ----------------
+    BLOCKING_STATUSES = (WorkflowStatus.IN_PROGRESS, WorkflowStatus.AWAITING_APPROVAL, WorkflowStatus.MANUAL_REVIEW,
+                         WorkflowStatus.COMPLETED)
+
+    def blocking_run_for_case(self, case_id: str) -> tuple[str, str] | None:
+        """The run (run_id, status) that currently holds this case reference, if any: an earlier claim or a recorded
+        disruption whose run is in_progress, awaiting_approval, manual_review or completed."""
+        statuses = tuple(s.value for s in self.BLOCKING_STATUSES)
+        marks = ",".join("?" * len(statuses))
+        row = self._maybe_one(
+            f"SELECT r.run_id, r.status FROM case_reference_claims c JOIN workflow_runs r ON r.run_id = c.run_id "
+            f"WHERE c.case_id = ? AND r.status IN ({marks})", (case_id, *statuses))
+        if row is None:
+            row = self._maybe_one(
+                f"SELECT r.run_id, r.status FROM disruptions d JOIN workflow_runs r ON r.run_id = d.run_id "
+                f"WHERE d.case_id = ? AND r.status IN ({marks}) ORDER BY r.created_at DESC LIMIT 1",
+                (case_id, *statuses))
+        return (row["run_id"], row["status"]) if row else None
+
+    def create_run_claiming_case(self, run: WorkflowRun, case_id: str) -> tuple[str, str] | None:
+        """Atomically: refuse if the case reference is held by a blocking run (returns that run), otherwise create
+        the run and claim the reference for it. One BEGIN IMMEDIATE transaction, so concurrent submissions of the
+        same reference are serialised; the migration-0003 triggers enforce the same rule in the database."""
+        with self.db.transaction() as conn:
+            holder = self.blocking_run_for_case(case_id)
+            if holder is not None:
+                return holder
+            self.create_run(run)
+            conn.execute(
+                "INSERT INTO case_reference_claims (case_id, run_id, claimed_at) VALUES (?, ?, ?) "
+                "ON CONFLICT (case_id) DO UPDATE SET run_id = excluded.run_id, claimed_at = excluded.claimed_at",
+                (case_id, run.run_id, run.created_at.astimezone(timezone.utc).isoformat()))
+        return None
+
     def record_disruption(self, disruption: Disruption) -> WriteResult:
         with self.db.transaction() as conn:
             return self._insert_idempotent(conn, "disruptions", to_db_row(disruption), ("run_id",))

@@ -179,6 +179,13 @@ export function NewDisruptionPage() {
 
       {apiError && (
         <div className={s.error} role="alert">
+          {apiError.code === "duplicate_case_reference" ? (
+            <Callout tone="warning" title="This case reference is already in use">
+              <p>{apiError.message}</p>
+              <p>No new case was created. Your entries are kept: change the case reference and submit again.
+                {apiError.runId && <> <Link to={`/cases/${apiError.runId}`}>Open the existing case</Link>.</>}</p>
+            </Callout>
+          ) : (
           <Callout tone="danger" title={apiError.code === "invalid_input" ? "NEXUS could not accept this report" : "The report was not submitted"}>
             <p>{apiError.message}{apiError.details[0]?.code ? ` (${String(apiError.details[0].code)})` : ""}</p>
             <p>{apiError.code === "invalid_input" ? (fileMode ? "Correct the file and upload it again, or use the guided form." : "Your entries are kept: correct them below and submit again.")
@@ -186,6 +193,7 @@ export function NewDisruptionPage() {
                 : "Your entries are kept. Try again in a moment."}
               {apiError.runId && <> <Link to={`/cases/${apiError.runId}`}>See the recorded attempt</Link>.</>}</p>
           </Callout>
+          )}
         </div>
       )}
 

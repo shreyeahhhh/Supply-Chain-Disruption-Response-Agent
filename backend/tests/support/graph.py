@@ -40,9 +40,13 @@ def case_entry(case_id: str) -> dict:
     return next(c for c in EXPECTED["cases"] if c["case_id"] == case_id)
 
 
-def signal_bytes(case_id: str, **changes) -> bytes:
+def signal_bytes(case_id: str, *, reference: str | None = None, **changes) -> bytes:
+    """The official signal for ``case_id``; ``reference`` submits the same signal under another case reference
+    (a case reference may have only one active or completed run, migration 0003)."""
     raw = json.loads((CASES / case_entry(case_id)["signal_file"]).read_text(encoding="utf-8"))
     raw.update(changes)
+    if reference is not None:
+        raw["case_id"] = reference
     return json.dumps(raw).encode("utf-8")
 
 
