@@ -112,3 +112,12 @@ a.lane:hover { background: var(--nx-surface-sunken); text-decoration: none; }
   .tileValue { font-size: var(--nx-fs-lg); }
   .lane, .laneScale { grid-template-columns: 84px minmax(0, 1fr) 48px; gap: var(--nx-space-2); }
 }
+
+/* restrained chart motion: bars and lanes grow from the left; off for reduced motion */
+.laneBar, .dayBar { transform-origin: left bottom; }
+.laneBar { animation: vizGrowX 600ms var(--nx-ease); transform-origin: left; }
+.dayBar { animation: vizGrowY 500ms var(--nx-ease); transform-origin: bottom; }
+.stack > span { animation: vizGrowX 500ms var(--nx-ease); transform-origin: left; }
+@keyframes vizGrowX { from { transform: scaleX(0.2); } to { transform: none; } }
+@keyframes vizGrowY { from { transform: scaleY(0.2); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .laneBar, .dayBar, .stack > span { animation: none; } }

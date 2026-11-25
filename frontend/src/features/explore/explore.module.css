@@ -1,0 +1,24 @@
+.steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.steps li { position: relative; }
+.steps li:not(:last-child)::after { content: ""; position: absolute; left: 17px; top: 44px; bottom: -6px; width: 2px; background: var(--nx-surface-sunken); }
+.step { display: flex; align-items: flex-start; gap: var(--nx-space-3); padding: var(--nx-space-3) var(--nx-space-2); border-radius: 8px; color: var(--nx-text); }
+a.step:hover { background: var(--nx-teal-50); text-decoration: none; }
+a.step:focus-visible { outline: none; box-shadow: var(--nx-focus); }
+.stepOff { color: var(--nx-text-secondary); }
+.index { position: relative; z-index: 1; display: grid; place-items: center; flex: none; width: 34px; height: 34px; margin-left: -8px; border-radius: 50%; background: var(--nx-teal-100); color: var(--nx-teal-700); }
+.stepOff .index { background: var(--nx-surface-sunken); color: var(--nx-text-muted); }
+.main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.title { display: flex; align-items: center; gap: 6px; font-weight: var(--nx-fw-semibold); }
+.no { font-size: 11px; font-weight: var(--nx-fw-semibold); color: var(--nx-text-muted); font-variant-numeric: tabular-nums; }
+.text { font-size: var(--nx-fs-sm); color: var(--nx-text-secondary); line-height: 1.45; }
+.who { font-size: var(--nx-fs-xs); color: var(--nx-text-muted); }
+.go { flex: none; margin-top: 8px; color: var(--nx-teal-700); }
+.foot { margin-top: var(--nx-space-4); padding-top: var(--nx-space-3); border-top: 1px solid var(--nx-border); font-size: var(--nx-fs-xs); color: var(--nx-text-muted); }
+
+.launch { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 var(--nx-space-3); border: 1px solid var(--nx-border); border-radius: 16px;
+  background: var(--nx-surface); color: var(--nx-text); font: inherit; font-size: var(--nx-fs-sm); font-weight: var(--nx-fw-medium); cursor: pointer; white-space: nowrap;
+  transition: border-color var(--nx-duration) var(--nx-ease), background var(--nx-duration) var(--nx-ease); }
+.launch:hover { border-color: var(--nx-teal-600); background: var(--nx-teal-50); }
+.launch svg { color: var(--nx-teal-700); }
+.newDot { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--nx-teal-600); box-shadow: 0 0 0 2px var(--nx-surface); }
+@media (max-width: 760px) { .launchLabel { display: none; } .launch { width: 32px; padding: 0; justify-content: center; } }

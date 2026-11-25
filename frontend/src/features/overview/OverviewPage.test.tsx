@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { App, makeQueryClient } from "@/app/App";
+import userEvent from "@testing-library/user-event";
 import { json, mockBackend, run, runDetail, type Call } from "@/test/mockBackend";
 
 const id = (n: number) => `a0000000-0000-4000-8000-00000000000${n}`;
@@ -63,6 +64,33 @@ describe("Supply-Chain Manager dashboard", () => {
     expect(within(tiles).getByRole("link", { name: /2\s*Further reviews/ })).toBeInTheDocument();
     const lanes = screen.getByRole("list", { name: /required delivery date/ });
     expect(within(lanes).getAllByRole("listitem")).toHaveLength(3);
+  });
+
+  it("compares the most urgent approval case's plans from the backend, in comparison-rank order, without choosing one", async () => {
+    const check = (sid: string, k: string, passed: boolean) => ({ scenario_id: sid, check: k, passed, observed: "", threshold: "", violations: [] });
+    const sc = (sid: string, title: string, cost: number, date: string, risk: number, ok: boolean) => ({
+      scenario_id: sid, validation_status: ok ? "feasible" : "infeasible", evidence_supported: ok, total_cost_cents: cost, latest_delivery_date: date, risk_score: risk,
+      lead_time_days: 9, proposal: { title }, evidence_checks: [],
+      checks: ["stock", "lead_time", "spend_limit", "supplier_allowlist"].map((k) => check(sid, k, ok || k !== "spend_limit")) });
+    renderAs("U-MGR-01", RUNS, (c) => {
+      if (c.path === `/runs/${id(1)}`) return json(200, runDetail({ ...(RUNS[0] as object),
+        pending_action: { kind: "manager_approval", allowed_actions: ["approve"], feasible_scenario_ids: ["s1", "s2"] },
+        case: { approved_spend_limit_cents: 5_000_000 }, comparison: { ranking: [{ scenario_id: "s2", rank: 1 }, { scenario_id: "s1", rank: 2 }] },
+        scenarios: [sc("s1", "Air for Brighton", 4_150_000, "2026-12-12", 1.6, true), sc("s2", "Road for Caldera", 4_300_000, "2026-12-10", 1.7, true),
+          sc("s3", "All by air", 6_200_000, "2026-12-05", 1.2, false)] }));
+      return handler(c);
+    });
+    const plans = await screen.findByRole("list", { name: "Plans for DEMO-001" });
+    const rows = within(plans).getAllByRole("listitem").filter((li) => li.parentElement === plans);
+    expect(rows.map((r) => r.textContent)).toEqual([expect.stringContaining("Road for Caldera"), expect.stringContaining("Air for Brighton")]);
+    expect(within(rows[0]!).getByText("Comparison rank 1")).toBeInTheDocument();
+    expect(within(rows[1]!).getByText("$41,500")).toBeInTheDocument();
+    expect(screen.getByText(/2 of 3 plans eligible/)).toBeInTheDocument();
+    expect(screen.getByText(/NEXUS does not choose a plan/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Open decision/ })).toHaveAttribute("href", `/cases/${id(1)}?tab=decision`);
+    await userEvent.setup().click(screen.getByRole("button", { name: "All drafted" }));
+    expect(within(plans).getByText("All by air")).toBeInTheDocument();
+    expect(within(plans).getByText("Not eligible")).toBeInTheDocument();
   });
 
   it("shows the manager's own recorded decisions", async () => {

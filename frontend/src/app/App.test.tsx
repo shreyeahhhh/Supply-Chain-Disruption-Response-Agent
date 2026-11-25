@@ -96,8 +96,20 @@ describe("role-aware routing", () => {
     const user = userEvent.setup();
     expect(await screen.findByText("Synthetic data")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Supply-Chain Manager A/ }));
-    expect(screen.getByRole("menuitem", { name: /Switch account/ })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: /All accounts/ })).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/\bDemo\b/);
+  });
+
+  it("switches role in one click, verifying the new account with the backend", async () => {
+    sessionStorage.setItem("nexus.identity", "U-MGR-01");
+    const { calls } = mockBackend();
+    renderAt("/cases");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: /Supply-Chain Manager A/ }));
+    await user.click(await screen.findByRole("menuitem", { name: /Compliance Reviewer/ }));
+    await waitFor(() => expect(sessionStorage.getItem("nexus.identity")).toBe("U-CMP-01"));
+    expect(calls.some((c) => c.path === "/me" && c.headers["X-User-Id"] === "U-CMP-01")).toBe(true);
+    expect(window.location.pathname).toBe("/");
   });
 });
 

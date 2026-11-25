@@ -22,7 +22,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
       <div className={s.main}>
         <Header onOpenMenu={() => setMobileOpen(true)} />
         <main id="main" className={s.content} tabIndex={-1}>
-          {children ?? <Outlet />}
+          <div key={location.pathname} className={s.pageIn}>{children ?? <Outlet />}</div>
         </main>
       </div>
     </div>

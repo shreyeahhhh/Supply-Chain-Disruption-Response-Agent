@@ -10,7 +10,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
-  AlertTriangle, ArrowRight, BookCheck, CalendarClock, CheckCircle2, ClipboardCheck, Cpu, Database, FileCheck2, FileSearch, FileWarning,
+  AlertTriangle, ArrowRight, BookCheck, FileText, CalendarClock, CheckCircle2, ClipboardCheck, Cpu, Database, FileCheck2, FileSearch, FileWarning,
   GitBranch, History, Hourglass, Library, ListChecks, MessagesSquare, PlusSquare, RefreshCcw, Search, ServerCog, ShieldCheck, Workflow, XCircle,
 } from "lucide-react";
 import type { Me, RunDetail, RunSummary } from "@/api/types";
@@ -24,6 +24,7 @@ import { DECISION_LABELS, REPORT_READY, REVIEW_REASON_LABELS, STATUS_META, stage
 import { decisionReason } from "@/features/approvals/DecisionQueue";
 import { VALIDITY_META } from "@/features/evidence/validity";
 import { consultationsFor, daysUntil, decisionQueue, dueLabel, knowledgeHealth, mergeActivity, recordedDecisions, type ActivityItem } from "./derive";
+import { PlanComparison } from "./PlanComparison";
 import { useOverviewData, type OverviewData } from "./useOverviewData";
 import { casePhases, dueTone, eventsByDay, evidenceCoverage, planSummary, statusSegments, workflowTotals } from "./visual";
 import s from "./dashboard.module.css";
@@ -147,6 +148,21 @@ function BusinessDashboard({ data, user }: { data: OverviewData; user: Me }) {
         </TileRow>
       )}
 
+      {failed.length > 0 && (
+        <Section title="Needs your attention">
+          <ul className={s.attentionList}>
+            {failed.slice(0, 4).map((r) => (
+              <li key={r.run_id}><Link to={`/cases/${r.run_id}`} className={s.attentionRow}>
+                <XCircle size={16} className={s.dangerIcon} aria-hidden="true" />
+                <span className={s.strong}>{r.case_id ?? "Rejected report"}</span>
+                <span className={s.meta}>Could not be processed · {formatRelative(r.created_at)}</span>
+                <span className={s.attentionCta}>See why <ArrowRight size={13} aria-hidden="true" /></span>
+              </Link></li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
       <div className={s.cols}>
         <Section title="Your cases" action={mine.length > 0 ? <More to="/cases?view=all&mine=1">All your reports</More> : undefined}>
           {loading ? <Loading rows={2} height={110} /> : data.runsQuery.isError ? <RunsError data={data} /> : mine.length === 0
@@ -196,6 +212,8 @@ function ManagerDashboard({ data, user }: { data: OverviewData; user: Me }) {
   const reviews = queue.length - approvals;
   const dueSoon = queue.filter((r) => r.required_by_date && daysUntil(r.required_by_date) <= 7).length;
   const first = queue[0];
+  const focusApproval = queue.find((r) => r.status === "awaiting_approval");
+  const focusDetail = focusApproval ? data.details.get(focusApproval.run_id) : undefined;
   const mineDecided = recordedDecisions(data.histories, user.user_id).slice(0, 4);
   const analysing = data.runs.filter((r) => r.status === "in_progress");
   const loading = data.runsQuery.isLoading;
@@ -220,6 +238,12 @@ function ManagerDashboard({ data, user }: { data: OverviewData; user: Me }) {
         <StatTile icon={<CalendarClock size={18} />} label="Needed within 7 days" value={dueSoon} tone={dueSoon ? "danger" : "neutral"} to="/cases?view=decision" />
         <StatTile icon={<Hourglass size={18} />} label="Being analysed" value={analysing.length} tone="info" to="/cases?view=analysing" />
       </TileRow>
+
+      {focusApproval && (
+        <Section title="Plans awaiting your approval" action={approvals > 1 ? <More to="/approvals">{approvals} cases</More> : undefined}>
+          {focusDetail ? <PlanComparison detail={focusDetail} /> : <Skeleton height={180} />}
+        </Section>
+      )}
 
       <div className={s.cols}>
         <Section title="Decision queue" action={queue.length > 0 ? <More to="/approvals">All decisions ({queue.length})</More> : undefined}>
@@ -372,6 +396,19 @@ function ExpertDashboard({ data, user }: { data: OverviewData; user: Me }) {
               </>
             )}
           </Section>
+          {sources.length > 0 && (
+            <Section title="Approved documents">
+              <ul className={s.docShelf}>
+                {[...sources].filter((d) => d.approval_status === "approved").sort((a, b) => a.name.localeCompare(b.name)).slice(0, 6).map((d) => (
+                  <li key={`${d.doc_id}:${d.version}`}><Link to="/knowledge" className={s.docRow}>
+                    <FileText size={15} className={s.docIcon} aria-hidden="true" />
+                    <span className={s.docText}><span className={s.strong}>{d.name.replace(/\s*\(synthetic\)/i, "")}</span><span className={s.meta}>{d.doc_id} · v{d.version}</span></span>
+                    <span className={cx(s.validDot, d.validity === "usable" ? s.validOk : s.validWarn)} title={VALIDITY_META[d.validity]?.label ?? d.validity} />
+                  </Link></li>
+                ))}
+              </ul>
+            </Section>
+          )}
           {reviewLanes.length > 0 && (
             <Section title="Review due">
               <DeadlineLanes lanes={reviewLanes} label="Days until each approved document's review date" />

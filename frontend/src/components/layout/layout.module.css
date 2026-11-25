@@ -285,3 +285,8 @@
 @media print {
   .shell, .shellCollapsed { display: block; }
 }
+
+/* page change: a short, movement-only entrance (content is never hidden) */
+.pageIn { animation: pageIn 200ms var(--nx-ease); }
+@keyframes pageIn { from { transform: translateY(6px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pageIn { animation: none; } }
