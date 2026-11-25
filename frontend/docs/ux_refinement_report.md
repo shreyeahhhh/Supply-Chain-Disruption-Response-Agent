@@ -763,3 +763,109 @@ Screenshots are in `docs/screenshots/ux/r7/`.
 - **The register filters in the browser** over up to 200 runs, because `GET /runs` has no search, severity or supplier filter of its own.
 - **Some states can't be seen with the presentation data.** It has no decisions, consultations or approved plans, so those dashboard panels show their empty states in the demo. Their populated states are covered by tests.
 - **The predictive delivery-delay model was not implemented**, as instructed.
+
+
+## Product experience and presentation readiness
+
+Goal: on first sight NEXUS should read as a real supply-chain intelligence product, its value clear without a long introduction, and its actual capabilities easy to find in a short presentation.
+
+### Entry page (`/identify`)
+
+- **Hero:** NEXUS identity, one value line ("From disruption signal to an approved, evidenced response.") and one supporting sentence. It has two actions: **Choose a role**, which scrolls to and focuses the role picker, and **How it works**.
+- **Response-flow diagram:** a custom SVG (`ProcessDiagram.tsx`) traces the stages the backend actually runs: Signal → Context → Evidence → Scenarios → Validation → Decision.
+  - Detail panels show "Approved documents only" (the three document types), the four deterministic checks, and the manager's decision.
+  - It is structural only and shows no case data.
+  - The line draws in and a dot travels along it; reduced motion turns both off.
+- **"How a case moves through NEXUS":** seven steps, from Report to Report & audit, plus one line on further review.
+- **Role picker:** five role cards, each with the workspace's purpose, the account name and ID, and "Continue as {name}". The Continue bar becomes sticky only once a role is chosen.
+- **Honesty:**
+  - One environment indicator ("Synthetic environment") and one footer line.
+  - The "Identification only, not authentication" notice is kept.
+  - No logos, customers, testimonials, figures or claims.
+
+### Role switching
+
+- The account menu lists the other four roles, so switching is one click. Each switch is verified with `GET /me` exactly as on the entry page, and the query cache is cleared. "All accounts" returns to the entry page.
+- Permissions are unchanged. Checked on the scratch backend: `POST /runs/{id}/decision` from the Compliance Reviewer, Business User, Domain Expert and Administrator all return **403**, and the case stays awaiting approval.
+
+### Role overviews
+
+- **Supply-Chain Manager:** a new **"Plans awaiting your approval"** comparison for the most urgent approval case. For each plan it shows:
+  - name and backend comparison rank;
+  - cost bar against the approved spend-limit marker;
+  - latest delivery date and margin to the required date;
+  - risk on a five-dot scale;
+  - the four checks as pass/fail pills.
+
+  An "Eligible / All drafted" toggle shows the plans that are not eligible and why. "Open decision" goes to the decision screen. The panel states that the rank is information only and that NEXUS does not choose a plan.
+- **Business User:** a **"Needs your attention"** list, shown only when a report could not be processed, with "See why".
+- **Domain Expert:** an **approved-document shelf** with validity dots, next to the validity ring and review-due lanes.
+- **Compliance Reviewer and Administrator:** unchanged compositions. With real records on scratch, the Compliance overview shows the decision mix, evidence coverage, the recorded-decision list and final reports (screenshot 07).
+
+### Discoverability: "Explore NEXUS"
+
+- **Launcher:** an **Explore** button in the header (with a small "new" dot until first opened) opens a side panel. It never opens on its own and never blocks the page.
+- **Nine steps:** report a disruption, supplier and stock context, approved evidence, response scenarios, deterministic checks, manager decision, further review, final report, audit trail.
+  - Each links to the real page, using actual cases from `GET /runs`: the most urgent approval case, a further-review case for "why a plan fails", and an approved case for the report.
+  - When no suitable case exists, the step says so (for example, "Appears once a manager approves a plan") instead of linking anywhere.
+  - Steps a role cannot perform name the role that does ("Performed by a Supply-Chain Manager; you can view it").
+
+### Motion and interaction
+
+- **Page changes:** a 200 ms movement-only entrance.
+- **Charts:** deadline lanes, day bars and stacked bars grow in; plan-comparison cost bars grow and rows settle.
+- **Hover:** role cards lift slightly on hover.
+- **Never hidden:** all motion is transform-only, so content is never left invisible if animations are paused (for example, in a background tab). Reduced-motion preferences turn it all off.
+
+### Main workflow, tested end to end on the scratch stack
+
+Ports 8001 and 5174, separate storage; 5174 was first confirmed to serve the scratch cases.
+1. Business User filled the guided form; the submission showed real recorded progress and landed on CASE-20261125-1548, awaiting approval.
+2. Switched to Supply-Chain Manager through the new account menu. The overview comparison showed the scratch cases.
+3. On the decision screen, selected an eligible plan, entered a reason and confirmed. The outcome read "Plan approved", with "Final report ready".
+4. Opened the final report.
+5. Switched to Compliance Reviewer: 4 decisions, 2 approvals, 1 rejection, 2 final reports, evidence coverage 11 of 11 plans.
+6. Permission check: the four non-manager roles were refused (403).
+
+Both verification servers were stopped afterwards.
+
+### Responsive review
+
+- **Entry page:** checked at 1440, 768 and 375 px.
+- **Overviews:** all five, including the new comparison and the document shelf, at the same three sizes.
+- **Width:** no sideways scrolling.
+- **Phone header:** on phones of 420 px or narrower, the header's page label is hidden to make room for Explore. The page heading still shows where you are.
+
+### Tests
+
+- **New:**
+  - Explore steps link real cases of the right state and never invent one.
+  - Roles that cannot submit get no "report" link.
+  - The manager plan comparison follows backend rank order, labels rank as information only, and the toggle reveals ineligible plans.
+  - One-click role switching verifies the new account with `/me`.
+- **Updated:** the account-menu wording.
+- **Results:**
+  - Frontend: 148 tests pass (20 files). Under the current machine load, the default worker count hit test timeouts in both the new and the previous commit, so the suite was run with `--maxWorkers=3`.
+  - `tsc -b` is clean; the production build succeeds; `npm audit` finds 0 vulnerabilities.
+  - Backend: 872 passed, 45 deselected (integration, slow and live-LLM markers, excluded by `pytest.ini`), exit code 0.
+
+### Data and boundaries
+
+- No backend, API, schema, workflow, validation, approval or permission change.
+- The presentation dataset is unchanged: five official runs, DEMO-001 awaiting approval with 0 decisions, DEMO-002 to DEMO-005 in further review.
+- No records were created to populate dashboards; the populated screenshots come from the scratch environment.
+
+Screenshots are in `docs/screenshots/ux/product/`:
+- 01–03: entry page and manager comparison.
+- 04–07: the scratch workflow.
+- 08–12: tablet and phone.
+
+### Known limitations and unavailable capabilities
+
+- **The identity selector is identification, not authentication.**
+- **Some states can't be seen with the presentation data.** It has no approved plans, decisions or consultations, so the final report, decision mix and consultation panels appear only after a manager acts. On the presentation stack the Explore guide says "Appears once a manager approves a plan" for the report step. Approving DEMO-001 there would change an official case, so it was not done.
+- **Summary limits remain:** recent-case limits for dashboards and activity, and browser-side register filters.
+- **Deliberately not built:**
+  - incoming consultation requests or a consultation-response workflow (they do not exist in the backend);
+  - the predictive delivery-delay model.
+- **The guide is not a step-by-step overlay tour.** It is a panel of links, so it never covers the interface.

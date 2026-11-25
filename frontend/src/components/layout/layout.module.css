@@ -290,3 +290,5 @@
 .pageIn { animation: pageIn 200ms var(--nx-ease); }
 @keyframes pageIn { from { transform: translateY(6px); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pageIn { animation: none; } }
+
+@media (max-width: 420px) { .headerContext { display: none; } }
