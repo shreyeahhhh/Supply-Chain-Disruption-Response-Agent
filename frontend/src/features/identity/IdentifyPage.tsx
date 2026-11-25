@@ -177,7 +177,7 @@ export function IdentifyPage() {
             </div>
             <Button type="submit" variant="primary" loading={busy} disabled={!candidate} className={s.continue}
                     icon={busy ? undefined : <ArrowRight size={16} />}>
-              Continue
+              {!manualMode && chosen ? `Continue as ${personName(chosen.display_name)}` : "Continue"}
             </Button>
           </div>
         </footer>

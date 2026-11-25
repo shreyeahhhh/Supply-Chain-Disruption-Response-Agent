@@ -5,7 +5,7 @@
 .error p + p { margin-top: 4px; }
 .layout { display: block; }
 /* what happens after submitting: one compact row */
-.flowStrip { display: flex; align-items: center; gap: var(--nx-space-2); margin: 0 0 var(--nx-space-5); padding: 0; list-style: none; font-size: var(--nx-fs-xs); color: var(--nx-text-secondary); }
+.flowStrip { display: flex; flex-wrap: wrap; row-gap: var(--nx-space-2); align-items: center; gap: var(--nx-space-2); margin: 0 0 var(--nx-space-5); padding: 0; list-style: none; font-size: var(--nx-fs-xs); color: var(--nx-text-secondary); }
 .flowStrip li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .flowStrip li + li::before { content: ""; width: 18px; height: 1px; margin-right: var(--nx-space-1); background: var(--nx-border-strong); }
 .flowIcon { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--nx-teal-50); color: var(--nx-teal-700); }

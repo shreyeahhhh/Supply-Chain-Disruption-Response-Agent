@@ -31,7 +31,7 @@ describe("account selection", () => {
     const user = userEvent.setup();
     await user.click(await screen.findByText("Administrator"));
     expect(screen.getByText(/system readiness and non-secret configuration/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /continue/i }));
+    await user.click(screen.getByRole("button", { name: "Continue as Administrator" }));
     await screen.findByRole("navigation");
     expect(window.location.pathname).toBe("/");
     expect(calls.find((c) => c.path === "/me")?.headers["X-User-Id"]).toBe("U-ADM-01");

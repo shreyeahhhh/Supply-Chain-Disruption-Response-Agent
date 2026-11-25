@@ -195,3 +195,7 @@
   .actionText { display: none; }
   .continue { min-width: 132px; }
 }
+@media (max-width: 480px) {
+  .actionSummary:not(:has(button)) { display: none; }
+  .continue { flex: 1; }
+}

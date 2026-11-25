@@ -11,7 +11,7 @@ import { ApiError } from "@/api/client";
 import { knowledgeApi } from "@/api/endpoints";
 import type { AnswerStatus, QuestionResponse } from "@/api/types";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Badge, Button, Callout, ErrorState, Panel, Skeleton, type Tone } from "@/components/ui";
+import { Badge, Button, Callout, ErrorState, Panel, Skeleton, TechnicalDetails, type Tone } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import { formatDate, formatRelative } from "@/lib/format";
 import { CitationChip, citationLabel } from "@/features/evidence/CitationChip";
@@ -251,12 +251,14 @@ export function Answer({ res }: { res: QuestionResponse }) {
         </Panel>
       )}
 
-      <p className={s.provenance}>
-        Documents valid on {formatDate(res.as_of)}
-        {res.index_build_id && <> · index <span className={s.mono}>{res.index_build_id}</span></>}
-        {res.llm_called ? <> · answered by <span className={s.mono}>{res.model}</span>{typeof res.usage.latency_ms === "number" && ` in ${(res.usage.latency_ms / 1000).toFixed(1)} s`}</>
-          : <> · no language model call was needed</>}
-      </p>
+      <p className={s.provenance}>Documents valid on {formatDate(res.as_of)}</p>
+      <TechnicalDetails hint="index and model">
+        <p className={s.provenance}>
+          {res.index_build_id && <>Index <span className={s.mono}>{res.index_build_id}</span> · </>}
+          {res.llm_called ? <>answered by <span className={s.mono}>{res.model}</span>{typeof res.usage.latency_ms === "number" && ` in ${(res.usage.latency_ms / 1000).toFixed(1)} s`}</>
+            : <>no language model call was needed</>}
+        </p>
+      </TechnicalDetails>
     </div>
   );
 }
