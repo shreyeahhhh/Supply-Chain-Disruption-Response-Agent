@@ -11,6 +11,13 @@ Recorded on 2026-11-22 before any modification.
 - **Git baseline:** commit `7cc84db` on branch `main` contains exactly these 61 files (`core.autocrlf=false`; all 61 blob hashes verified against the backup). Work continues on branch `brd-v1.3-backend`.
 - **Ignored files:** no files matched the original `.gitignore` at baseline time (`git status --ignored` was empty), so nothing was excluded from the baseline.
 
+## Legacy file location (updated 2026-11-25)
+- **Where they are now:** the 60 baseline files that were at the repository root are in **`legacy/`**, moved with `git mv`. Contents are unchanged and history is preserved (`git log --follow legacy/<path>`).
+- **Not moved:** the root `.gitignore`. Its legacy-specific rules now point to `legacy/…`.
+- **Baseline commit:** `7cc84db` is untouched. Checking it out restores the original layout exactly.
+- **Root README:** the original root `README.md` is now `legacy/README.md`. The root README describes NEXUS (`backend/`, `frontend/`).
+- **Attribution notice:** `legacy/LEGACY_NOTICE.md`.
+
 ## Environment
 - OS: Windows 11 Home 10.0.26200; Python 3.12.10 (system interpreter).
 - Legacy virtual environment, kept outside the repository: `D:\p1\League\_envs\legacy`, installed from the legacy `requirements.txt` (exit 0; `pip check`: no broken requirements).

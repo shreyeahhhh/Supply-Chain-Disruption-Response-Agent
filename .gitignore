@@ -21,7 +21,7 @@ kaggle.json
 sentence_transformers/
 
 # FAISS indexes can be rebuilt locally
-supply_chain_agent_training_outputs/knowledge_base/faiss_index/
+legacy/supply_chain_agent_training_outputs/knowledge_base/faiss_index/
 
 
 
@@ -29,8 +29,8 @@ supply_chain_agent_training_outputs/knowledge_base/faiss_index/
 .DS_Store
 Thumbs.db
 
-# Generated run output and feedback records (re-create with run_demo.py / the feedback endpoint)
+# Legacy baseline: generated run output and feedback records (legacy/run_demo.py / its feedback endpoint)
 demo_output/
 artifact_backups/
-supply_chain_agent_training_outputs/outcomes/
+legacy/supply_chain_agent_training_outputs/outcomes/
 *.tmp
