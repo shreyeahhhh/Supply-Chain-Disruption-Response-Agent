@@ -212,7 +212,7 @@
   right: 0;
   top: calc(100% + 6px);
   z-index: 30;
-  width: 300px;
+  width: min(300px, calc(100vw - 16px));
   background: var(--nx-surface);
   border: 1px solid var(--nx-border);
   border-radius: var(--nx-radius);
@@ -221,7 +221,6 @@
 .userMenuSection { padding: var(--nx-space-4); border-bottom: 1px solid var(--nx-border); }
 .userMenuSection:last-child { border-bottom: 0; }
 .userMenuLabel { font-size: var(--nx-fs-xs); color: var(--nx-text-secondary); text-transform: uppercase; letter-spacing: 0.06em; }
-.userMenuNote { margin-top: var(--nx-space-2); font-size: var(--nx-fs-xs); color: var(--nx-text-secondary); }
 .menuItem {
   display: flex;
   align-items: center;
@@ -292,3 +291,6 @@
 @media (prefers-reduced-motion: reduce) { .pageIn { animation: none; } }
 
 @media (max-width: 420px) { .headerContext { display: none; } }
+
+.envShort { display: none; }
+@media (max-width: 480px) { .envFull { display: none; } .envShort { display: inline; } }

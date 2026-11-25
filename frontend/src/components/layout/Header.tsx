@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowRightLeft, Bell, Compass, ChevronDown, Menu, ShieldAlert, UserRoundCog } from "lucide-react";
+import { ArrowRightLeft, Bell, Compass, ChevronDown, Menu, UserRoundCog } from "lucide-react";
 import { identityApi } from "@/api/endpoints";
 import { navItemForPath } from "@/app/navigation";
 import { EXPLORE_SEEN_KEY, ExploreGuide } from "@/features/explore/ExploreGuide";
@@ -72,7 +72,7 @@ export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
               : <span className={s.pendingLabel}>No pending actions</span>}
           </Link>
         )}
-        <Badge tone={IS_WALKTHROUGH ? "accent" : "outline"} title={ENVIRONMENT.title}>{ENVIRONMENT.label}</Badge>
+        <Badge tone={IS_WALKTHROUGH ? "accent" : "outline"} title={ENVIRONMENT.title}><span className={s.envFull}>{ENVIRONMENT.label}</span><span className={s.envShort}>{ENVIRONMENT.short}</span></Badge>
         <div className={s.userMenuWrap} ref={menuRef}>
           <button type="button" className={cx(s.userButton, open && s.userButtonOpen)} aria-haspopup="menu"
                   aria-expanded={open} onClick={() => setOpen((v) => !v)}
@@ -90,10 +90,6 @@ export function Header({ onOpenMenu }: { onOpenMenu: () => void }) {
                 <div className={s.userMenuLabel}>Signed in as</div>
                 <div className={s.userName} style={{ marginTop: 4 }}>{personName(user.display_name)}</div>
                 <div className={s.userRole}>{ROLE_LABELS[user.role]} · <span className="nx-mono">{user.user_id}</span></div>
-                <p className={s.userMenuNote}>
-                  <ShieldAlert size={12} aria-hidden="true" /> Account selection identifies you to the backend; it is not
-                  authentication. The backend checks this account's permissions on every request.
-                </p>
               </div>
               {others.length > 0 && (
                 <div className={s.userMenuSection}>

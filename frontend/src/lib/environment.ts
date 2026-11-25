@@ -8,5 +8,5 @@ const raw = String(import.meta.env.VITE_NEXUS_ENVIRONMENT ?? "").trim().toLowerC
 export const IS_WALKTHROUGH = raw === "walkthrough";
 
 export const ENVIRONMENT = IS_WALKTHROUGH
-  ? { label: "Walkthrough environment", title: "Separate, resettable walkthrough dataset. All data is synthetic." }
-  : { label: "Synthetic data", title: "All data in this environment is synthetic" };
+  ? { label: "Walkthrough environment", short: "Walkthrough", title: "Separate, resettable walkthrough dataset. All data is synthetic." }
+  : { label: "Synthetic data", short: "Synthetic", title: "All data in this environment is synthetic" };
