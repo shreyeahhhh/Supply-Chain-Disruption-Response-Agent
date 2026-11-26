@@ -86,11 +86,11 @@ export function CaseWorkspacePage() {
 
       {justSubmitted && (
         <div className="nx-no-print">
-          <Callout tone="success" title="Your disruption report was submitted">
-            {d.pending_action && canDecide
-              ? "NEXUS has processed it up to the point shown below. As a Supply-Chain Manager, you can now review it."
-              : "NEXUS has processed it up to the point shown below. You do not need to do anything else; this page shows the outcome once a Supply-Chain Manager has decided."}
-            <div style={{ marginTop: 8 }}><Button size="sm" variant="ghost" onClick={() => setJustSubmitted(false)}>Dismiss</Button></div>
+          <Callout tone="success" title="Your disruption report was submitted"
+                   info={d.pending_action && canDecide
+                     ? "NEXUS has processed it up to the point shown below. As a Supply-Chain Manager, you can now review it."
+                     : "NEXUS has processed it up to the point shown below. You do not need to do anything else; this page shows the outcome once a Supply-Chain Manager has decided."}>
+            <Button size="sm" variant="ghost" onClick={() => setJustSubmitted(false)}>Dismiss</Button>
           </Callout>
         </div>
       )}

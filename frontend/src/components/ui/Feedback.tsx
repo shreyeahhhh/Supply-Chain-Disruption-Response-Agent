@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { AlertTriangle, Info, OctagonAlert, RefreshCw, CheckCircle2 } from "lucide-react";
 import { ApiError } from "@/api/client";
 import { cx } from "@/lib/cx";
+import { InfoTip } from "./InfoTip";
 import s from "./ui.module.css";
 
 export function Spinner({ label }: { label?: string }) {
@@ -60,18 +61,20 @@ export function ErrorState({ error, title = "Something went wrong", onRetry }: {
   );
 }
 
-export function Callout({ tone = "info", title, children }: {
+export function Callout({ tone = "info", title, info, children }: {
   tone?: "info" | "warning" | "danger" | "success";
   title?: ReactNode;
-  children: ReactNode;
+  /** Explanation behind an "i" button next to the title. */
+  info?: ReactNode;
+  children?: ReactNode;
 }) {
   const Icon = tone === "info" ? Info : tone === "warning" ? AlertTriangle : tone === "success" ? CheckCircle2 : OctagonAlert;
   return (
     <div className={cx(s.callout, s[`callout-${tone}`])} role={tone === "danger" ? "alert" : tone === "success" ? "status" : "note"}>
       <Icon size={16} className={s.calloutIcon} aria-hidden="true" />
       <div>
-        {title && <div className={s.calloutTitle}>{title}</div>}
-        <div>{children}</div>
+        {title && <div className={s.calloutTitle}>{title}{info && <InfoTip label={typeof title === "string" ? title : "this message"}>{info}</InfoTip>}</div>}
+        {children && <div>{children}</div>}
       </div>
     </div>
   );

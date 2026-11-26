@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import type { Me, RunDetail, RunSummary } from "@/api/types";
 import { ROLE_LABELS } from "@/auth/permissions";
-import { Badge, EmptyState, ErrorState, Skeleton, TechnicalDetails } from "@/components/ui";
+import { Badge, EmptyState, ErrorState, InfoTip, Skeleton, TechnicalDetails } from "@/components/ui";
 import { DayBars, DeadlineLanes, Donut, Legend, Ring, Section, StatTile, StepTrack, TileRow, type Segment, type VizTone } from "@/components/viz/Viz";
 import { cx } from "@/lib/cx";
 import { formatDate, formatDateTime, formatRelative, personName } from "@/lib/format";
@@ -37,11 +37,20 @@ export function OverviewPage({ user }: { user: Me }) {
 }
 
 // ---- shared ---------------------------------------------------------------------------------------------------------
+/** What each workspace is for, and why the role does not do the rest (shown behind the "i" on the title). */
+const ROLE_INFO: Record<string, string> = {
+  business_user: "Report disruptions and follow them to an outcome. You don't approve plans: a Supply-Chain Manager is accountable for that decision.",
+  supply_chain_manager: "Decide on response plans and resolve further reviews, most urgent first. NEXUS never chooses a plan; only eligible plans can be approved, always with a reason.",
+  domain_expert: "Advise on documents and cases. Your advice is recorded by a manager; the manager decides, so advice and accountability stay separate.",
+  compliance_reviewer: "Check decisions, evidence and the audit trail. This role is read-only, so the record it reviews can't be changed by it.",
+  administrator: "Watch service health, the document index and processing errors. Administrators don't decide on cases.",
+};
+
 function Greeting({ user, title }: { user: Me; title: string }) {
   const date = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   return (
     <header className={s.greeting}>
-      <h1 className={s.title}>{title}</h1>
+      <h1 className={s.title}>{title}{ROLE_INFO[user.role] && <InfoTip label={title} size="md">{ROLE_INFO[user.role]}</InfoTip>}</h1>
       <span className={s.whoWhen}>{[...new Set([personName(user.display_name), ROLE_LABELS[user.role]])].join(" · ")} · {date}</span>
     </header>
   );
@@ -50,8 +59,8 @@ function Greeting({ user, title }: { user: Me; title: string }) {
 interface Action { to: string; label: string; icon?: ReactNode }
 
 /** The one statement and action that matter now. The region name is the focus of the role. */
-function Focus({ label, headline, note, primary, secondary = [], tone = "neutral", icon, loading }: {
-  label: string; headline: ReactNode; note?: ReactNode; primary?: Action; secondary?: Action[];
+function Focus({ label, headline, note, info, primary, secondary = [], tone = "neutral", icon, loading }: {
+  label: string; headline: ReactNode; note?: ReactNode; info?: ReactNode; primary?: Action; secondary?: Action[];
   tone?: "neutral" | "action" | "warning" | "ok"; icon?: ReactNode; loading?: boolean;
 }) {
   return (
@@ -59,7 +68,7 @@ function Focus({ label, headline, note, primary, secondary = [], tone = "neutral
       {icon && <span className={s.focusIcon} aria-hidden="true">{icon}</span>}
       <div className={s.focusText}>
         <span className={s.focusLabel}>{label}</span>
-        {loading ? <Skeleton width="55%" height={22} /> : <p className={s.focusHeadline}>{headline}</p>}
+        {loading ? <Skeleton width="55%" height={22} /> : <p className={s.focusHeadline}>{headline}{info && <InfoTip label={label}>{info}</InfoTip>}</p>}
         {note && !loading && <p className={s.focusNote}>{note}</p>}
       </div>
       {(primary || secondary.length > 0) && (
@@ -134,7 +143,7 @@ function BusinessDashboard({ data, user }: { data: OverviewData; user: Me }) {
              icon={failed.length ? <AlertTriangle size={20} /> : <CheckCircle2 size={20} />}
              headline={failed.length ? `${plural(failed.length, "report")} could not be processed.`.replace(/^1 report could/, "1 of your reports could")
                : mine.length ? "Nothing needs your action right now." : "You have not reported a disruption yet."}
-             note={failed.length ? "Open it, see what was wrong, and submit a corrected report." : undefined}
+             info={failed.length ? "Open it, see what was wrong, and submit a corrected report." : undefined}
              primary={{ to: "/cases/new", label: "Report a disruption", icon: <PlusSquare size={16} aria-hidden="true" /> }}
              secondary={[{ to: "/ask", label: "Ask documents", icon: <FileSearch size={15} aria-hidden="true" /> }]} />
 
@@ -283,7 +292,7 @@ function ManagerDashboard({ data, user }: { data: OverviewData; user: Me }) {
             )}
         </Section>
         <div className={s.side}>
-          <Section title="Required delivery dates">
+          <Section title="Required delivery dates" info="Waiting cases by days until the required delivery date. Red is overdue; amber is due within 7 days.">
             {loading ? <Loading rows={3} height={20} /> : lanes.length === 0 ? <p className={s.quiet}>No waiting case has a required date.</p>
               : <DeadlineLanes lanes={lanes} label="Days until each waiting case's required delivery date" />}
           </Section>
@@ -330,7 +339,7 @@ function ExpertDashboard({ data, user }: { data: OverviewData; user: Me }) {
       <Greeting user={user} title="Consultations & documents" />
       <Focus label="Your consultations" loading={loading} icon={<MessagesSquare size={20} />}
              headline={consultations.length ? `${consultations.length} ${consultations.length === 1 ? "consultation has" : "consultations have"} been recorded with you.` : "No consultation has been recorded with you yet."}
-             note="Only consultations a manager records in NEXUS appear here."
+             info="Only consultations a manager records in NEXUS appear here."
              primary={{ to: "/knowledge", label: "Check documents", icon: <Library size={15} aria-hidden="true" /> }}
              secondary={[{ to: "/ask", label: "Ask documents", icon: <FileSearch size={15} aria-hidden="true" /> }]} />
 
@@ -475,12 +484,12 @@ function ComplianceDashboard({ data, user }: { data: OverviewData; user: Me }) {
           </Section>
         </div>
         <div className={s.side}>
-          <Section title="Decision mix">
+          <Section title="Decision mix" info="Recorded manager decisions by type: approvals, rejections, change requests and further-review outcomes.">
             {decisions.length === 0 ? <p className={s.quiet}>No decisions yet.</p> : (
               <div className={s.donutRow}><Donut segments={decisionSegments} size={104} thickness={13} centerLabel="decisions" label="Recorded decisions by type" /><Legend segments={decisionSegments} /></div>
             )}
           </Section>
-          <Section title="Evidence coverage">
+          <Section title="Evidence coverage" info="Plans whose every material claim cites a usable, approved passage, across the loaded cases.">
             {data.detailsLoading && coverage.plans === 0 ? <Skeleton height={72} /> : coverage.plans === 0 ? <p className={s.quiet}>No plans in the loaded cases.</p> : (
               <div className={s.ringRow}>
                 <Ring value={coverage.supported} total={coverage.plans} tone="accent" label="Plans with all cited claims supported" />

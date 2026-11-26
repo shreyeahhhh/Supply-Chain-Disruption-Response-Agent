@@ -5,7 +5,7 @@ import { App, makeQueryClient } from "@/app/App";
 import type { RunHistory } from "@/api/types";
 import { activityFromHistory, mergeActivity } from "@/features/overview/derive";
 import { json, mockBackend, run } from "@/test/mockBackend";
-import { filterActivity, groupByDay, NO_ACTIVITY_FILTERS } from "./ActivityPage";
+import { dailyCounts, filterActivity, groupByDay, NO_ACTIVITY_FILTERS } from "./ActivityPage";
 
 const RUN_A = run({ run_id: "e0000000-0000-4000-8000-000000000001", case_id: "DEMO-001", status: "completed",
   created_at: "2026-11-23T09:00:00Z", updated_at: "2026-11-23T09:30:00Z" });
@@ -136,5 +136,39 @@ describe("Activity History page", () => {
     await waitFor(() => expect(screen.queryByText("Lowest cost and on time.")).not.toBeInTheDocument());
     expect(screen.getByText("Further review 1 opened")).toBeInTheDocument();
     expect(screen.getByText("Domain Expert consulted")).toBeInTheDocument();
+  });
+});
+
+describe("Activity History summary and case cards", () => {
+  it("counts events, decisions and errors per day for the 14-day chart", () => {
+    const all = mergeActivity([HISTORY_A, HISTORY_B], 1000, { detailed: true });
+    const days = dailyCounts(all, 14, new Date("2026-11-25T12:00:00Z"));
+    expect(days).toHaveLength(14);
+    expect(days.reduce((a, d) => a + d.total, 0)).toBe(all.length);
+    expect(days.reduce((a, d) => a + d.decisions, 0)).toBe(all.filter((i) => i.category === "decision").length);
+    expect(days.reduce((a, d) => a + d.errors, 0)).toBe(all.filter((i) => i.category === "error").length);
+  });
+
+  it("filters from a KPI tile and collapses a case card", async () => {
+    sessionStorage.setItem("nexus.identity", "U-CMP-01");
+    mockBackend((c) => {
+      if (c.path === `/runs/${RUN_A.run_id}/history`) return json(200, HISTORY_A);
+      if (c.path === `/runs/${RUN_B.run_id}/history`) return json(200, HISTORY_B);
+      return undefined;
+    }, { runs: [RUN_B, RUN_A] });
+    window.history.pushState({}, "", "/activity");
+    render(<App queryClient={makeQueryClient()} />);
+    const user = userEvent.setup();
+    await screen.findByText("Lowest cost and on time.");
+    const summary = screen.getByRole("region", { name: "Activity summary" });
+    await user.click(within(summary).getByRole("button", { name: /Decisions/ }));
+    await waitFor(() => expect(screen.queryByText("Domain Expert consulted")).not.toBeInTheDocument());
+    expect(screen.getByText("Lowest cost and on time.")).toBeInTheDocument();
+    await user.click(within(summary).getByRole("button", { name: /Decisions/ })); // second click clears the filter
+    const toggle = await screen.findByRole("button", { name: /^Hide \d+ events for DEMO-001/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await user.click(toggle);
+    expect(screen.queryByText("Lowest cost and on time.")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Show \d+ events for DEMO-001/ })).toHaveAttribute("aria-expanded", "false");
   });
 });

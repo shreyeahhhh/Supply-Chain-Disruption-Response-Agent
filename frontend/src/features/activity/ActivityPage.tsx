@@ -6,12 +6,12 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Activity, AlertTriangle, ClipboardCheck, FilePlus2, GitBranch, ListChecks, RotateCcw, Search, Workflow, XCircle } from "lucide-react";
+import { Activity, AlertTriangle, ChevronDown, ClipboardCheck, FilePlus2, FolderOpen, GitBranch, ListChecks, RotateCcw, Search, Workflow, XCircle } from "lucide-react";
 import { identityApi, runsApi } from "@/api/endpoints";
 import type { RunHistory, RunSummary } from "@/api/types";
 import { ROLE_LABELS } from "@/auth/permissions";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Badge, Button, EmptyState, ErrorState, Skeleton } from "@/components/ui";
+import { Badge, Button, EmptyState, ErrorState, InfoTip, Skeleton } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import { personName } from "@/lib/format";
 import { STATUS_META } from "@/lib/vocabulary";
@@ -66,10 +66,35 @@ export function groupByCase(items: ActivityItem[]): Array<{ runId: string; caseI
   return [...map.values()];
 }
 
+/** Events per local day for the last ``days`` days ending today (oldest first). */
+export function dailyCounts(items: ActivityItem[], days = 14, now: Date = new Date()) {
+  const key = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  const out: Array<{ key: string; date: Date; total: number; decisions: number; errors: number }> = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    out.push({ key: key(d), date: d, total: 0, decisions: 0, errors: 0 });
+  }
+  const byKey = new Map(out.map((d) => [d.key, d]));
+  for (const i of items) {
+    const b = byKey.get(key(new Date(i.at)));
+    if (!b) continue;
+    b.total += 1;
+    if (i.category === "decision") b.decisions += 1;
+    if (i.category === "error") b.errors += 1;
+  }
+  return out;
+}
+
+function initials(name: string): string {
+  const words = name.replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
+  return ((words[0]?.[0] ?? "") + (words.length > 1 ? words[words.length - 1]![0] : "")).toUpperCase() || "?";
+}
+
 export function ActivityPage() {
   const [filters, setFilters] = useState<ActivityFilters>(NO_ACTIVITY_FILTERS);
   const [technical, setTechnical] = useState(false);
   const [limit, setLimit] = useState(PAGE);
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const runsQuery = useQuery({ queryKey: ["runs", "all"], queryFn: ({ signal }) => runsApi.list({ limit: 200 }, signal), refetchInterval: 30_000 });
   const identities = useQuery({ queryKey: ["identities"], queryFn: ({ signal }) => identityApi.identities(signal), retry: false, staleTime: 300_000 });
   const runs = runsQuery.data ?? [];
@@ -103,10 +128,19 @@ export function ActivityPage() {
     for (const i of all) m.set(i.category, (m.get(i.category) ?? 0) + 1);
     return m;
   }, [all]);
+  const trend = useMemo(() => dailyCounts(rows), [rows]);
+  const peak = Math.max(1, ...trend.map((d) => d.total));
+  const kpi = (cat: ActivityCategory) => rows.filter((i) => i.category === cat).length;
+  const toggle = (key: string) => setCollapsed((c) => { const n = new Set(c); if (n.has(key)) n.delete(key); else n.add(key); return n; });
+  const loaded = !(runsQuery.isLoading || (loadingHistories && all.length === 0)) && !runsQuery.isError && all.length > 0;
 
   return (
     <>
       <PageHeader eyebrow="Governance" title="Activity History"
+                  info={<>
+                    <p>Everything NEXUS and its users recorded, grouped by day and case: workflow steps, decisions, consultations, further reviews and errors. Turn on technical details for attempts, routes and token counts.</p>
+                    <p>From the recorded history of the {Math.min(ACTIVITY_CASE_LIMIT, runs.length)} most recently updated cases{runs.length > ACTIVITY_CASE_LIMIT ? ` (of ${runs.length})` : ""}.</p>
+                  </>}
                   actions={(
                     <label className={s.techToggle}>
                       <input type="checkbox" role="switch" checked={technical} onChange={(e) => setTechnical(e.target.checked)} />
@@ -115,36 +149,70 @@ export function ActivityPage() {
                     </label>
                   )} />
 
-      <div className={s.chips} role="group" aria-label="Event types">
-        <button type="button" className={cx(s.chip, filters.category === "all" && s.chipOn)} aria-pressed={filters.category === "all"}
-                onClick={() => set({ category: "all" })}>All <span className={s.chipCount}>{all.length}</span></button>
-        {(Object.keys(ACTIVITY_CATEGORIES) as ActivityCategory[]).filter((c) => (counts.get(c) ?? 0) > 0 || filters.category === c).map((c) => (
-          <button key={c} type="button" className={cx(s.chip, s[`chip-${c}`], filters.category === c && s.chipOn)} aria-pressed={filters.category === c}
-                  onClick={() => set({ category: filters.category === c ? "all" : c })}>
-            <span className={s.chipIcon} aria-hidden="true">{CATEGORY_ICONS[c]}</span>{ACTIVITY_CATEGORIES[c]} <span className={s.chipCount}>{counts.get(c) ?? 0}</span>
-          </button>
-        ))}
-      </div>
+      {loaded && (
+        <section className={s.overview} aria-label="Activity summary">
+          <div className={s.kpis}>
+            <Kpi icon={<Activity size={18} />} label="Events" value={rows.length} tone="navy" />
+            <Kpi icon={<FolderOpen size={18} />} label="Cases" value={new Set(rows.map((i) => i.runId)).size} tone="teal" />
+            <Kpi icon={<ClipboardCheck size={18} />} label="Decisions" value={kpi("decision")} tone="green"
+                 active={filters.category === "decision"} onClick={() => set({ category: filters.category === "decision" ? "all" : "decision" })} />
+            <Kpi icon={<AlertTriangle size={18} />} label="Reviews" value={kpi("review")} tone="amber"
+                 active={filters.category === "review"} onClick={() => set({ category: filters.category === "review" ? "all" : "review" })} />
+            <Kpi icon={<XCircle size={18} />} label="Errors" value={kpi("error")} tone="red"
+                 active={filters.category === "error"} onClick={() => set({ category: filters.category === "error" ? "all" : "error" })} />
+          </div>
+          <div className={s.trend}>
+            <div className={s.trendHead}>
+              <span className={s.trendTitle}>Last 14 days</span>
+              <span className={s.legend}><i className={s.lgAll} />Events<i className={s.lgDec} />Decisions<i className={s.lgErr} />Errors</span>
+            </div>
+            <div className={s.bars} role="img" aria-label={`Events per day over the last 14 days: ${trend.map((d) => d.total).join(", ")}`}>
+              {trend.map((d) => (
+                <div key={d.key} className={s.barCol} title={`${d.date.toLocaleDateString(undefined, { day: "numeric", month: "short" })}: ${d.total} events · ${d.decisions} decisions · ${d.errors} errors`}>
+                  <div className={s.barStack} style={{ height: `${(d.total / peak) * 100}%` }}>
+                    {d.errors > 0 && <span className={s.barErr} style={{ flexGrow: d.errors }} />}
+                    {d.decisions > 0 && <span className={s.barDec} style={{ flexGrow: d.decisions }} />}
+                    {d.total - d.errors - d.decisions > 0 && <span className={s.barAll} style={{ flexGrow: d.total - d.errors - d.decisions }} />}
+                  </div>
+                  <span className={s.barDay}>{d.date.getDate()}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
-      <div className={s.filters}>
-        <label className={s.search}>
-          <Search size={15} aria-hidden="true" />
-          <input type="search" placeholder="Search case, event, user or reason" value={filters.search}
-                 onChange={(e) => set({ search: e.target.value })} aria-label="Search activity" />
-        </label>
-        <select aria-label="Case" value={filters.caseId} onChange={(e) => set({ caseId: e.target.value })}>
-          <option value="all">All cases</option>
-          {cases.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-        </select>
-        <select aria-label="Responsible user" value={filters.actor} onChange={(e) => set({ actor: e.target.value })}>
-          <option value="all">Any user</option>
-          {actors.map((a) => <option key={a} value={a}>{personName(names.get(a) ?? a)}</option>)}
-        </select>
-        <select aria-label="Period" value={filters.period} onChange={(e) => set({ period: e.target.value as Period })}>
-          <option value="all">Any time</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option>
-        </select>
-        {filtered && <button type="button" className={s.reset} onClick={() => set(NO_ACTIVITY_FILTERS)}><RotateCcw size={13} aria-hidden="true" /> Reset</button>}
-        <span className={s.count}>{runsQuery.isSuccess ? `${rows.length} events · ${recent.length} cases` : ""}</span>
+      <div className={s.toolbar}>
+        <div className={s.chips} role="group" aria-label="Event types">
+          <button type="button" className={cx(s.chip, filters.category === "all" && s.chipOn)} aria-pressed={filters.category === "all"}
+                  onClick={() => set({ category: "all" })}>All <span className={s.chipCount}>{all.length}</span></button>
+          {(Object.keys(ACTIVITY_CATEGORIES) as ActivityCategory[]).filter((c) => (counts.get(c) ?? 0) > 0 || filters.category === c).map((c) => (
+            <button key={c} type="button" className={cx(s.chip, s[`chip-${c}`], filters.category === c && s.chipOn)} aria-pressed={filters.category === c}
+                    onClick={() => set({ category: filters.category === c ? "all" : c })}>
+              <span className={s.chipIcon} aria-hidden="true">{CATEGORY_ICONS[c]}</span>{ACTIVITY_CATEGORIES[c]} <span className={s.chipCount}>{counts.get(c) ?? 0}</span>
+            </button>
+          ))}
+        </div>
+        <div className={s.filters}>
+          <label className={s.search}>
+            <Search size={15} aria-hidden="true" />
+            <input type="search" placeholder="Search case, event, user or reason" value={filters.search}
+                   onChange={(e) => set({ search: e.target.value })} aria-label="Search activity" />
+          </label>
+          <select aria-label="Case" value={filters.caseId} onChange={(e) => set({ caseId: e.target.value })}>
+            <option value="all">All cases</option>
+            {cases.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+          </select>
+          <select aria-label="Responsible user" value={filters.actor} onChange={(e) => set({ actor: e.target.value })}>
+            <option value="all">Any user</option>
+            {actors.map((a) => <option key={a} value={a}>{personName(names.get(a) ?? a)}</option>)}
+          </select>
+          <select aria-label="Period" value={filters.period} onChange={(e) => set({ period: e.target.value as Period })}>
+            <option value="all">Any time</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option>
+          </select>
+          {filtered && <button type="button" className={s.reset} onClick={() => set(NO_ACTIVITY_FILTERS)}><RotateCcw size={13} aria-hidden="true" /> Reset</button>}
+          <span className={s.count}>{runsQuery.isSuccess ? `${rows.length} events · ${recent.length} cases` : ""}</span>
+        </div>
       </div>
 
       {runsQuery.isLoading || (loadingHistories && all.length === 0) ? (
@@ -157,55 +225,98 @@ export function ActivityPage() {
         <EmptyState title="No event matches these filters" action={<Button size="sm" onClick={() => set(NO_ACTIVITY_FILTERS)}>Reset filters</Button>} />
       ) : (
         <div className={s.timeline}>
-          {days.map((d) => (
-            <section key={d.day} className={s.day} aria-label={d.label}>
-              <h2 className={s.dayHead}><span>{d.label}</span><span className={s.dayCount}>{d.items.length} events</span></h2>
-              {groupByCase(d.items).map((g) => {
-                const run = runById.get(g.runId);
-                const st = run ? STATUS_META[run.status] : null;
-                return (
-                  <section key={g.runId} className={s.caseGroup} aria-label={`${g.caseId ?? "Rejected report"}, ${d.label}`}>
-                    <header className={s.caseHead}>
-                      <Link to={`/cases/${g.runId}`} className={s.caseLink}>{g.caseId ?? `Rejected report ${g.runId.slice(0, 8)}`}</Link>
-                      {st && <Badge tone={st.tone} dot>{st.label}</Badge>}
-                      <span className={s.caseCount}>{g.items.length} {g.items.length === 1 ? "event" : "events"}</span>
-                    </header>
-                    <ol className={s.events}>
-                      {g.items.map((i) => <Event key={i.id} item={i} names={names} roles={roles} technical={technical} />)}
-                    </ol>
-                  </section>
-                );
-              })}
-            </section>
-          ))}
+          {days.map((d) => {
+            const date = new Date(`${d.day}T00:00:00`);
+            return (
+              <section key={d.day} className={s.day} aria-label={d.label}>
+                <div className={s.dateRail}>
+                  <div className={s.dateBlock} aria-hidden="true">
+                    <span className={s.dateMonth}>{date.toLocaleDateString(undefined, { month: "short" })}</span>
+                    <span className={s.dateNum}>{date.getDate()}</span>
+                    <span className={s.dateWeek}>{date.toLocaleDateString(undefined, { weekday: "short" })}</span>
+                  </div>
+                  <span className={s.dayCount}>{d.items.length} events</span>
+                </div>
+                <div className={s.dayCases}>
+                  <h2 className="sr-only">{d.label}</h2>
+                  {groupByCase(d.items).map((g) => {
+                    const run = runById.get(g.runId);
+                    const st = run ? STATUS_META[run.status] : null;
+                    const key = `${d.day}:${g.runId}`;
+                    const isClosed = collapsed.has(key);
+                    const cats = [...new Set(g.items.map((i) => i.category))];
+                    return (
+                      <section key={g.runId} className={cx(s.caseCard, st && s[`accent-${st.tone}`])} aria-label={`${g.caseId ?? "Rejected report"}, ${d.label}`}>
+                        <header className={s.caseHead}>
+                          <Link to={`/cases/${g.runId}`} className={s.caseLink}>{g.caseId ?? `Rejected report ${g.runId.slice(0, 8)}`}</Link>
+                          {st && <Badge tone={st.tone} dot>{st.label}</Badge>}
+                          <span className={s.catIcons} aria-hidden="true">
+                            {cats.map((c) => <span key={c} className={cx(s.catIcon, s[`cat-${c}`])} title={ACTIVITY_CATEGORIES[c]}>{CATEGORY_ICONS[c]}</span>)}
+                          </span>
+                          <button type="button" className={s.collapse} aria-expanded={!isClosed} onClick={() => toggle(key)}
+                                  aria-label={`${isClosed ? "Show" : "Hide"} ${g.items.length} events for ${g.caseId ?? "this report"}`}>
+                            {g.items.length} {g.items.length === 1 ? "event" : "events"}
+                            <ChevronDown size={14} aria-hidden="true" className={cx(s.chev, isClosed && s.chevClosed)} />
+                          </button>
+                        </header>
+                        {!isClosed && (
+                          <ol className={s.events}>
+                            {g.items.map((i) => <Event key={i.id} item={i} names={names} roles={roles} technical={technical} />)}
+                          </ol>
+                        )}
+                      </section>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
           {rows.length > limit && (
             <div className={s.more}><Button variant="secondary" size="sm" onClick={() => setLimit((l) => l + PAGE)}>
               Show {Math.min(PAGE, rows.length - limit)} more of {rows.length - limit}</Button></div>
           )}
         </div>
       )}
-      <p className={s.footnote}>
-        From the recorded history of the {Math.min(ACTIVITY_CASE_LIMIT, runs.length)} most recently updated cases
-        {runs.length > ACTIVITY_CASE_LIMIT ? ` (of ${runs.length})` : ""}.{failed > 0 ? ` ${failed} case histories could not be loaded.` : ""}
-      </p>
+      {failed > 0 && <p className={s.footnote}>{failed} case histories could not be loaded.
+        <InfoTip label="Missing histories">These cases are left out of the timeline until their history can be read again.</InfoTip></p>}
     </>
   );
+}
+
+function Kpi({ icon, label, value, tone, onClick, active }: { icon: ReactNode; label: string; value: number; tone: string; onClick?: () => void; active?: boolean }) {
+  const inner = (
+    <>
+      <span className={cx(s.kpiIcon, s[`kpi-${tone}`])} aria-hidden="true">{icon}</span>
+      <span className={s.kpiText}><span className={s.kpiValue}>{value.toLocaleString()}</span><span className={s.kpiLabel}>{label}</span></span>
+    </>
+  );
+  return onClick
+    ? <button type="button" className={cx(s.kpi, s.kpiButton, active && s.kpiOn)} aria-pressed={!!active} onClick={onClick} title={`Show only ${label.toLowerCase()}`}>{inner}</button>
+    : <div className={s.kpi}>{inner}</div>;
 }
 
 function Event({ item, names, roles, technical }: { item: ActivityItem; names: Map<string, string>; roles: Map<string, string>; technical: boolean }) {
   const actor = item.actorId ? personName(names.get(item.actorId) ?? item.actorId) : null;
   const role = item.actorId ? roles.get(item.actorId) : undefined;
   const time = new Date(item.at);
+  const quote = item.kind === "decision" || item.kind === "consultation";
   return (
     <li className={cx(s.event, item.technical && s.eventTech)}>
-      <time className={s.time} dateTime={item.at} title={time.toLocaleString()}>{time.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</time>
       <span className={cx(s.icon, s[`tone-${item.tone}`])} title={ACTIVITY_CATEGORIES[item.category]}>
         {CATEGORY_ICONS[item.category]}<span className="sr-only">{ACTIVITY_CATEGORIES[item.category]}</span>
       </span>
       <div className={s.body}>
-        <span className={s.title}>{item.title}</span>
-        {item.detail && <span className={item.kind === "decision" || item.kind === "consultation" ? s.quote : s.detail}>{item.detail}</span>}
-        {actor && <span className={s.actor}>{actor}{role ? ` · ${ROLE_LABELS[role as keyof typeof ROLE_LABELS] ?? role}` : ""}{technical && <span className="nx-mono"> {item.actorId}</span>}</span>}
+        <div className={s.eventTop}>
+          <span className={s.title}>{item.title}</span>
+          <time className={s.time} dateTime={item.at} title={time.toLocaleString()}>{time.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</time>
+        </div>
+        {item.detail && <span className={quote ? s.quote : s.detail}>{item.detail}</span>}
+        {actor && (
+          <span className={s.actor}>
+            <span className={s.avatar} aria-hidden="true">{initials(actor)}</span>
+            <span>{actor}{role ? ` · ${ROLE_LABELS[role as keyof typeof ROLE_LABELS] ?? role}` : ""}{technical && <span className="nx-mono"> {item.actorId}</span>}</span>
+          </span>
+        )}
       </div>
     </li>
   );

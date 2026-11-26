@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { cx } from "@/lib/cx";
+import { InfoTip } from "@/components/ui/InfoTip";
 import s from "./viz.module.css";
 
 export type VizTone = "success" | "warning" | "danger" | "info" | "accent" | "neutral" | "navy";
@@ -170,10 +171,10 @@ export function DeadlineLanes({ lanes, label, horizon }: { lanes: Lane[]; label:
 }
 
 // ---- section wrapper (light: typography and whitespace instead of a boxed card) -------------------------------------
-export function Section({ title, action, children, className, label }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; label?: string }) {
+export function Section({ title, info, action, children, className, label }: { title?: ReactNode; info?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; label?: string }) {
   return (
     <section className={cx(s.section, className)} aria-label={label ?? (typeof title === "string" ? title : undefined)}>
-      {(title || action) && <header className={s.sectionHead}>{title && <h2 className={s.sectionTitle}>{title}</h2>}{action}</header>}
+      {(title || action) && <header className={s.sectionHead}>{title && <h2 className={s.sectionTitle}>{title}{info && <InfoTip label={typeof title === "string" ? title : "this section"}>{info}</InfoTip>}</h2>}{action}</header>}
       {children}
     </section>
   );

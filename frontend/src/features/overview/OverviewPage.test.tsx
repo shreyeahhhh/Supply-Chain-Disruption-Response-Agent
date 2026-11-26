@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { App, makeQueryClient } from "@/app/App";
 import userEvent from "@testing-library/user-event";
 import { json, mockBackend, run, runDetail, type Call } from "@/test/mockBackend";
@@ -129,7 +129,8 @@ describe("Domain Expert dashboard", () => {
     renderAs("U-EXP-01");
     const hero = await screen.findByRole("region", { name: "Your consultations" });
     expect(await within(hero).findByText("1 consultation has been recorded with you.")).toBeInTheDocument();
-    expect(within(hero).getByText("Only consultations a manager records in NEXUS appear here.")).toBeInTheDocument();
+    fireEvent.click(within(hero).getByRole("button", { name: "More information: Your consultations" }));
+    expect(screen.getByRole("note", { name: "Your consultations" })).toHaveTextContent("Only consultations a manager records in NEXUS appear here.");
     expect(screen.getByText(/Policy v3 still applies to Caldera/)).toBeInTheDocument();
     expect(screen.queryByText(/Another expert's advice/)).not.toBeInTheDocument();
     expect(within(hero).getByRole("link", { name: /Check documents/ })).toHaveAttribute("href", "/knowledge");

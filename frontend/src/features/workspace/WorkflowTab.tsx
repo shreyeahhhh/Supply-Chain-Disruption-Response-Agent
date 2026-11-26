@@ -28,7 +28,7 @@ export function WorkflowTab({ data }: { data: CaseData }) {
   const who = (id: unknown) => personName(data.names.get(String(id)) ?? String(id));
   return (
     <div className={s.twoColWide}>
-      <Panel title="Progress" description="Each step NEXUS takes, in order. Later steps wait until the earlier ones finish or someone acts.">
+      <Panel title="Progress" info="Each step NEXUS takes, in order. Later steps wait until the earlier ones finish or someone acts.">
         <ol className={s.timeline}>
           {stages.map((st, i) => <StageRow key={st.node} stage={st} index={i + 1} last={i === stages.length - 1 && control.length === 0} />)}
         </ol>
@@ -75,7 +75,7 @@ export function WorkflowTab({ data }: { data: CaseData }) {
           </div>
         </TechnicalDetails>
       </Panel>
-      <Panel title="Decisions and further reviews" description="Who decided what, when and why, as recorded" flush>
+      <Panel title="Decisions and further reviews" info="Who decided what, when and why, as recorded" flush>
         {h.data.decisions.length === 0 && h.data.review_cases.length === 0 ? <EmptyState title="No decisions recorded yet" /> : (
           <ul className={s.attempts}>
             {h.data.decisions.map((dec) => (

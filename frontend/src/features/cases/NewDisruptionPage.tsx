@@ -16,7 +16,7 @@ import { ApiError } from "@/api/client";
 import { referenceApi, runsApi } from "@/api/endpoints";
 import type { NodeName, RunHistory, RunSummary } from "@/api/types";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Button, Callout, ErrorState, SelectField, Skeleton, TextAreaField, TextField, useToast } from "@/components/ui";
+import { Button, Callout, ErrorState, InfoTip, SelectField, Skeleton, TextAreaField, TextField, useToast } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import { formatCents, formatDate } from "@/lib/format";
 import { STAGE_META, STATUS_META, TERMS } from "@/lib/vocabulary";
@@ -179,14 +179,16 @@ export function NewDisruptionPage() {
   return (
     <div className={s.page}>
       <PageHeader eyebrow="Operations" title="Report a disruption"
+                  info="Describe the disruption in four short steps. NEXUS then gathers supplier data, finds supporting documents, drafts response plans and checks them; a Supply-Chain Manager decides."
                   actions={!fileMode ? <button type="button" className={s.textLink} onClick={() => setFileMode(true)}><FileUp size={14} aria-hidden="true" /> Upload a signal file</button> : undefined} />
       {!fileMode && <AfterSubmit />}
       {revision && !fileMode && (
-        <Callout tone="info" title={`Revised report for ${revision.caseId ?? "the case"}`}>
-          <p>Prepared from the case's recovery options: {revision.change}. Every other field is copied from the original
-            report. Check each step, then submit; NEXUS runs the full workflow again from the start.</p>
-          <p>The same case reference is accepted once the original case is closed or escalated on its{" "}
-            <Link to={`/cases/${revision.runId}?tab=decision`}>Further review</Link> tab. Otherwise, change the reference.</p>
+        <Callout tone="info" title={`Revised report for ${revision.caseId ?? "the case"}`}
+                 info={<>
+                   <p>Prepared from the case's recovery options. Every other field is copied from the original report. Check each step, then submit; NEXUS runs the full workflow again from the start.</p>
+                   <p>The same case reference is accepted once the original case is closed or escalated. Otherwise, change the reference.</p>
+                 </>}>
+          <p>{revision.change} · <Link to={`/cases/${revision.runId}?tab=decision`}>Original case</Link></p>
         </Callout>
       )}
 
@@ -257,8 +259,9 @@ export function NewDisruptionPage() {
                         {ref.data!.inventory_items.map((it) => <option key={it.item_id} value={it.item_id}>{plain(it.description)} ({it.item_id})</option>)}
                       </SelectField>
                       <fieldset className={s.choiceSet} aria-describedby="severity-hint">
-                        <legend className={s.legend}>How severe is it? <span className={s.req} aria-hidden="true">*</span><span className="sr-only"> (required)</span></legend>
-                        <p id="severity-hint" className={s.hint}>Affects which responses are allowed (e.g. air freight only for high or critical).</p>
+                        <legend className={s.legend}>How severe is it? <span className={s.req} aria-hidden="true">*</span><span className="sr-only"> (required)</span>
+                          <InfoTip label="Severity">Severity affects which responses are allowed. For example, the procedure allows air freight only for high or critical disruptions.</InfoTip></legend>
+                        <p id="severity-hint" className="sr-only">Affects which responses are allowed (e.g. air freight only for high or critical).</p>
                         <div className={s.choices}>
                           {SEVERITIES.map((sv) => (
                             <label key={sv.value} className={cx(s.choice, form.severity === sv.value && s.choiceOn)}>
@@ -404,7 +407,8 @@ function Review({ form, supplierName, itemName, onEdit }: { form: FormState; sup
           <dl className={s.reviewList}>{sec.rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </section>
       ))}
-      <p className={s.note}>By submitting, you ask NEXUS to draft response plans. A Supply-Chain Manager decides whether any plan is used.</p>
+      <p className={s.note}>A Supply-Chain Manager decides whether any plan is used.
+        <InfoTip label="What submitting does">By submitting, you ask NEXUS to draft response plans and check them against company rules. Nothing is ordered automatically.</InfoTip></p>
     </div>
   );
 }
@@ -414,7 +418,8 @@ function FileUpload({ file, setFile, busy, onBack, onSubmit }: { file: File | nu
     <div className={s.uploadSheet}>
       <button type="button" className={s.textLink} onClick={onBack}><ArrowLeft size={14} aria-hidden="true" /> Back to the guided form</button>
       <h2 className={s.stepTitle}>Upload a signal file</h2>
-      <p className={s.stepIntro}>A JSON file of at most 64 KB in the NEXUS disruption-signal format (schema 1.0). NEXUS checks it exactly as uploaded.</p>
+      <p className={s.stepIntro}>JSON · up to 64 KB · signal schema 1.0
+        <InfoTip label="Signal file">A JSON file in the NEXUS disruption-signal format (schema 1.0). NEXUS checks it exactly as uploaded; extra fields are rejected.</InfoTip></p>
       <label className={s.drop}>
         <FileUp size={22} aria-hidden="true" />
         <span>{file ? `${file.name} · ${(file.size / 1024).toFixed(1)} KB` : "Choose a .json file"}</span>
@@ -451,7 +456,7 @@ function SubmissionProgress({ caseId, startedAt }: { caseId: string | null; star
   return (
     <div className={s.page}>
       <PageHeader eyebrow="Report a disruption" title={caseId ? `Submitting ${caseId}` : "Submitting your signal file"}
-                  description="Keep this page open; you will be taken to the case." />
+                  info="Keep this page open; you will be taken to the case." />
       <div className={s.progressSheet} role="status" aria-live="polite">
         <div className={s.progressHead}>
           <span className={s.spinner} aria-hidden="true" />

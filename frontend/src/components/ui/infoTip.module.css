@@ -1,0 +1,46 @@
+.trigger {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin-left: 6px;
+  border: 1px solid var(--nx-border-strong);
+  border-radius: 50%;
+  background: var(--nx-surface);
+  color: var(--nx-text-secondary);
+  vertical-align: middle;
+  cursor: pointer;
+  transition: background var(--nx-duration) var(--nx-ease), color var(--nx-duration) var(--nx-ease), border-color var(--nx-duration) var(--nx-ease);
+}
+.triggerMd { width: 24px; height: 24px; }
+.trigger:hover, .triggerOn { background: var(--nx-teal-50); border-color: var(--nx-teal-600); color: var(--nx-teal-700); }
+.trigger:focus-visible { outline: none; box-shadow: var(--nx-focus); }
+
+.pop {
+  position: fixed;
+  z-index: 1000;
+  padding: var(--nx-space-3) var(--nx-space-4);
+  background: var(--nx-navy-900);
+  color: #e9eef5;
+  border-radius: var(--nx-radius);
+  box-shadow: var(--nx-shadow-overlay);
+  font-size: var(--nx-fs-sm);
+  font-weight: var(--nx-fw-regular);
+  line-height: var(--nx-lh-base);
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+  animation: tipIn var(--nx-duration) var(--nx-ease);
+}
+.pop p { margin: 0; }
+.pop p + p, .pop ul + p, .pop p + ul { margin-top: var(--nx-space-2); }
+.pop ul { margin: 0; padding-left: 18px; }
+.pop strong { color: #fff; }
+.pop a { color: #9fd6d8; }
+@keyframes tipIn { from { transform: translateY(-3px); } to { transform: none; } }
+.popAbove { animation-name: tipInAbove; }
+@keyframes tipInAbove { from { transform: translateY(3px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pop { animation: none; } }

@@ -11,16 +11,16 @@
 import { useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { Check, ClipboardCheck, FileCheck2, MessageSquareText, ShieldCheck, X } from "lucide-react";
+import { ArrowUpRight, Check, ClipboardCheck, FileCheck2, FileSearch, MessageSquareText, RefreshCw, ShieldCheck, X, XCircle } from "lucide-react";
 import { ApiError } from "@/api/client";
 import { runsApi } from "@/api/endpoints";
 import type { Proposal, RunDetail, ScenarioView } from "@/api/types";
 import { useIdentity } from "@/auth/IdentityProvider";
 import { can } from "@/auth/permissions";
-import { ActionBar, Button, Callout, ConfirmDialog, Disclosure, EmptyState, Panel, SelectField, TextAreaField, TextField, useToast } from "@/components/ui";
+import { ActionBar, Badge, Button, Callout, ConfirmDialog, Disclosure, EmptyState, InfoTip, Panel, SelectField, TextAreaField, TextField, useToast } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import { formatCents, formatDate, formatDateTime, formatRisk, personName } from "@/lib/format";
-import { CHECK_LABELS, CHECK_ORDER, DECISION_LABELS, EVIDENCE_SUPPORT, REVIEW_REASON_EXPLANATIONS, REVIEW_REASON_LABELS, STATUS_META, TERMS } from "@/lib/vocabulary";
+import { CHECK_LABELS, CHECK_ORDER, DECISION_LABELS, EVIDENCE_SUPPORT, REVIEW_REASON_EXPLANATIONS, REVIEW_REASON_LABELS, REVIEW_REASON_SHORT, STATUS_META, TERMS } from "@/lib/vocabulary";
 import { CitationChip } from "@/features/evidence/CitationChip";
 import { deliveryMargin, explainEvidenceCheck, explainViolation, planAssessment, supplierName, type ExplainContext } from "./explain";
 import { shortName } from "./labels";
@@ -84,12 +84,16 @@ function useDecisionMutation(runId: string, onRecorded: (r: RunDetail) => void) 
 function ReadOnly({ detail: d }: { detail: RunDetail }) {
   const pa = d.pending_action!;
   return (
-    <Panel title={pa.kind === "manager_approval" ? "Waiting for a Supply-Chain Manager's decision" : "Waiting for a Supply-Chain Manager to resolve the review"}>
-      <Callout tone="info">
-        {pa.kind === "manager_approval"
-          ? `${pa.feasible_scenario_ids?.length ?? 0} plans are eligible for approval. Only a Supply-Chain Manager can approve one, reject them or request new plans. You can compare the plans on the Response plans tab.`
-          : `${REVIEW_REASON_LABELS[pa.reason_code ?? ""] ?? pa.reason_code}. Only a Supply-Chain Manager can decide how to continue.`}
-      </Callout>
+    <Panel title={pa.kind === "manager_approval" ? "Waiting for a Supply-Chain Manager's decision" : "Waiting for a Supply-Chain Manager to resolve the review"}
+           info={pa.kind === "manager_approval"
+             ? "Only a Supply-Chain Manager can approve one, reject them or request new plans. You can compare the plans on the Response plans tab."
+             : "Only a Supply-Chain Manager can decide how to continue."}>
+      <div className={s.reasonRow}>
+        <Badge tone={pa.kind === "manager_approval" ? "info" : "warning"} dot>
+          {pa.kind === "manager_approval" ? `${pa.feasible_scenario_ids?.length ?? 0} eligible plans`
+            : REVIEW_REASON_SHORT[pa.reason_code ?? ""] ?? REVIEW_REASON_LABELS[pa.reason_code ?? ""] ?? pa.reason_code}
+        </Badge>
+      </div>
     </Panel>
   );
 }
@@ -123,7 +127,7 @@ function ApprovalForm({ detail: d, onRecorded, onOpen }: { detail: RunDetail; on
   return (
     <>
       <Panel title="Choose a response plan"
-             description="Only eligible plans can be selected. The comparison rank is for information only; NEXUS does not choose a plan.">
+             info="Only eligible plans can be selected. The comparison rank is for information only; NEXUS does not choose a plan.">
         <div className={s.planCards} role="radiogroup" aria-label="Plans eligible for approval">
           {eligible.map((sc) => (
             <PlanCard key={sc.scenario_id} sc={sc} title={titleOf(sc.scenario_id)} rank={ranking.get(sc.scenario_id)} selected={selected === sc.scenario_id}
@@ -142,18 +146,21 @@ function ApprovalForm({ detail: d, onRecorded, onOpen }: { detail: RunDetail; on
         )}
       </Panel>
 
-      <Panel title="Record your decision" description="Your reason is stored with the decision and appears in the case history and the final report.">
+      <Panel title="Record your decision"
+             info={<>
+               <p>Your reason is stored with the decision and appears in the case history and the final report.</p>
+               <ul>
+                 <li><strong>Approve selected plan</strong>: records your approval of the selected plan and produces the final report. The case is then complete. This cannot be undone.</li>
+                 <li><strong>Request new plans</strong>: {canRedraft
+                   ? `NEXUS drafts new plans, using your reason as guidance (drafting attempt ${attempt} of ${maxAttempts} used in this round). The case comes back for a decision, or to further review if fewer than two new plans are eligible.`
+                   : `no redrafts remain in this round (${attempt} of ${maxAttempts} attempts used), so the case moves to further review.`}</li>
+                 <li><strong>Reject all plans</strong>: no plan is selected and the case moves to further review, where a Supply-Chain Manager decides how to continue.</li>
+               </ul>
+             </>}>
         <TextAreaField label={TERMS.rationale} required value={rationale} onChange={(e) => setRationale(e.target.value)}
-                       hint={`At least ${MIN_RATIONALE} characters. For example: which trade-off you accept, or what the new plans should change.`}
+                       hint={`At least ${MIN_RATIONALE} characters`}
                        error={rationale && tooShort ? `At least ${MIN_RATIONALE} characters` : null} />
         {err && <div className={s.formSpacer}><Callout tone="danger" title="The decision was not accepted">{err.message}</Callout></div>}
-        <ul className={s.consequences}>
-          <li><span className={s.strong}>Approve selected plan</span> — records your approval of the selected plan and produces the final report. The case is then complete. This cannot be undone.</li>
-          <li><span className={s.strong}>Request new plans</span> — {canRedraft
-            ? `NEXUS drafts new plans, using your reason as guidance (drafting attempt ${attempt} of ${maxAttempts} used in this round). The case comes back for a decision, or to further review if fewer than two new plans are eligible.`
-            : `no redrafts remain in this round (${attempt} of ${maxAttempts} attempts used), so the case moves to further review.`}</li>
-          <li><span className={s.strong}>Reject all plans</span> — no plan is selected and the case moves to further review, where a Supply-Chain Manager decides how to continue.</li>
-        </ul>
         <div className={s.formSpacer}>
           <ActionBar hint={hint}>
             <Button variant="dangerOutline" disabled={tooShort || m.isPending} onClick={() => setConfirm("reject")}>Reject all plans</Button>
@@ -282,14 +289,16 @@ function DecisionOutcome({ data, canDecide, onOpen }: { data: CaseData; canDecid
 }
 
 // ---- further review ---------------------------------------------------------------------------------------------
-const REVIEW_ACTIONS: Record<ReviewAction, { label: string; busy: string; consequence: string; variant: "secondary" | "dangerOutline" }> = {
-  retry_retrieval: { label: "Search documents again", busy: "Searching…", variant: "secondary",
+const REVIEW_ACTIONS: Record<ReviewAction, { label: string; busy: string; short: string; icon: ReactNode; tone: "go" | "stop";
+  consequence: string; variant: "secondary" | "dangerOutline" }> = {
+  retry_retrieval: { label: "Search documents again", busy: "Searching…", variant: "secondary", short: "Uses 1 retry",
+    icon: <FileSearch size={18} />, tone: "go",
     consequence: "Searches the approved document library again (for example after a corrected document was approved), then drafts new plans with a fresh set of attempts. Uses one further-review retry." },
-  regenerate: { label: "Draft new plans", busy: "Drafting…", variant: "secondary",
+  regenerate: { label: "Draft new plans", busy: "Drafting…", variant: "secondary", short: "Uses 1 retry", icon: <RefreshCw size={18} />, tone: "go",
     consequence: "Drafts new plans from the documents already found, with a fresh set of attempts. Uses one further-review retry." },
-  close: { label: "Close case", busy: "Closing…", variant: "dangerOutline",
+  close: { label: "Close case", busy: "Closing…", variant: "dangerOutline", short: "Ends the case · no report", icon: <XCircle size={18} />, tone: "stop",
     consequence: "Ends the case without selecting a plan. No final report is produced. This cannot be undone." },
-  escalate: { label: "Escalate case", busy: "Escalating…", variant: "dangerOutline",
+  escalate: { label: "Escalate case", busy: "Escalating…", variant: "dangerOutline", short: "Handled outside NEXUS", icon: <ArrowUpRight size={18} />, tone: "stop",
     consequence: "Ends the case in NEXUS and marks it for handling outside NEXUS. No plan is selected and no final report is produced." },
 };
 const ALL_REVIEW_ACTIONS: ReviewAction[] = ["retry_retrieval", "regenerate", "close", "escalate"];
@@ -310,30 +319,44 @@ function ReviewForm({ data, onRecorded, extra }: { data: CaseData; onRecorded: (
   return (
     <>
       <Panel title="Resolve further review"
-             description={`Further review ${pa.review_seq ?? ""} · further-review retries used: ${d.counters.manual_review_retries_used ?? 0} of ${d.counters.max_manual_review_retries ?? 0}`}>
-        <Callout tone="warning" title={REVIEW_REASON_LABELS[code] ?? code}>
-          {REVIEW_REASON_EXPLANATIONS[code] && <div>{REVIEW_REASON_EXPLANATIONS[code]}</div>}
-          <ReviewDetail detail={pa.detail ?? {}} />
-        </Callout>
+             actions={<div className={s.metaChips}>
+               <span className={s.metaChip}>Review {pa.review_seq ?? ""}</span>
+               <span className={s.metaChip}>Retries {d.counters.manual_review_retries_used ?? 0} / {d.counters.max_manual_review_retries ?? 0}</span>
+             </div>}>
+        <div className={s.reasonRow}>
+          <Badge tone="warning" dot>{REVIEW_REASON_SHORT[code] ?? REVIEW_REASON_LABELS[code] ?? code}</Badge>
+          <InfoTip label={REVIEW_REASON_LABELS[code] ?? code}>
+            <p><strong>{REVIEW_REASON_LABELS[code] ?? code}.</strong> {REVIEW_REASON_EXPLANATIONS[code] ?? ""}</p>
+            <ReviewDetail detail={pa.detail ?? {}} />
+          </InfoTip>
+          <ReviewDetailInline detail={pa.detail ?? {}} />
+        </div>
         <div className={s.formSpacer}>
           <TextAreaField label={TERMS.rationale} required value={rationale} onChange={(e) => setRationale(e.target.value)}
-                         hint={`At least ${MIN_RATIONALE} characters; stored with your decision.`}
+                         hint={`At least ${MIN_RATIONALE} characters · stored with your decision`}
                          error={rationale && tooShort ? `At least ${MIN_RATIONALE} characters` : null} />
         </div>
         {err && <div className={s.formSpacer}><Callout tone="danger" title="The action was not accepted">{err.message}</Callout></div>}
-        <div className={s.reviewActions} aria-label="Available actions">
+        <div className={s.actionTiles} aria-label="Available actions">
           {allowed.map((a) => (
-            <div key={a} className={s.reviewAction}>
-              <div><div className={s.strong}>{REVIEW_ACTIONS[a].label}</div><div className={s.sub}>{REVIEW_ACTIONS[a].consequence}</div></div>
-              <Button variant={REVIEW_ACTIONS[a].variant} disabled={tooShort || m.isPending} onClick={() => setConfirm(a)}>{REVIEW_ACTIONS[a].label}</Button>
+            <div key={a} className={cx(s.actionTile, REVIEW_ACTIONS[a].tone === "stop" && s.actionTileStop)}>
+              <div className={s.actionTileHead}>
+                <span className={s.actionIcon} aria-hidden="true">{REVIEW_ACTIONS[a].icon}</span>
+                <span className={s.strong}>{REVIEW_ACTIONS[a].label}</span>
+                <InfoTip label={REVIEW_ACTIONS[a].label}>{REVIEW_ACTIONS[a].consequence}</InfoTip>
+              </div>
+              <span className={s.sub}>{REVIEW_ACTIONS[a].short}</span>
+              <Button variant={REVIEW_ACTIONS[a].variant} size="sm" disabled={tooShort || m.isPending} onClick={() => setConfirm(a)}>{REVIEW_ACTIONS[a].label}</Button>
             </div>
           ))}
         </div>
-        {tooShort && <p className={s.sub} role="status">Write a reason of at least {MIN_RATIONALE} characters to choose an action.</p>}
-        {unavailable.length > 0 && (
-          <p className={s.sub}>Not available for this review: {unavailable.map((a) => REVIEW_ACTIONS[a].label.toLowerCase()).join(", ")}.
-            NEXUS offers only the actions that apply to this reason and to the retries remaining.</p>
-        )}
+        <div className={s.actionFoot}>
+          {tooShort && <span className={s.sub} role="status">Add a reason (10+ characters) to choose an action.</span>}
+          {unavailable.length > 0 && (
+            <span className={s.sub}>Not offered: {unavailable.map((a) => REVIEW_ACTIONS[a].label.toLowerCase()).join(", ")}
+              <InfoTip label="Actions not offered">NEXUS offers only the actions that apply to this reason and to the retries remaining.</InfoTip></span>
+          )}
+        </div>
         <ConfirmDialog open={confirm !== null} busy={m.isPending} title={`${confirm ? REVIEW_ACTIONS[confirm].label : ""}?`}
                        confirmLabel={confirm ? REVIEW_ACTIONS[confirm].label : "Confirm"} busyLabel={confirm ? REVIEW_ACTIONS[confirm].busy : undefined}
                        confirmVariant={confirm === "close" || confirm === "escalate" ? "danger" : "primary"}
@@ -359,7 +382,13 @@ function ReviewDetail({ detail }: { detail: Record<string, unknown> }) {
   }
   if (typeof detail.manager_comments === "string") lines.push(`Manager's change request: “${detail.manager_comments}”`);
   if (typeof detail.rationale === "string") lines.push(`Manager's reason for rejecting: “${detail.rationale}”`);
-  return <>{lines.map((l, i) => <div key={i}>{l}</div>)}</>;
+  return <>{lines.map((l, i) => <p key={i}>{l}</p>)}</>;
+}
+
+/** The one figure worth seeing without opening the "i": eligible plans in the last attempt. */
+function ReviewDetailInline({ detail }: { detail: Record<string, unknown> }) {
+  if (typeof detail.feasible_count !== "number") return null;
+  return <span className={s.metaChip}>{detail.feasible_count} eligible in last attempt</span>;
 }
 
 function ConsultationForm({ data }: { data: CaseData }) {
@@ -378,7 +407,7 @@ function ConsultationForm({ data }: { data: CaseData }) {
   const missing = !expert ? "Choose the Domain Expert you consulted." : notes.trim().length < 10 ? "Write at least 10 characters of notes." : null;
   return (
     <Panel title="Record a Domain Expert consultation"
-           description="If you asked a Domain Expert for advice, record who and what they said. It is stored with the case for audit; the decision remains yours.">
+           info="If you asked a Domain Expert for advice, record who and what they said. It is stored with the case for audit; the decision remains yours.">
       <div className={s.consultGrid}>
         {experts.length > 0 ? (
           <SelectField label="Domain Expert" value={expert} onChange={(e) => setExpert(e.target.value)}>
@@ -408,7 +437,7 @@ function DecisionHistory({ data }: { data: CaseData }) {
   ].sort((a, b) => b.at.localeCompare(a.at));
   const who = (id: unknown) => personName(data.names.get(String(id)) ?? String(id));
   return (
-    <Panel title="Decision record" description="Who decided what, when and why, as stored" flush>
+    <Panel title="Decision record" info="Who decided what, when and why, exactly as stored." flush>
       {items.length === 0 ? <EmptyState title="No decisions recorded yet" /> : (
         <ul className={s.attempts}>
           {items.map(({ at, kind, x }) => (

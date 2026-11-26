@@ -77,6 +77,7 @@ export function KnowledgePage() {
   return (
     <div className={s.page}>
       <PageHeader eyebrow="Knowledge" title="Knowledge & Documents"
+                  info="The approved documents NEXUS may rely on: contracts, procedures and supplier policies, with their version and whether they are valid evidence today. The library is read-only here."
                   actions={<span className={s.readOnly} title="Documents are approved and indexed through the governed ingestion process."><Lock size={13} aria-hidden="true" /> Read-only library</span>} />
 
       <section className={s.libraryBar} aria-label="Library status">

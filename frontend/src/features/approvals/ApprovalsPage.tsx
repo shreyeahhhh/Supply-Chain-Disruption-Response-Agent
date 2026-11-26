@@ -33,7 +33,7 @@ export function ApprovalsPage() {
   return (
     <>
       <PageHeader eyebrow="Operations" title="Decisions"
-                  description="Most urgent first: earliest required delivery date, then severity." />
+                  info="Most urgent first: earliest required delivery date, then severity." />
       <div className={s.chips} role="group" aria-label="Decision type">
         {chips.map(([k, label]) => (
           <button key={k} type="button" className={cx(s.chip, filter === k && s.chipOn)} aria-pressed={filter === k} onClick={() => setFilter(k)}>

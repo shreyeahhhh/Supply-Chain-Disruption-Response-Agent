@@ -37,7 +37,7 @@ export function EvidenceTab({ detail: d }: { detail: RunDetail }) {
   return (
     <div className={s.stack}>
       <Panel title="Supporting documents"
-             description={`NEXUS searched the approved document library for each topic below. Response plans may only rely on documents that are usable on the reporting date${asOf ? ` (${formatDate(asOf)})` : ""}.`}
+             info={`NEXUS searched the approved document library for each topic below. Response plans may only rely on documents that are usable on the reporting date${asOf ? ` (${formatDate(asOf)})` : ""}.`}
              actions={<Badge tone={overall.tone} dot>{found} of {topics.length} topics backed</Badge>}>
         <ul className={s.topicList}>
           {topics.map(([q, status]) => {

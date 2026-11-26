@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App, makeQueryClient } from "@/app/App";
 import { json, mockBackend, runDetail, type Call } from "@/test/mockBackend";
@@ -102,9 +102,12 @@ describe("Case workspace · manager approval", () => {
     expect(within(card).getByText(/Company checks: 4 of 4 passed/)).toBeInTheDocument();
     expect(within(card).getByText(/Backed by supporting documents: 0 of 0 claims backed/)).toBeInTheDocument();
     expect(within(card).getByText("$185,000")).toBeInTheDocument();
-    expect(screen.getByText(/records your approval of the selected plan and produces the final report/)).toBeInTheDocument();
-    expect(screen.getByText(/NEXUS drafts new plans, using your reason as guidance \(drafting attempt 1 of 3 used/)).toBeInTheDocument();
-    expect(screen.getByText(/no plan is selected and the case moves to further review/)).toBeInTheDocument();
+    // every consequence is stated behind the "i" on "Record your decision"
+    fireEvent.click(screen.getByRole("button", { name: "More information: Record your decision" }));
+    const note = screen.getByRole("note", { name: "Record your decision" });
+    expect(note).toHaveTextContent(/records your approval of the selected plan and produces the final report/);
+    expect(note).toHaveTextContent(/NEXUS drafts new plans, using your reason as guidance \(drafting attempt 1 of 3 used/);
+    expect(note).toHaveTextContent(/no plan is selected and the case moves to further review/);
     expect(screen.getByRole("status")).toHaveTextContent("To approve, select a plan and write a reason of at least 10 characters.");
     // the destructive action stays secondary until the confirmation
     expect(screen.getByRole("button", { name: "Reject all plans" }).className).toMatch(/dangerOutline/);
@@ -119,7 +122,9 @@ describe("Case workspace · manager approval", () => {
 
   it("non-managers see the pending decision read-only", async () => {
     renderCase("U-BIZ-01", AWAITING, undefined, "decision");
-    expect(await screen.findByText(/Only a Supply-Chain Manager can approve one, reject them or request new plans/)).toBeInTheDocument();
+    expect((await screen.findAllByText("2 eligible plans")).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: /^More information: Waiting for a Supply-Chain Manager/ }));
+    expect(screen.getByRole("note")).toHaveTextContent(/Only a Supply-Chain Manager can approve one, reject them or request new plans/);
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Approve/ })).not.toBeInTheDocument();
   });
@@ -130,13 +135,16 @@ describe("Case workspace · manual review", () => {
     const { calls } = renderCase("U-MGR-01", REVIEW, (c) => c.method === "POST" && c.path.endsWith("/manual-review")
       ? json(200, { ...REVIEW, status: "escalated", pending_action: null }) : undefined);
     const user = userEvent.setup();
-    expect((await screen.findAllByText("No supporting document was found")).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText("No supporting document")).length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Search documents again" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close case" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Escalate case" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Draft new plans" })).not.toBeInTheDocument();
-    expect(screen.getByText(/Not available for this review: draft new plans\./)).toBeInTheDocument();
-    expect(screen.getByText(/Ends the case in NEXUS and marks it for handling outside NEXUS/)).toBeInTheDocument();
+    expect(screen.getByText(/Not offered: draft new plans/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "More information: Escalate case" }));
+    expect(screen.getByRole("note", { name: "Escalate case" })).toHaveTextContent(/Ends the case in NEXUS and marks it for handling outside NEXUS/);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("note", { name: "Escalate case" })).not.toBeInTheDocument();
     expect(screen.getByText("Record a Domain Expert consultation")).toBeInTheDocument();
     await user.type(screen.getByLabelText(/^Reason for the decision/), "Contract terms unclear, escalate");
     await user.click(screen.getByRole("button", { name: "Escalate case" }));

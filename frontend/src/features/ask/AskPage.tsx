@@ -11,7 +11,7 @@ import { ApiError } from "@/api/client";
 import { knowledgeApi } from "@/api/endpoints";
 import type { AnswerStatus, QuestionResponse } from "@/api/types";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Badge, Button, Callout, ErrorState, Panel, Skeleton, TechnicalDetails, type Tone } from "@/components/ui";
+import { Badge, Button, Callout, ErrorState, InfoTip, Panel, Skeleton, TechnicalDetails, type Tone } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import { formatDate, formatRelative } from "@/lib/format";
 import { CitationChip, citationLabel } from "@/features/evidence/CitationChip";
@@ -77,7 +77,8 @@ export function AskPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Knowledge" title="Ask Documents" />
+      <PageHeader eyebrow="Knowledge" title="Ask Documents"
+                  info="Ask a question about the approved documents. Answers are built only from approved, current passages and every statement is cited." />
       <div className={s.layout}>
         <div className={s.main}>
           <Panel>
@@ -111,8 +112,8 @@ export function AskPage() {
               <div className={s.intro}>
                 <CircleHelp size={22} aria-hidden="true" />
                 <div>
-                  <div className={s.introTitle}>Answers only from approved documents</div>
-                  <p>Every statement is cited; uncovered questions are marked “not evidenced”.</p>
+                  <div className={s.introTitle}>Answers only from approved documents
+                    <InfoTip label="How answers work">Every statement is cited to an approved, current passage. Questions the documents don't cover are marked “not evidenced”; NEXUS never answers from general knowledge.</InfoTip></div>
                 </div>
               </div>
             </Panel>
@@ -133,7 +134,7 @@ export function AskPage() {
             </ul>
           </Panel>
           {history.length > 0 && (
-            <Panel title="Recent questions" description="This browser session only" flush>
+            <Panel title="Recent questions" info="This browser session only" flush>
               <ul className={s.history}>
                 {history.map((h) => (
                   <li key={h.at}>
@@ -196,10 +197,10 @@ export function Answer({ res }: { res: QuestionResponse }) {
           <span className={cx(s.statusIcon, s[`status-${meta.tone}`])} aria-hidden="true">{meta.icon}</span>
           <div className={s.answerTitles}>
             <div className={s.question}>{res.question}</div>
-            <div className={s.statusLine}><Badge tone={meta.tone} dot>{meta.title}</Badge><span className={s.hint}>{meta.text}</span></div>
+            <div className={s.statusLine}><Badge tone={meta.tone} dot>{meta.title}</Badge><InfoTip label={meta.title}>{meta.text}</InfoTip></div>
           </div>
         </div>
-        {res.reason && res.status !== "Evidenced" && <p className={s.reason}>Backend assessment: {res.reason}.</p>}
+        {res.reason && res.status !== "Evidenced" && <p className={s.reason}>{res.reason.replace(/^./, (c) => c.toUpperCase())}.</p>}
         {res.statements.length > 0 && (
           <ol className={s.statements} aria-label="Answer statements">
             {res.statements.map((st, i) => (
@@ -218,7 +219,7 @@ export function Answer({ res }: { res: QuestionResponse }) {
       </Panel>
 
       {res.citations.length > 0 && (
-        <Panel title="Sources" description="Approved passages cited by the answer; open one to read the exact text" flush>
+        <Panel title="Sources" info="Approved passages cited by the answer; open one to read the exact text" flush>
           <ol className={s.sources}>
             {res.citations.map((c) => (
               <li key={c.chunk_id}>
@@ -239,7 +240,7 @@ export function Answer({ res }: { res: QuestionResponse }) {
       )}
 
       {res.excluded_sources.length > 0 && (
-        <Panel title="Relevant but not usable" description="Matching documents the backend excluded because they are not currently valid evidence">
+        <Panel title="Relevant but not usable" info="Matching documents the backend excluded because they are not currently valid evidence">
           <ul className={s.excluded}>
             {res.excluded_sources.map((x) => (
               <li key={`${x.doc_id}:${x.version}`}>

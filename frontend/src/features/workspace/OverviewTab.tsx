@@ -25,7 +25,7 @@ export function OverviewTab({ detail: d }: { detail: RunDetail }) {
   return (
     <div className={s.stack}>
       <div className={s.twoCol}>
-        <Panel title="The disruption" description="As reported, after NEXUS checked the report">
+        <Panel title="The disruption" info="As reported, after NEXUS checked the report">
           {d.case ? (
             <>
               <KeyValue items={[
@@ -49,7 +49,7 @@ export function OverviewTab({ detail: d }: { detail: RunDetail }) {
         </Panel>
         <div className={s.stack}>
           {item && (
-            <Panel title="Stock position" description="On-hand stock that response plans may use">
+            <Panel title="Stock position" info="On-hand stock that response plans may use">
               <KeyValue items={[
                 ["In stock", `${item.stock_on_hand.toLocaleString()} units`],
                 ["Protected minimum (reorder level)", `${item.reorder_level.toLocaleString()} units`],
@@ -58,7 +58,7 @@ export function OverviewTab({ detail: d }: { detail: RunDetail }) {
             </Panel>
           )}
           {d.data_flags.length > 0 && (
-            <Panel title="Data quality notes" description="Issues found while gathering supplier data">
+            <Panel title="Data quality notes" info="Issues found while gathering supplier data">
               <ul className={s.flagList}>
                 {d.data_flags.map((f, i) => (
                   <li key={i}><Badge tone={f.severity === "blocking" ? "danger" : "warning"}>{f.severity === "blocking" ? "Blocking" : "Warning"}</Badge>
@@ -70,7 +70,7 @@ export function OverviewTab({ detail: d }: { detail: RunDetail }) {
         </div>
       </div>
 
-      <Panel title="Suppliers and delivery options" description="The reference data NEXUS used to check every response plan">
+      <Panel title="Suppliers and delivery options" info="The reference data NEXUS used to check every response plan">
         {ctx ? (
           <Disclosure summary={`Show ${Object.keys(ctx.suppliers).length} suppliers and ${Object.keys(ctx.logistics_options).length} delivery options`}>
             <div className={s.tableScroll}>

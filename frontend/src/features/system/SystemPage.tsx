@@ -68,6 +68,7 @@ export function SystemPage() {
   return (
     <>
       <PageHeader eyebrow="Governance" title="System Health"
+                  info="Whether each service NEXUS needs is ready: database, workflow checkpoints, language model key, embedding model and document index. Configuration is shown without secrets."
                   actions={<Button size="sm" icon={<RefreshCw size={14} />} onClick={() => void ready.refetch()}
                                    loading={ready.isFetching}>Refresh</Button>} />
 
@@ -119,7 +120,7 @@ export function SystemPage() {
                   ))}
                 </ul>
               </Panel>
-              <Panel title="Configuration" description="The API key is never returned by the backend.">
+              <Panel title="Configuration" info="The API key is never returned by the backend.">
                 <div className={s.configGroups}>
                   {groups.map((g) => (
                     <section key={g.title}>

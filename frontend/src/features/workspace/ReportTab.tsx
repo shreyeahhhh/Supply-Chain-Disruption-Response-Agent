@@ -136,7 +136,7 @@ export function ReportDocument({ report: r, issuedAt }: { report: Record<string,
         )}
       </Panel>
 
-      <Panel title="3. Supporting documents" description={`Approved document passages the plan relies on; validity checked on the reporting date (${formatDate(asOf)})`} flush>
+      <Panel title="3. Supporting documents" info={`Approved document passages the plan relies on; validity checked on the reporting date (${formatDate(asOf)})`} flush>
         <ol className={s.evidenceList}>
           {evidence.map((e, i) => (
             <li key={e.chunk_id}>
@@ -156,7 +156,7 @@ export function ReportDocument({ report: r, issuedAt }: { report: Record<string,
         </ol>
       </Panel>
 
-      <Panel title="4. Checks against company rules" description="The four checks recorded for the approved plan">
+      <Panel title="4. Checks against company rules" info="The four checks recorded for the approved plan">
         <ul className={s.checkList}>
           {sortedChecks.map((ck) => (
             <li key={ck.check} className={ck.passed ? s.pass : s.fail}>
@@ -202,7 +202,7 @@ export function ReportDocument({ report: r, issuedAt }: { report: Record<string,
       </Panel>
 
       {comparison?.ranking && comparison.ranking.length > 0 && (
-        <Panel title="6. Other plans eligible for approval" description="The comparison orders eligible plans by cost, delivery and risk for information only; the manager may approve any eligible plan">
+        <Panel title="6. Other plans eligible for approval" info="The comparison orders eligible plans by cost, delivery and risk for information only; the manager may approve any eligible plan">
           <ul className={s.altList}>
             {[...comparison.ranking].sort((a, b) => a.rank - b.rank).map((rk) => (
               <li key={rk.scenario_id} className={rk.scenario_id === sc.scenario_id ? s.altSelected : undefined}>

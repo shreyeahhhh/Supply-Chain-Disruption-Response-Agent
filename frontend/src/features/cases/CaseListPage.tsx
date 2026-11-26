@@ -152,6 +152,7 @@ export function CaseListPage() {
   return (
     <div className={s.page}>
       <PageHeader eyebrow="Operations" title="Disruption cases"
+                  info="Every reported disruption and where it stands. Use the views and filters to find a case; open one for its plans, documents, progress and decisions."
                   actions={canSubmit ? <Link to="/cases/new" className={s.primaryLink}><PlusSquare size={15} aria-hidden="true" /> Report a disruption</Link> : undefined} />
 
       <div className={s.register}>

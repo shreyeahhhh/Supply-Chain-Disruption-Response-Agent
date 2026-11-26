@@ -80,18 +80,20 @@ describe("Recovery options panel", () => {
       if (c.path === `/runs/${RUN_ID}/history`) return json(200, history(stored));
       return undefined;
     });
-    const panel = (await screen.findByRole("heading", { name: "Recovery options" })).closest("section")!;
+    const panel = (await screen.findByRole("heading", { name: /^Recovery options/ })).closest("section")!;
     expect(within(panel).getByText("Hypothetical options")).toBeInTheDocument();
     await userEvent.click(within(panel).getByRole("button", { name: /Analyse recovery options/ }));
-    expect(await within(panel).findByText(/Spend limit \$30,000 → \$41,500/)).toBeInTheDocument();
+    expect(await within(panel).findByLabelText(/Spend limit \$30,000 → \$41,500/)).toBeInTheDocument();
     expect(backend.calls.filter((c) => c.method === "POST" && c.path.endsWith("/recovery-analysis"))).toHaveLength(1);
-    const spend = within(panel).getByRole("article", { name: "Raise the approved spend limit" });
+    const spend = within(panel).getByRole("article", { name: "Raise the spend limit" });
     expect(within(spend).getByText("Needs new authorisation")).toBeInTheDocument();
     expect(within(spend).getByText(/cheapest compliant plan \$38,000/)).toBeInTheDocument();
     expect(within(spend).getByTitle(`Open cited passage ${SPEND_CHUNK}`)).toBeInTheDocument();
-    const unapproved = within(panel).getByRole("article", { name: "Use a supplier that is not approved" });
+    const unapproved = within(panel).getByRole("article", { name: "Use an unapproved supplier" });
     expect(within(unapproved).getByText("Not permitted")).toBeInTheDocument();
-    expect(within(unapproved).getByText(/NEXUS rule applied/)).toBeInTheDocument();
+    expect(within(unapproved).getByText("Rule applied")).toBeInTheDocument();
+    await userEvent.click(within(unapproved).getByRole("button", { name: "More information: NEXUS rule applied" }));
+    expect(screen.getByRole("note", { name: "NEXUS rule applied" })).toHaveTextContent(/not approved or suspended/);
     expect(within(unapproved).queryByRole("button", { name: /Prepare revised report/ })).not.toBeInTheDocument();
     expect(within(panel).getByText("Changes that would not help on their own")).toBeInTheDocument();
     // The existing review actions are unchanged.
@@ -101,8 +103,8 @@ describe("Recovery options panel", () => {
   it("prepares a revised report pre-filled with the changed value", async () => {
     renderCase("U-MGR-01", REVIEW, (c) => (c.path === `/runs/${RUN_ID}/history` ? json(200, history([ANALYSIS])) : c.path === "/reference"
       ? json(200, { suppliers: [], inventory_items: [], logistics_options: [] }) : undefined));
-    const spend = await screen.findByRole("article", { name: "Raise the approved spend limit" });
-    await userEvent.click(within(spend).getByRole("button", { name: /Prepare revised report/ }));
+    const spend = await screen.findByRole("article", { name: "Raise the spend limit" });
+    await userEvent.click(within(spend).getByRole("button", { name: "Prepare revised report" }));
     expect(await screen.findByText("Revised report for CASE-T-004")).toBeInTheDocument();
     expect(screen.getByText(/Spend limit \$30,000 → \$41,500/)).toBeInTheDocument();
     await waitFor(() => expect(window.location.pathname).toBe("/cases/new"));
@@ -110,8 +112,8 @@ describe("Recovery options panel", () => {
 
   it("is read-only for other roles and shows the stored analysis", async () => {
     renderCase("U-CMP-01", REVIEW, (c) => (c.path === `/runs/${RUN_ID}/history` ? json(200, history([ANALYSIS])) : undefined));
-    const panel = (await screen.findByRole("heading", { name: "Recovery options" })).closest("section")!;
-    expect(await within(panel).findByText(/Spend limit \$30,000 → \$41,500/)).toBeInTheDocument();
+    const panel = (await screen.findByRole("heading", { name: /^Recovery options/ })).closest("section")!;
+    expect(await within(panel).findByLabelText(/Spend limit \$30,000 → \$41,500/)).toBeInTheDocument();
     expect(within(panel).queryByRole("button", { name: /Analyse/ })).not.toBeInTheDocument();
     expect(within(panel).queryByRole("button", { name: /Prepare revised report/ })).not.toBeInTheDocument();
   });
@@ -131,6 +133,6 @@ describe("Recovery options panel", () => {
       reason_code: "not_evidenced", detail: {} } });
     renderCase("U-MGR-01", other, () => undefined);
     expect(await screen.findByRole("button", { name: "Close case" })).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Recovery options" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /^Recovery options/ })).not.toBeInTheDocument();
   });
 });

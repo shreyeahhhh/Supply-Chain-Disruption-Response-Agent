@@ -102,6 +102,22 @@ export const REVIEW_REASON_LABELS: Record<string, string> = {
   request_changes_budget_exhausted: "No redrafts remain after the manager's change requests",
 };
 
+/** A few words for badges and headlines; the full label and explanation sit behind an "i". */
+export const REVIEW_REASON_SHORT: Record<string, string> = {
+  insufficient_feasible_scenarios: "Fewer than 2 eligible plans",
+  not_evidenced: "No supporting document",
+  insufficient_evidence: "Too little document support",
+  stale_source: "Out-of-date document",
+  index_outdated: "Document library outdated",
+  retrieval_error: "Document search failed",
+  model_output_invalid: "Drafted plans unusable",
+  provider_error: "Drafting service unavailable",
+  rate_limited: "Drafting service busy",
+  context_budget_exceeded: "Request too large",
+  manager_rejected: "All plans rejected",
+  request_changes_budget_exhausted: "No redrafts left",
+};
+
 /** One plain sentence explaining why a case needs further review (generic meaning of the backend reason code). */
 export const REVIEW_REASON_EXPLANATIONS: Record<string, string> = {
   insufficient_feasible_scenarios: "A manager must be able to compare at least two eligible plans (all four company checks passed and backed by approved documents). After the automatic redrafts, fewer than two were eligible.",

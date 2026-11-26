@@ -8,5 +8,6 @@ export { SelectField, TextAreaField, TextField } from "./Field";
 export { Drawer } from "./Drawer";
 export { Tabs, type TabDef } from "./Tabs";
 export { KeyValue } from "./KeyValue";
+export { InfoTip } from "./InfoTip";
 export { Panel } from "./Panel";
 export { ToastProvider, useToast } from "./Toast";

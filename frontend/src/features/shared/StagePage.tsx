@@ -10,7 +10,7 @@ import { EmptyState, Panel } from "@/components/ui";
 export function StagePage({ item }: { item: NavItem }) {
   return (
     <>
-      <PageHeader eyebrow={item.section} title={item.label} description={item.description} />
+      <PageHeader eyebrow={item.section} title={item.label} info={item.description} />
       <Panel>
         <EmptyState icon={<Construction size={20} />} title={`Delivered in Stage ${item.stage}`}>
           This workspace is part of the approved frontend plan and will be connected to the backend in Stage {item.stage}.

@@ -42,7 +42,7 @@ export function ScenariosTab({ detail: d }: { detail: RunDetail }) {
   return (
     <div className={s.stack}>
       <Panel title="Compare response plans"
-             description="Figures, check results, document support and the comparison rank all come from NEXUS validation. The comparison rank is for information only; a Supply-Chain Manager may approve any plan that is eligible."
+             info="Figures, check results, document support and the comparison rank all come from NEXUS validation. The comparison rank is for information only; a Supply-Chain Manager may approve any plan that is eligible."
              actions={<span className={s.sub} title="Plan-drafting round and attempt">Drafting round {counter.budget_seq}, attempt {counter.attempt_in_budget}</span>}>
         <div className={s.pickers}>
           {scenarios.map((sc, i) => (
