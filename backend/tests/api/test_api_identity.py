@@ -82,7 +82,9 @@ def test_route_inventory_has_no_bypass_endpoints(api):
         "/reference": {"get"}, "/knowledge/chunks/{chunk_id}": {"get"},
         # Recovery Advisor (docs/design/recovery_advisor.md): advisory; managers only for POST, writes only
         # recovery_analyses (no run, decision, selection or scenario change)
-        "/runs/{run_id}/recovery-analysis": {"post"}, "/runs/{run_id}/recovery-analyses": {"get"}}
+        "/runs/{run_id}/recovery-analysis": {"post"}, "/runs/{run_id}/recovery-analyses": {"get"},
+        # Notice Reader (docs/design/notice_reader.md): read-only, submitters only, creates nothing
+        "/notices/read": {"post"}}
 
 
 def test_validation_errors_do_not_echo_input_and_have_locations(api):

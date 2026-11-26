@@ -134,3 +134,4 @@
   .reviewList div { grid-template-columns: 1fr; gap: 2px; }
   .uploadSheet, .progressSheet { padding: var(--nx-space-5) var(--nx-space-4); }
 }
+.jsonAction { display: inline-flex; align-items: center; }

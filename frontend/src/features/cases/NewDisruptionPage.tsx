@@ -14,13 +14,14 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, CircleDot, Clock, FileSearch, FileUp, ListChecks, Pencil, Send, UserCheck, X } from "lucide-react";
 import { ApiError } from "@/api/client";
 import { referenceApi, runsApi } from "@/api/endpoints";
-import type { NodeName, RunHistory, RunSummary } from "@/api/types";
+import type { NodeName, NoticeReading, RunHistory, RunSummary } from "@/api/types";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button, Callout, ErrorState, InfoTip, SelectField, Skeleton, TextAreaField, TextField, useToast } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import { formatCents, formatDate } from "@/lib/format";
 import { STAGE_META, STATUS_META, TERMS } from "@/lib/vocabulary";
 import { BRD_STAGES, deriveStages } from "@/features/workspace/timeline";
+import { NoticeCard, NoticeReview } from "./NoticeReader";
 import s from "./newDisruption.module.css";
 
 export interface FormState {
@@ -164,10 +165,26 @@ export function NewDisruptionPage() {
     submit.mutate(new File([body], `${form.case_id.trim()}.json`, { type: "application/json" }));
   };
   const onSubmit = (e: FormEvent) => { e.preventDefault(); if (step < 3) next(); else sendForm(); };
-  const suggestReference = () => {
+  const makeReference = () => {
     const d = new Date();
     const p = (n: number) => String(n).padStart(2, "0");
-    setForm((f) => ({ ...f, case_id: `CASE-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}` }));
+    return `CASE-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+  };
+  // Notice Reader: the reading under review (null when the guided form is shown).
+  const [reading, setReading] = useState<NoticeReading | null>(null);
+  const applyNotice = (patch: Partial<FormState>) => {
+    const merged = { ...form, ...patch };
+    setForm(merged);
+    setReading(null);
+    const errs = validate(merged);
+    const first = STEPS.findIndex((st) => st.fields.some((fl) => errs[fl]));
+    setReached(STEPS.length - 1);
+    setShown(new Set(STEPS.flatMap((st) => st.fields.filter((fl) => errs[fl]))));
+    setStep(first < 0 ? STEPS.length - 1 : first);
+  };
+  const suggestReference = () => {
+    const ref = makeReference();
+    setForm((f) => ({ ...f, case_id: ref }));
   };
 
   const apiError = submit.error instanceof ApiError ? submit.error : submit.error ? new ApiError(0, "network_error", String(submit.error)) : null;
@@ -180,8 +197,14 @@ export function NewDisruptionPage() {
     <div className={s.page}>
       <PageHeader eyebrow="Operations" title="Report a disruption"
                   info="Describe the disruption in four short steps. NEXUS then gathers supplier data, finds supporting documents, drafts response plans and checks them; a Supply-Chain Manager decides."
-                  actions={!fileMode ? <button type="button" className={s.textLink} onClick={() => setFileMode(true)}><FileUp size={14} aria-hidden="true" /> Upload a signal file</button> : undefined} />
+                  actions={!fileMode ? (
+                    <span className={s.jsonAction}>
+                      <button type="button" className={s.textLink} onClick={() => setFileMode(true)}><FileUp size={14} aria-hidden="true" /> Upload JSON signal</button>
+                      <InfoTip label="Upload JSON signal">For a file already in the NEXUS signal format (JSON, schema 1.0), for example from another system or a test case. It skips the form and goes straight to the intake checks. For a supplier's letter or email, use Start from a supplier notice instead.</InfoTip>
+                    </span>
+                  ) : undefined} />
       {!fileMode && <AfterSubmit />}
+      {!fileMode && !revision && !reading && step === 0 && <NoticeCard onRead={setReading} />}
       {revision && !fileMode && (
         <Callout tone="info" title={`Revised report for ${revision.caseId ?? "the case"}`}
                  info={<>
@@ -212,7 +235,9 @@ export function NewDisruptionPage() {
         </div>
       )}
 
-      {fileMode ? (
+      {reading ? (
+        <NoticeReview reading={reading} onApply={applyNotice} onCancel={() => setReading(null)} suggestReference={makeReference} />
+      ) : fileMode ? (
         <FileUpload file={file} setFile={setFile} busy={submit.isPending} onBack={() => setFileMode(false)}
                     onSubmit={() => file && !submit.isPending && submit.mutate(file)} />
       ) : (
@@ -417,7 +442,7 @@ function FileUpload({ file, setFile, busy, onBack, onSubmit }: { file: File | nu
   return (
     <div className={s.uploadSheet}>
       <button type="button" className={s.textLink} onClick={onBack}><ArrowLeft size={14} aria-hidden="true" /> Back to the guided form</button>
-      <h2 className={s.stepTitle}>Upload a signal file</h2>
+      <h2 className={s.stepTitle}>Upload JSON signal</h2>
       <p className={s.stepIntro}>JSON · up to 64 KB · signal schema 1.0
         <InfoTip label="Signal file">A JSON file in the NEXUS disruption-signal format (schema 1.0). NEXUS checks it exactly as uploaded; extra fields are rejected.</InfoTip></p>
       <label className={s.drop}>

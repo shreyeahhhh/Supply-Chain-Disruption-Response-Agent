@@ -150,6 +150,34 @@ export interface RunHistory {
   recovery_analyses?: RecoveryAnalysis[];
 }
 
+// ---- Notice Reader (docs/design/notice_reader.md) ------------------------------------------------------------
+export interface NoticeField {
+  value: string | number | null;
+  quote: string | null;
+  start: number | null;
+  end: number | null;
+  status: "read" | "not_found";
+  reason: string | null;
+}
+
+export interface NoticeReading {
+  source: { kind: "pdf" | "text" | "pasted"; name: string | null; characters: number };
+  text: string;
+  fields: Record<"supplier" | "item" | "disruption_type" | "remaining_capacity" | "notice_date", NoticeField>;
+  severity_suggestion: NoticeField;
+  summary: { value: string | null; status: "read" | "not_found"; reason: string | null };
+  prefill: {
+    affected_supplier_id: string | null; affected_item_id: string | null; disruption_type: string | null;
+    affected_supplier_remaining_capacity: number | null; signal_date: string | null; description: string | null;
+    required_demand_units: number | null;
+  };
+  read_count: number;
+  field_count: number;
+  instruction_like_text: Array<{ start: number; end: number }>;
+  names: { supplier: string | null; item: string | null };
+  model: string | null;
+}
+
 // ---- Recovery Advisor (docs/design/recovery_advisor.md) ------------------------------------------------------
 export type RecoveryKind = "spend_limit" | "required_date" | "quantity" | "date_and_spend" | "unapproved_supplier";
 export type PolicyStatus = "permitted" | "requires_new_authorisation" | "not_permitted" | "not_addressed";

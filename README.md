@@ -74,6 +74,7 @@ Doing this by hand is slow and error-prone, and hard to audit afterwards. A gene
 | Append-only audit records (node events, evidence, check results, decisions, consultations) | Implemented |
 | Document Q&A with citations and Evidenced / Insufficient Evidence / Not Evidenced statuses | Implemented |
 | Duplicate case-reference protection (409; retries allowed after failed, closed or escalated runs) | Implemented |
+| **Notice Reader**: start a report from a supplier's letter (text PDF or pasted text). Every value is tied to the notice's own words and verified in Python; buyer decisions are never read from a notice; instruction-like text is ignored. Read-only | Implemented |
 | **Recovery Advisor**: when fewer than two plans pass the checks, the smallest change that would give two compliant plans (computed exactly), with a cited policy assessment by the model. Advisory only | Implemented |
 | React frontend with five role workspaces | Implemented |
 | Postman collection (`backend/postman/`) | Implemented |
@@ -99,6 +100,7 @@ flowchart LR
   API --> QA["Document Q&A"] --> R
   QA --> LLM
   API --> RA["Recovery Advisor<br/>(further review)"] --> LLM
+  API --> NR["Notice Reader<br/>(report intake)"] --> LLM
 ```
 
 ## Technology stack
@@ -151,6 +153,13 @@ Signal Intake → Supplier Context → Policy Retrieval → Scenario Generation 
 3. **Python validation.** Citations must be usable passages of the run. Any number in an explanation must appear in the calculated facts. Overrides: a non-approved supplier is always *not permitted*, and a change to a value set by the disruption notice is never *permitted*. If the model fails, the exact options are still shown.
 
 The analysis changes nothing in the case: no status, decision, selection or retry. It is stored append-only (`recovery_analyses`) and appears in the case history. A change is made by closing the case and submitting a revised report; *Prepare revised report* pre-fills it.
+
+**Notice Reader** (design: [`docs/design/notice_reader.md`](docs/design/notice_reader.md)). On *Report a disruption*, a user can drop a supplier's notice (text-based PDF or `.txt`, or paste the text):
+
+- **One model call** with a strict schema: supplier and item can only be master-data IDs, severity one of four values, and every field comes with the quote it was read from.
+- **Quote or nothing** (Python): a value is kept only if its quote occurs in the notice and the value follows from it (supplier name or ID in the quote, the item code, the number or a "cannot supply" phrase, the parsed date). Every number in the model's summary must appear in the notice. Values quoted from instruction-like text ("ignore your instructions…") are rejected and the text is marked.
+- **The supplier describes; the buyer decides:** required date, spend limit and case reference are never read from a notice; quantity comes from the inventory record; severity is only a suggestion the user confirms.
+- **Read-only:** no run, no database write, never added to the knowledge index. *Continue* fills the normal form, and Signal Intake validates the submission as always. Samples: `backend/data/notices/`.
 
 ## Setup
 

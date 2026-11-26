@@ -1,0 +1,21 @@
+Aurora Precision Valves (synthetic)
+Supplier ID SUP-AURORA
+
+1 December 2026
+
+To: Demo Manufacturing Unit (synthetic), Purchasing
+
+Subject: Force majeure notice - plant shutdown
+
+Dear customer,
+
+Following a fire at our Plant 2 on 30 November 2026, production has been halted. We are unable to ship any units of the V200 industrial control valve (ITEM-VALVE-200) until further notice. Finished stock on site was damaged and cannot be released.
+
+We expect the shutdown to last at least six weeks. This is a serious interruption and we invoke the force majeure clause of our Master Supply Agreement (CTR-AURORA-2026).
+
+We will confirm a restart date as soon as possible.
+
+Operations Director
+Aurora Precision Valves (synthetic)
+
+This is a synthetic document created for demonstration only.

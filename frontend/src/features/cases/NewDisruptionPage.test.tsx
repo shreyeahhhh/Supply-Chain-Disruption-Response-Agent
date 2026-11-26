@@ -211,7 +211,7 @@ describe("Report a disruption", () => {
     const { calls, user } = start((c) => (c.path === "/cases" && c.method === "POST"
       ? json(201, { run_id: CREATED.run_id, status: "awaiting_approval", pending_action: null, case_id: "CASE-UI-001", current_node: null })
       : c.path === `/runs/${CREATED.run_id}` ? json(200, runDetail(CREATED)) : undefined));
-    await user.click(await screen.findByRole("button", { name: /Upload a signal file/ }));
+    await user.click(await screen.findByRole("button", { name: "Upload JSON signal" }));
     const submit = screen.getByRole("button", { name: /Submit signal file/ });
     expect(submit).toBeDisabled();
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;

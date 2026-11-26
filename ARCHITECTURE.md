@@ -39,7 +39,7 @@ flowchart TB
 | `backend/routers/` | HTTP contract (Pydantic request and response models), role checks, error mapping (`routers/errors.py`) |
 | `backend/graph/runner.py` | Starts runs, resumes them with a manager or reviewer decision (`Command(resume=…)`), validates every resume request before touching the graph |
 | `backend/graph/` | The workflow: typed state (`state.py`), nodes (`nodes/`), static routing table (`routing.py`), assembly (`builder.py`) |
-| `backend/services/` | Deterministic business logic, retrieval and the three LLM uses (drafting, Q&A, recovery policy assessment) |
+| `backend/services/` | Deterministic business logic, retrieval and the four LLM uses (drafting, Q&A, recovery policy assessment, notice reading) |
 | `backend/persistence/` | One SQLite connection per process, explicit `BEGIN IMMEDIATE` transactions, repositories, forward-only migrations |
 
 ---
@@ -210,6 +210,16 @@ An on-demand, advisory analysis for a run in manual review with reason `insuffic
 
 Each analysis is one row in `recovery_analyses` (append-only). One analysis per review case every 2 minutes (429).
 
+### Notice Reader (`services/notice_reader.py`, `POST /notices/read`)
+
+Pre-fills the report form from a supplier's notice. **Read-only**: it creates no run, writes nothing, and the notice never enters the knowledge index (it is untrusted input, not approved knowledge). Design: [`docs/design/notice_reader.md`](docs/design/notice_reader.md).
+
+| The LLM provides (strict schema) | Python verifies |
+|---|---|
+| Supplier and item (enums of master-data IDs), disruption type, remaining capacity, notice date, a severity suggestion (enum), each with the quote it was read from; a ≤ 300-character summary | The quote occurs in the notice (case and whitespace insensitive); the value follows from the quote (name or ID, item code, number or no-supply phrase, parsed date); summary numbers appear in the notice; values quoted from instruction-like text are rejected |
+
+Required date, spend limit and case reference are never read from a notice; quantity comes from the inventory record. Invalid output gets one re-ask, then 502; provider errors 503; the manual form always remains.
+
 ---
 
 ## 5. The four feasibility checks (`services/constraint_service.py`)
@@ -317,6 +327,7 @@ erDiagram
 | `POST /runs/{id}/decision` | Manager | approve / reject / request_changes |
 | `POST /runs/{id}/manual-review` | Manager | retry_retrieval / regenerate / close / escalate |
 | `POST /runs/{id}/manual-review/consultations` | Manager | Record a Domain Expert consultation |
+| `POST /notices/read` | Business User, Manager | Notice Reader: verified form values with source quotes from a supplier notice (text PDF, `.txt` or pasted text). Read-only |
 | `POST /runs/{id}/recovery-analysis` | Manager | Recovery Advisor analysis (201). 409 outside an open `insufficient_feasible_scenarios` review; 429 within 2 minutes of the last one |
 | `GET /runs/{id}/recovery-analyses` | all roles | Stored analyses, newest first (also in `GET /runs/{id}/history` as `recovery_analyses`) |
 | `GET /knowledge/sources` | all roles | Documents with validity for `as_of` |

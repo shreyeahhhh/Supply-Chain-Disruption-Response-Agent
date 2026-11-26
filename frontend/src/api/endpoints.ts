@@ -12,6 +12,7 @@ import type {
   RunDetail,
   RunHistory,
   RunReport,
+  NoticeReading,
   RecoveryAnalysis,
   RunSummary,
   WorkflowStatus,
@@ -64,6 +65,16 @@ export const knowledgeApi = {
   /** A6: the cited passage with document, version, section, page, tags and validity on ``as_of``. */
   chunk: (chunkId: string, asOf?: string, signal?: AbortSignal) =>
     request<ChunkDetail>(`/knowledge/chunks/${encodeURIComponent(chunkId)}`, { query: { as_of: asOf }, signal }),
+};
+
+/** Notice Reader: read a supplier's notice (PDF/.txt file or pasted text). Read-only; creates nothing. */
+export const noticesApi = {
+  read: (input: { file: File } | { text: string }) => {
+    const form = new FormData();
+    if ("file" in input) form.append("file", input.file, input.file.name);
+    else form.append("text", input.text);
+    return request<NoticeReading>("/notices/read", { method: "POST", form });
+  },
 };
 
 /** A3: master data as stored (suppliers, inventory items, logistics options). */

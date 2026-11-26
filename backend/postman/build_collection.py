@@ -80,7 +80,29 @@ def upload(name: str, *, user: str, case_var: str, changes: dict | None = None, 
     return item
 
 
+def notice(name: str, *, user: str, text: str, tests: list[str], pause: bool = False, description: str = "") -> dict:
+    """POST /notices/read with a multipart ``text`` field built in the pre-request script."""
+    pre = []
+    if pause:
+        pre += ["const ms = Number(pm.collectionVariables.get('groqPauseMs') || pm.environment.get('groqPauseMs') || 0);",
+                "if (ms > 0) { setTimeout(() => {}, ms); }"]
+    pre += [f"const content = {json.dumps(text)};",
+            "const boundary = 'NEXUSPostmanBoundary7d1c';",
+            "const body = `--${boundary}\\r\\nContent-Disposition: form-data; name=\"text\"\\r\\n\\r\\n${content}\\r\\n--${boundary}--\\r\\n`;",
+            "pm.request.body.update({ mode: 'raw', raw: body });",
+            "pm.request.headers.upsert({ key: 'Content-Type', value: `multipart/form-data; boundary=${boundary}` });"]
+    item = req(name, "POST", "/notices/read", user=user, tests=tests, pre=pre, description=description)
+    item["request"]["body"] = {"mode": "raw", "raw": "(built by the pre-request script)"}
+    return item
+
+
+AURORA_NOTICE = ("Aurora Precision Valves (synthetic)\nSupplier ID SUP-AURORA\n\n1 December 2026\n\nSubject: Force majeure notice - "
+                 "plant shutdown\n\nFollowing a fire at our Plant 2 on 30 November 2026, production has been halted. We are unable "
+                 "to ship any units of the V200 industrial control valve (ITEM-VALVE-200) until further notice.\n\nWe expect the "
+                 "shutdown to last at least six weeks.")
+
 T_JSON = "const j = pm.response.json();"
+ELIG = "const eligible = pm.collectionVariables.get('recoveryEligible') === 'yes';"
 
 
 def status(code: int) -> str:
@@ -249,34 +271,55 @@ folders = [
                pause=True,
                tests=[status(201), T_JSON, "pm.collectionVariables.set('recoveryRunId', j.run_id);",
                       "const reason = j.pending_action && j.pending_action.reason_code;",
-                      "pm.test('further review: fewer than two eligible plans (rate_limited means wait and re-run)', () => "
-                      "pm.expect(['insufficient_feasible_scenarios', 'rate_limited']).to.include(reason));"],
+                      "pm.collectionVariables.set('recoveryEligible', reason === 'insufficient_feasible_scenarios' ? 'yes' : 'no');",
+                      "pm.test('paused in further review (no plan fits within $30,000)', () => pm.expect(j.status).to.eql('manual_review'));",
+                      "pm.test(`review reason: ${reason} (only insufficient_feasible_scenarios is eligible for analysis; a live rate limit, timeout or invalid draft gives another reason, and the analysis is then refused)`, () => "
+                      "pm.expect(['insufficient_feasible_scenarios', 'rate_limited', 'provider_error', 'model_output_invalid']).to.include(reason));"],
                description="Two Groq calls (draft, automatic redraft). No plan fits within $30,000, so the case goes to "
                            "further review with reason insufficient_feasible_scenarios."),
         req("Recovery analysis as Business User → 403", "POST", "/runs/{{recoveryRunId}}/recovery-analysis",
             user="{{businessUserId}}", tests=[status(403)]),
         req("Analyse recovery options", "POST", "/runs/{{recoveryRunId}}/recovery-analysis", pre=["const ms = Number(pm.collectionVariables.get('groqPauseMs') || pm.environment.get('groqPauseMs') || 0);",
                  "if (ms > 0) { setTimeout(() => {}, ms); }"],
-            tests=[status(201), T_JSON,
+            tests=[ELIG,
+                   "if (!eligible) { pm.test('refused: the case is not in review for insufficient feasible scenarios', () => pm.response.to.have.status(409)); } else {",
+                   status(201), T_JSON,
                    "const spend = j.options.options.find((o) => o.kind === 'spend_limit');",
                    "pm.test('two compliant plans need a $41,500 limit (cheapest $38,000)', () => { pm.expect(spend.required.approved_spend_limit_cents).to.eql(4150000); pm.expect(spend.required.cheapest_compliant_cost_cents).to.eql(3800000); });",
                    "pm.test('every resulting plan passes all four checks (hypothetically)', () => j.options.options.filter((o) => o.available).forEach((o) => o.plans.forEach((p) => pm.expect(Object.values(p.checks).every(Boolean) || o.kind === 'unapproved_supplier').to.eql(true))));",
                    "pm.test('policy assessed, or deterministic options only', () => pm.expect(['assessed', 'assessment_unavailable']).to.include(j.assessment_status));",
-                   "if (j.assessment_status === 'assessed') { pm.test('an unapproved supplier is never permitted', () => { const a = j.assessment.assessments.find((x) => x.option_id === 'OPT-UNAPPROVED'); if (a) pm.expect(a.policy_status).to.eql('not_permitted'); }); pm.test('every assessment that is not 'not_addressed' cites a passage', () => j.assessment.assessments.forEach((a) => { if (a.policy_status !== 'not_addressed') pm.expect(a.citations.length).to.be.above(0); })); }"],
+                   "if (j.assessment_status === 'assessed') { pm.test('an unapproved supplier is never permitted', () => { const a = j.assessment.assessments.find((x) => x.option_id === 'OPT-UNAPPROVED'); if (a) pm.expect(a.policy_status).to.eql('not_permitted'); }); pm.test('every assessment except not-addressed cites a passage', () => j.assessment.assessments.forEach((a) => { if (a.policy_status !== 'not_addressed') pm.expect(a.citations.length).to.be.above(0); })); }", "}"],
             description="One Groq call. Pauses first (groqPauseMs). The figures are deterministic; the model assesses "
                         "policy with citations. Changes nothing in the run."),
         req("Analyse again immediately → 429", "POST", "/runs/{{recoveryRunId}}/recovery-analysis",
-            tests=[status(429), error_code("rate_limited")]),
+            tests=[ELIG, "if (!eligible) { pm.test('refused (not eligible)', () => pm.response.to.have.status(409)); } else {",
+                   status(429), error_code("rate_limited"), "}"]),
         req("Recovery analyses (Compliance Reviewer)", "GET", "/runs/{{recoveryRunId}}/recovery-analyses",
-            user="{{complianceId}}", tests=[status(200), "pm.test('one analysis stored', () => pm.expect(pm.response.json().length).to.eql(1));"]),
+            user="{{complianceId}}", tests=[status(200), ELIG,
+                                            "pm.test('analyses stored: 1 if eligible, otherwise 0', () => pm.expect(pm.response.json().length).to.eql(eligible ? 1 : 0));"]),
         req("History includes the analysis", "GET", "/runs/{{recoveryRunId}}/history", user="{{complianceId}}",
-            tests=[status(200), "pm.test('recovery_analyses in history', () => pm.expect(pm.response.json().recovery_analyses.length).to.eql(1));"]),
+            tests=[status(200), ELIG,
+                   "pm.test('recovery_analyses in history (1 if eligible, otherwise 0)', () => pm.expect(pm.response.json().recovery_analyses.length).to.eql(eligible ? 1 : 0));"]),
         req("Run unchanged by the analysis", "GET", "/runs/{{recoveryRunId}}", user="{{complianceId}}",
             tests=[status(200), T_JSON, "pm.test('still in further review, no retry used', () => { pm.expect(j.status).to.eql('manual_review'); pm.expect(j.counters.manual_review_retries_used).to.eql(0); });"]),
         req("Close the over-budget case", "POST", "/runs/{{recoveryRunId}}/manual-review",
             body={"action": "close", "rationale": "Postman: closing to resubmit with a revised, authorised spend limit."},
             tests=[status(200), "pm.test('closed', () => pm.expect(pm.response.json().status).to.eql('closed'));"]),
         req("Analysis after close → 409", "POST", "/runs/{{recoveryRunId}}/recovery-analysis", tests=[status(409)]),
+    ]},
+    {"name": "9 · Notice Reader (live model)", "item": [
+        notice("Read a supplier notice (pasted text)", user="{{businessUserId}}", text=AURORA_NOTICE, pause=True,
+               tests=["if (pm.response.code === 503) { pm.test('model busy: the reader refuses clearly (re-run later)', () => pm.expect(pm.response.json().error_code).to.match(/^llm_/)); } else {",
+                      status(200), T_JSON,
+                      "pm.test('supplier, item, capacity and notice date read from the notice', () => { const p = j.prefill; pm.expect(p.affected_supplier_id).to.eql('SUP-AURORA'); pm.expect(p.affected_item_id).to.eql('ITEM-VALVE-200'); pm.expect(p.affected_supplier_remaining_capacity).to.eql(0); pm.expect(p.signal_date).to.eql('2026-12-01'); });",
+                      "pm.test('every read value carries a quote found in the notice', () => Object.values(j.fields).filter((f) => f.status === 'read').forEach((f) => pm.expect(j.text.slice(f.start, f.end)).to.eql(f.quote)));",
+                      "pm.test('buyer decisions are never read from a notice', () => ['required_by_date', 'approved_spend_limit', 'case_id'].forEach((k) => pm.expect(j.prefill).to.not.have.property(k)));",
+                      "pm.test('quantity comes from the inventory record', () => pm.expect(j.prefill.required_demand_units).to.eql(1000));",
+                      "}"],
+               description="One Groq call. Read-only: no run is created and nothing is stored."),
+        notice("Notice as Compliance Reviewer → 403", user="{{complianceId}}", text=AURORA_NOTICE, tests=[status(403)]),
+        notice("Empty notice → 422", user="{{businessUserId}}", text="   ",
+               tests=[status(422), error_code("notice_missing")]),
     ]},
 ]
 
@@ -288,7 +331,8 @@ collection = {
              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
     "item": folders,
     "variable": [{"key": k, "value": ""} for k in ("runStamp", "caseRef", "reviewCaseRef", "badCaseRef", "recoveryCaseRef",
-                                                    "runId", "scenarioId", "reviewRunId", "recoveryRunId", "chunkId")]
+                                                    "runId", "scenarioId", "reviewRunId", "recoveryRunId", "recoveryEligible",
+                                                    "chunkId")]
                 + [{"key": "groqPauseMs", "value": "65000"}],
 }
 

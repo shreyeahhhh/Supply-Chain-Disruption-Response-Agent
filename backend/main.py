@@ -29,9 +29,11 @@ from routers.errors import install_error_handlers
 from routers.health_routes import health_router
 from routers.identity_routes import router as identity_router
 from routers.knowledge_routes import router as knowledge_router
+from routers.notice_routes import router as notice_router
 from routers.reference_routes import router as reference_router
 from routers.workflow_routes import RunLocks, router as workflow_router
 from services.document_qa_service import DocumentQaService
+from services.notice_reader import NoticeReader
 from services.recovery_advisor import RecoveryAdvisor
 from services.embedding_service import SentenceTransformerEmbedder
 from services.errors import ModelProviderError
@@ -77,6 +79,7 @@ def create_app(settings: Settings | None = None, *, embedder=None, llm=None,
                                           app.state.checkpointer)
         app.state.recovery_advisor = RecoveryAdvisor(app.state.repos, generator, model, settings,
                                                      clock=app.state.runner.deps.clock)
+        app.state.notice_reader = NoticeReader(app.state.repos, model, settings)
         app.state.document_qa = DocumentQaService(retrieval, model, settings)
         app.state.run_locks = RunLocks()
         logger.info("Started: provider=%s model=%s", LLM_PROVIDER, settings.groq_model)  # never the key
@@ -104,6 +107,7 @@ def create_app(settings: Settings | None = None, *, embedder=None, llm=None,
     app.include_router(identity_router)
     app.include_router(workflow_router)
     app.include_router(knowledge_router)
+    app.include_router(notice_router)
     app.include_router(reference_router)
     return app
 
