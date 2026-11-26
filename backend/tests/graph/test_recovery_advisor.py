@@ -26,16 +26,35 @@ def _enums(schema):
     return props["option_id"]["enum"], props["citations"]["items"]["enum"]
 
 
-def tagged(repos, chunks, tag):
-    tags = repos.knowledge.get_chunk_tags(chunks)
-    return next(c for c in chunks if any(t["tag"] == tag for t in tags[c]))
+def aliases(messages):
+    """alias -> chunk id, read back from the prompt's evidence blocks (doc_id, version and section identify the chunk)."""
+    import re
+    return {m[0]: m[1:] for m in re.findall(r'<evidence id="(E\d+)" doc="[^"]*" doc_id="([^"]+)" v="(\d+)" p="\d+" section="([^"]+)"',
+                                            messages[-1]["content"])}
+
+
+def tagged(repos, chunks, tag, messages=None):
+    """The offered alias whose passage carries ``tag``."""
+    amap = aliases(messages)
+    for alias in chunks:
+        doc, version, section = amap[alias]
+        tags = [t for cid, ts in repos.knowledge.get_chunk_tags(_chunk_ids(repos, doc, version, section)).items() for t in ts]
+        if any(t["tag"] == tag for t in tags):
+            return alias
+    raise AssertionError(f"no offered passage carries {tag}")
+
+
+def _chunk_ids(repos, doc, version, section):
+    with repos.knowledge.db.read() as conn:
+        return [r[0] for r in conn.execute("SELECT chunk_id FROM document_chunks WHERE doc_id = ? AND version = ? "
+                                           "AND section_id = ?", (doc, int(version), section))]
 
 
 def good_assessment(repos, *, status="requires_new_authorisation", explanation=None, overrides=None):
     """A well-behaved model: cites the spend-approval passage for every option."""
-    def build(schema, _messages):
+    def build(schema, messages):
         options, chunks = _enums(schema)
-        cite = tagged(repos, chunks, "spend_approval_policy")
+        cite = tagged(repos, chunks, "spend_approval_policy", messages)
         rows = []
         for o in options:
             s = (overrides or {}).get(o, status)
@@ -216,6 +235,11 @@ def test_overrides_unapproved_and_notice_bound_changes(world_factory):
         assert rows[oid]["model_status"] == "permitted"
         assert rows[oid]["policy_status"] == "requires_new_authorisation" and rows[oid]["override"]
     assert all(c["doc_id"] == "POL-SUPPLIER-003" for r in rows.values() for c in r["citations"])
+    # the model sees short aliases; the stored citations are the full chunk ids
+    _, offered = _enums(w.llm.calls[-1]["schema"])
+    assert offered and all(a.startswith("E") and a[1:].isdigit() for a in offered)
+    assert all(c["chunk_id"].count(":") == 4 and "POL-SUPPLIER-003" in c["chunk_id"]
+               for r in rows.values() for c in r["citations"])
 
 
 def test_invented_figure_gets_one_reask_then_is_accepted(world_factory):

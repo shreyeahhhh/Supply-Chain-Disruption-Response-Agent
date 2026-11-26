@@ -3,7 +3,9 @@
 Stage 1 (``services.recovery_search``) computes, deterministically, the smallest changes that would give at least
 two compliant plans. Stage 2 (here) asks the model one question per option: what do this run's retrieved, approved
 passages say about making that change? The model returns a policy status, a short explanation and citations under
-a strict per-run schema (option ids and usable chunk ids are enums). Python then validates:
+a strict per-run schema (option ids and passage aliases are enums). Passages are offered under short aliases (E1, E2,
+...) and mapped back to their chunk ids in Python: long chunk ids were copied inexactly by the live model, which Groq's
+strict schema then rejected. Python then validates:
 
 * every available option is assessed exactly once; citations are usable chunks of this run; any status other than
   ``not_addressed`` cites at least one passage;
@@ -177,6 +179,10 @@ def apply_overrides(assessments: list[dict], options: dict[str, dict]) -> list[d
     return out
 
 
+def _alias(i: int) -> str:
+    return f"E{i + 1}"
+
+
 @dataclass
 class _Passage:
     chunk_id: str
@@ -258,8 +264,8 @@ class RecoveryAdvisor:
     def _messages(self, search: dict, facts: list[dict], passages: list[_Passage], feedback: list[str]) -> list[dict]:
         case = {k: v for k, v in search["case"].items() if k != "approved_spend_limit_cents"}
         case["approved_spend_limit_usd"] = _usd(search["case"]["approved_spend_limit_cents"])
-        blocks = [f'<evidence id="{p.chunk_id}" doc="{_escape(p.doc_name)}" doc_id="{p.doc_id}" v="{p.version}" '
-                  f'p="{p.page}" section="{p.section_id}">{_escape(p.text)}</evidence>' for p in passages]
+        blocks = [f'<evidence id="{_alias(i)}" doc="{_escape(p.doc_name)}" doc_id="{p.doc_id}" v="{p.version}" '
+                  f'p="{p.page}" section="{p.section_id}">{_escape(p.text)}</evidence>' for i, p in enumerate(passages)]
         user = ("<case_data>\n" + json.dumps(case, separators=(",", ":")) + "\n</case_data>\n<recovery_options>\n"
                 + json.dumps(facts, separators=(",", ":")) + "\n</recovery_options>\n" + "\n".join(blocks))
         if feedback:
@@ -272,15 +278,17 @@ class RecoveryAdvisor:
         if not options:
             return None, "not_required"
         if not passages:
-            return {"error": "no usable approved passage is available for this run", "assessments": []}, \
+            return {"error": "No usable approved passage is available for this run.", "assessments": []}, \
                 "assessment_unavailable"
         facts = [option_facts(o) for o in options.values()]
         case_numbers = numbers_in(json.dumps(search["case"])) | numbers_in(
             json.dumps({"limit_usd": _usd(search["case"]["approved_spend_limit_cents"])}))
-        evidence_numbers = set().union(*(numbers_in(f"{p.text} {p.doc_id} {p.section_id} {p.page}") for p in passages))
+        evidence_numbers = set().union(*(numbers_in(f"{p.text} {p.doc_id} {p.section_id} {p.page} {_alias(i)}")
+                                         for i, p in enumerate(passages)))
         allowed_numbers = {f["option_id"]: numbers_in(json.dumps(f)) | case_numbers | evidence_numbers for f in facts}
-        usable = {p.chunk_id for p in passages}
-        schema = assessment_schema(list(options), [p.chunk_id for p in passages])
+        by_alias = {_alias(i): p for i, p in enumerate(passages)}
+        usable = set(by_alias)
+        schema = assessment_schema(list(options), list(by_alias))
         deadline = self.monotonic() + self.settings.groq_llm_time_budget_s
         feedback: list[str] = []
         errors: list[str] = []
@@ -295,22 +303,22 @@ class RecoveryAdvisor:
                 feedback = list(getattr(exc, "errors", None) or [str(exc)])
                 errors.extend(feedback)
                 if attempt == 1 or deadline - self.monotonic() <= 1.0:
-                    return self._unavailable("the model did not return a valid, cited assessment", errors), \
+                    return self._unavailable("The model did not return a valid, cited assessment.", errors), \
                         "assessment_unavailable"
             except ModelProviderError as exc:
                 code = "rate_limited" if exc.kind == "rate_limited" else "provider_error"
-                return self._unavailable(f"the language model is unavailable ({code})", errors), "assessment_unavailable"
+                return self._unavailable(f"The language model is unavailable ({code}).", errors), "assessment_unavailable"
             except ContextBudgetExceeded:
-                return self._unavailable("the options and passages exceed the prompt budget", errors), \
+                return self._unavailable("The options and passages exceed the prompt budget.", errors), \
                     "assessment_unavailable"
             except GenerationError:
-                return self._unavailable("the language model is unavailable", errors), "assessment_unavailable"
-        by_id = {p.chunk_id: p for p in passages}
+                return self._unavailable("The language model is unavailable.", errors), "assessment_unavailable"
         final = []
         for a in apply_overrides(cleaned, options):
-            final.append({**a, "citations": [{"chunk_id": c, "doc_id": by_id[c].doc_id, "doc_name": by_id[c].doc_name,
-                                              "version": by_id[c].version, "page": by_id[c].page,
-                                              "section_id": by_id[c].section_id} for c in a["citations"]]})
+            final.append({**a, "citations": [{"chunk_id": by_alias[c].chunk_id, "doc_id": by_alias[c].doc_id,
+                                              "doc_name": by_alias[c].doc_name, "version": by_alias[c].version,
+                                              "page": by_alias[c].page, "section_id": by_alias[c].section_id}
+                                             for c in a["citations"]]})
         return {"assessments": final, "validation_errors": errors, "reasks": 1 if errors else 0,
                 "usage": {"prompt_tokens": result.prompt_tokens, "completion_tokens": result.completion_tokens,
                           "latency_ms": result.total_latency_ms}}, "assessed"
