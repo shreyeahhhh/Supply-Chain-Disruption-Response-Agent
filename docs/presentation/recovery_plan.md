@@ -13,6 +13,7 @@ Keep this open during the presentation. Never present a screenshot as a live res
 | Manager approval → final report | 1–3 s | no model call |
 | Ask Documents (evidenced answer) | ≈ 4 s | verified: 3.7 s, *Evidenced*, 1 citation |
 | Ask Documents (not covered by the documents) | ≈ 3–4 s | verified: 3.4 s, *Not Evidenced*, no citations |
+| Recovery analysis (WALK-102) | ≈ 5 s expected | one model call of about 4,200 prompt tokens. The calculated part takes well under a second. **Not yet timed live**: the Groq daily allowance was exhausted on the day it was built |
 
 ## Groq rate limits
 
@@ -22,6 +23,12 @@ Keep this open during the presentation. Never present a screenshot as a live res
   - Don't run `walkthrough_data.py prepare`, the official loader or any tests that call Groq during, or in the hour before, the presentation.
   - Make only **one** live submission. Leave at least a minute between that submission and the Ask questions (sections 2 and 10 of the script are about 9 minutes apart).
   - Close other sessions that use the same key.
+
+## If the recovery analysis shows "Policy assessment unavailable"
+
+- The figures and plans are still exact: they come from the calculator and the four checks, not the model. Say: "The model service is busy, so NEXUS shows only the calculated options. It never guesses a policy judgement."
+- A second request within 2 minutes is refused (*wait … s*); don't keep clicking.
+- The analysis prepared before the talk is kept in the case's activity history. Only the newest one is shown on the tab, which is why the script re-runs it live only when Groq is clearly quiet.
 
 ## If plan drafting takes too long (over 2 minutes) or fails
 

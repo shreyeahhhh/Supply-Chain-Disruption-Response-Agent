@@ -175,6 +175,31 @@ Failure reasons include:
   - rate limit → `rate_limited`;
   - prompt too large → `context_budget_exceeded`, and the prompt is never sent.
 
+### The Recovery Advisor: the model's second reasoning job
+
+When a case is in further review because fewer than two plans passed the checks (reason *insufficient feasible scenarios*), a Supply-Chain Manager can click **Analyse recovery options**. It answers the manager's next question: *what would it take, and does policy allow it?*
+
+1. **Deterministic search (no model).** NEXUS takes the suppliers and freight options that this run's documents back up (the same eligibility rule as drafting). It builds every combination: on-hand stock first, then each supplier either unused or with one freight option, units filled cheapest first. Each combination runs through the calculator and the four checks on a **hypothetical copy** of the case. From that it finds the **smallest** change that gives at least two compliant plans:
+   - a higher spend limit;
+   - a later required date;
+   - a smaller quantity;
+   - date and limit together (only if neither alone works);
+   - plus a diagnostic: plans that would pass only with a non-approved supplier.
+2. **Policy assessment (the model).** For each change, the model reads the run's approved passages and returns one of four statuses: *permitted*, *needs new authorisation*, *not permitted* or *not addressed by the documents*. It adds a short explanation and citations. The schema allows only this case's option IDs and passage IDs.
+3. **Python checks the model:**
+   - citations must be usable passages of the run, and every status except *not addressed* needs one;
+   - **number guard:** any number in an explanation must appear in the calculated facts, the case or the passages, or the explanation is rejected (one re-ask, then *policy assessment unavailable*);
+   - **rule overrides:** a non-approved supplier is always *not permitted*; a change to a value fixed by the disruption report (limit, date, quantity) is never *permitted*. The model's original answer and the override reason are both stored.
+
+**WALK-102 / DEMO-004 ($30,000 limit), calculated on the walkthrough data:**
+- cheapest compliant plan **$38,000**;
+- two compliant plans need **$41,500**: 200 on hand + Brighton 600 by road + Caldera 200 by road ($38,000), or the same with Caldera by air ($41,500);
+- or **800 of 1,000 units** within $30,000 (two plans: Brighton 600 by road or by air);
+- no later date helps, because the spend limit is the constraint;
+- **2 plans** would pass only with **Dunmore**, which is *not permitted* (failed quality audit).
+
+**What it never does:** approve, select or mark anything eligible; change the case, its limits or its dates; use a further-review retry; or run unasked. The options are labelled *hypothetical*. To act on one, the manager closes the case and submits a revised report (*Prepare revised report* pre-fills it). The revised report goes through the full workflow again. Every analysis is stored (append-only) and appears in the activity history.
+
 ## Part 8 · The four deterministic checks, figures and a worked example
 
 **Figures** (computed by NEXUS, never by the model):
@@ -268,6 +293,7 @@ These are exactly the figures in WALK-101's final report.
 | **Close case** | Ends without a plan; no report; can't be undone |
 | **Escalate case** | Ends in NEXUS and marks it for handling outside NEXUS |
 | **Record a consultation** | Records which Domain Expert advised what. **Advisory**: the manager still decides |
+| **Analyse recovery options** | Only for *insufficient feasible scenarios*. Shows the smallest change that would give two compliant plans and what policy says about it (Part 7). **Advisory**: not a decision, uses no retry, changes nothing. At most once every 2 minutes per review |
 
 **Further-review reasons:**
 - **Evidence:** not evidenced, insufficient evidence, stale source, index outdated, retrieval error.
@@ -345,7 +371,7 @@ Permissions are enforced **by the backend on every request**. The UI only hides 
 - **Response plans:** side by side, with figures, the four checks with values, evidence support and rank.
 - **Supporting documents:** topics backed; passages open in a drawer with validity.
 - **Progress:** the workflow timeline.
-- **Decisions / Further review:** only the allowed actions, consequences explained, a reason required, confirmation, consultation recording, the decision record.
+- **Decisions / Further review:** only the allowed actions, consequences explained, a reason required, confirmation, consultation recording, the decision record. For *insufficient feasible scenarios*, a **Recovery options** panel: change cards with exact figures and the two resulting plans, policy badges with citation chips, rule-override notes, "Changes that would not help on their own", and **Prepare revised report**. Other roles see stored analyses read-only.
 - **Final report:** printable.
 
 **Knowledge & Documents:** a library status bar; validity on any date (asked of the backend); shelves by type; version history; a detail pane; "Ask a question about this document".
@@ -406,11 +432,16 @@ Permissions are enforced **by the backend on every request**. The UI only hides 
 2. **"What's the value?"** Speed (minutes instead of hours to get options), correctness (no plan reaches the manager unless it passes four hard rules and is evidence-backed), and auditability (every decision has its reason and evidence).
 3. **"Why not just use ChatGPT?"** A chatbot can invent suppliers, miscount costs or cite clauses that don't exist. In NEXUS the model only proposes. NEXUS recalculates everything, checks the rules and verifies every citation against approved documents, and a person decides.
 4. **"Does NEXUS make the decision?"** No. It never selects a plan. The comparison rank is information only. Only a Supply-Chain Manager can approve, and only an eligible plan, with a reason.
-5. **"What if no good plan exists?"** NEXUS doesn't lower the bar. It redrafts once automatically, then hands the case to a manager for further review: draft again, close, or escalate, with the reason recorded. (Show WALK-102.)
+5. **"What if no good plan exists?"** NEXUS doesn't lower the bar. It redrafts once automatically, then hands the case to a manager for further review: draft again, close, or escalate, with the reason recorded. The **Recovery Advisor** then shows exactly what would have to change, for example "$41,500 instead of $30,000", and what policy says about it. (Show WALK-102.)
 6. **"Is the data real?"** No. It's synthetic, by design, and clearly labelled. The workflow, checks and decisions are real and run live.
 
 **About AI and trust**
-7. **"What exactly does the language model do?"** It drafts alternative plans: which approved suppliers, how many units, which freight, and which passages justify them. It also answers document questions. Nothing else.
+7. **"What exactly does the language model do?"** Three narrow jobs:
+   - it drafts alternative plans: which approved suppliers, how many units, which freight, and which passages justify them;
+   - it answers document questions;
+   - in the Recovery Advisor, it judges what policy says about a calculated change, with citations.
+
+   Nothing else: every figure is calculated and every rule is checked in code.
 8. **"How do you stop hallucination?"** Four layers:
    - the model can only cite passages retrieved for this case;
    - each claim needs a passage carrying the right permission tag;
@@ -445,6 +476,18 @@ Permissions are enforced **by the backend on every request**. The UI only hides 
 29. **"Why does an expert not approve?"** Advice and accountability are separated: the expert advises, and the manager decides and owns the decision.
 30. **"What if the documents are outdated?"** A stale document isn't usable. Plans relying on it fail evidence, and the case goes to further review (reason *stale source*) rather than proceeding on outdated policy.
 
+**About the Recovery Advisor**
+31. **"Isn't this just relaxing the rules?"** No. Nothing is relaxed. The options are computed on a hypothetical copy of the case and can never be approved. A real change needs a revised disruption report, which goes through every check again.
+32. **"Why not let the model suggest the fix?"** Because models are unreliable at arithmetic. The search is exhaustive over supplier and freight choices and exact; the model only interprets policy, which is the part that needs language understanding.
+33. **"What stops the model inventing a number or a clause?"**
+    - option and passage IDs are enums in the schema;
+    - citations must be usable passages of this run;
+    - any number in its explanation must match the calculation;
+    - two hard rules override it: an unapproved supplier is never permitted, and a notice-bound value is never "permitted".
+34. **"Is the search optimal?"** It's exhaustive over which suppliers and which freight to use, and cheapest-first within that, which is cost-optimal for a given set of shipments. It doesn't explore every possible split of quantities between suppliers; the design document says so. An optimiser (for example OR-Tools) would be the next step for larger supplier sets.
+35. **"Why offer the unapproved supplier at all?"** Because it's the first thing a manager would ask about. Showing it as *not permitted*, with the policy citation, answers the question before it's asked.
+36. **"What if the model is unavailable?"** The analysis is still stored and shown with the calculated options and *policy assessment unavailable*. Nothing is guessed.
+
 ---
 
 ## Part 18 · Presentation-day coaching
@@ -454,12 +497,12 @@ Permissions are enforced **by the backend on every request**. The UI only hides 
 - **When something is slow,** say what's happening: "it's drafting plans with the model now". Live is more convincing than a recording.
 - **When you don't know an answer,** say what NEXUS guarantees and where to look: "the checks are in the constraint service; let me show the result on screen."
 - **Never claim more than it does:** synthetic data, identification not authentication, MVP scope.
-- **Timing:** practise to 13 minutes, which leaves 1–2 minutes of buffer. If behind schedule, shorten section 10 (Q&A and admin) first.
+- **Timing:** practise to 14 minutes, which leaves about a minute of buffer. If behind schedule, shorten section 10 (Q&A and admin) first, then skip WALK-103 at the end of section 8b. Don't cut the Recovery Advisor: it's the strongest answer to "how much AI is there?"
 - **Before you start,** run the [checklist](demo_checklist.md). Keep the [recovery plan](recovery_plan.md) open.
 
-**Ten facts to know cold:**
+**Eleven facts to know cold:**
 1. 8 business nodes plus 2 control nodes.
-2. The model is used only for drafting and Q&A.
+2. The model has three narrow jobs: drafting plans, document Q&A, and the Recovery Advisor's policy assessment.
 3. Four checks: stock, delivery date, spend limit, approved supplier.
 4. Eligible = 4 checks AND evidence support.
 5. At least 2 distinct eligible plans, otherwise redraft (max 2 attempts), then further review.
@@ -467,4 +510,5 @@ Permissions are enforced **by the backend on every request**. The UI only hides 
 7. Only the Supply-Chain Manager decides, with a reason of at least 10 characters.
 8. Three approved documents; MiniLM 384-dim; FAISS; top-3; similarity 0.30.
 9. WALK-101 worked example: $41,500, 10 Dec, risk 1.875.
-10. Tests: 872 + 37 + 8 backend, 148 frontend.
+10. Tests: 904 backend in the default suite (plus the integration and live groups), 154 frontend.
+11. Recovery Advisor on WALK-102: cheapest compliant plan $38,000; two plans need $41,500; or 800 of 1,000 units within $30,000; Dunmore never permitted; 15 supplier-and-freight combinations checked.

@@ -1,4 +1,4 @@
-# NEXUS: presentation script (13–14 minutes)
+# NEXUS: presentation script (14–15 minutes)
 
 **One business problem, end to end:** Aurora Precision Valves, the sole supplier of the V200 industrial control valve, has shut its plant. Demo Plant needs 1,000 valves by a fixed date, within an approved budget. We follow that disruption from the first report to an approved, evidence-backed response, and then show how the record holds up to audit.
 
@@ -7,7 +7,7 @@
 | Case | State | Used for |
 |---|---|---|
 | WALK-101 | Plan approved, final report | Final report; recorded approval |
-| WALK-102 | Open further review, Domain Expert consultation recorded | A plan failing a check; further review; expert workspace |
+| WALK-102 | Open further review, Domain Expert consultation recorded, one recovery analysis (prepared in the checklist) | A plan failing a check; further review; **Recovery Advisor**; expert workspace |
 | WALK-103 | Further review closed by the manager | A recorded further-review decision |
 | WALK-104 | Awaiting manager approval | Live approval (backup if the live submission is slow) |
 | *Live case* | Submitted during the talk | Submission, live progress, evidence, plans |
@@ -84,14 +84,30 @@ Before you start: run through the [checklist](demo_checklist.md). Keep the [reco
 - **Judges see:** A stored report generated from the approved plan, with citations.
 - **Capability:** Report generation after approval; evidence carried through to the outcome.
 
-### 8 · Further review (9:45–10:45)
+### 8 · Further review (9:45–10:30)
 
-- **Screen:** **WALK-102** → **Further review** tab.
+- **Screen:** **WALK-102** → **Further review** tab (still as the Supply-Chain Manager).
 - **Say:** "When fewer than two distinct plans pass, NEXUS doesn't lower the bar. It redrafts automatically, and then hands the case to a manager. Here a Domain Expert's advice is already on record. The manager can draft new plans, close the case or escalate it. NEXUS offers only the actions that apply to this reason; searching the documents again isn't offered here, because the evidence wasn't the problem."
-- **Do:** Show the reason, the allowed actions with their consequences, and the recorded consultation in the decision record. Optionally open **Progress** to show the automatic redraft. Then open **WALK-103** and show the closed outcome with the manager's reason.
+- **Do:** Show the reason, the allowed actions with their consequences, and the recorded consultation in the decision record.
 - **Capability:** Bounded regeneration, the manual-review route, recorded consultation, no rule relaxation.
 
-### 9 · Compliance: decisions and audit history (10:45–12:00)
+### 8b · Recovery Advisor: what would it take? (10:30–11:45)
+
+- **Screen:** Same tab, scroll to **Recovery options**.
+- **Say:** "Telling a manager 'nothing fits' isn't much help. The next question is always: what would it take? So NEXUS works it out. It tries every combination of approved supplier and freight that the documents back up, on a hypothetical copy of the case, and runs the same four checks. Then it asks the model one narrow question: what do our approved documents say about making that change?"
+- **Do:**
+  1. Point at the *Hypothetical options* label: "These can never be approved. Nothing in the case changes."
+  2. **Raise the approved spend limit:** read the line *Spend limit $30,000 → $41,500 (cheapest compliant plan $38,000)* and the two resulting plans underneath. "Those figures come from the calculator, not the model." Point at the policy badge (expected: *Needs new authorisation*) and click its citation chip: the supplier policy passage on the approved spend limit opens.
+  3. **Accept a smaller quantity now:** *800 of 1,000 units on time within the limit*.
+  4. **Use a supplier that is not approved:** Dunmore would be cheaper, but the badge is *Not permitted*. If the card shows *NEXUS rule applied*, say: "Even if the model got this wrong, a rule overrides it: an unapproved supplier is never permitted."
+  5. *(Optional, 10 s)* Click **Prepare revised report** on the spend-limit card: the report form opens with $41,500 filled in and a note that the original case must be closed first. Go back with the browser's Back button, without submitting.
+- **Say:** "NEXUS didn't relax a single rule. It calculated exactly what would have to change, checked those changes against policy with citations, and handed the choice back to the manager. Any number the model writes must match the calculation, or its explanation is rejected."
+- **Judges see:** Exact figures, cited policy judgements, a rule override, and nothing approvable.
+- **Capability:** Deterministic search plus constrained LLM reasoning over policy (strict schema, citation enums, number guard, rule overrides); advisory only, stored for audit.
+- **Live or prepared:** the analysis was run once during preparation, so it's already on screen. Present it as "run before the session", which is true. Click **Analyse again** live only if the live submission in step 2 was quick and at least two minutes have passed since any other model call. If a live re-run shows *Policy assessment unavailable*, say: "The model service is busy, so NEXUS shows only the calculated options. It never guesses." The figures stay exact.
+- **WALK-103** *(skip if short of time)*: show the closed outcome with the manager's reason.
+
+### 9 · Compliance: decisions and audit history (11:45–13:00)
 
 - **Screen:** Account menu → **Compliance Reviewer**.
 - **Say:** "Compliance sees everything and can change nothing. The decisions recorded today, approvals against rejections, evidence coverage, and the final reports."
@@ -99,7 +115,7 @@ Before you start: run through the [checklist](demo_checklist.md). Keep the [reco
 - **Judges see:** The approval you just made at the top, with its reason; a complete event history.
 - **Capability:** Audit trail from recorded history; read-only role; decision traceability.
 
-### 10 · Ask the documents, plus the expert and admin views (12:00–13:30)
+### 10 · Ask the documents, plus the expert and admin views (13:00–14:30)
 
 - **Screen:** **Ask Documents** (any role).
 - **Do and say:**
@@ -108,6 +124,6 @@ Before you start: run through the [checklist](demo_checklist.md). Keep the [reco
   3. *(If time)* Switch to **Domain Expert**: the consultation recorded on WALK-102, document validity and review dates. Then **Administrator**: service readiness and the document index.
 - **Capability:** Grounded Q&A with citations; the insufficient-evidence status; role-specific workspaces.
 
-### Close (13:30–14:00)
+### Close (14:30–15:00)
 
-- **Say:** "One disruption, from report to an approved, evidence-backed decision. The model drafts options, deterministic rules decide what's eligible, a person decides, and everything is on record."
+- **Say:** "One disruption, from report to an approved, evidence-backed decision. The model drafts options, deterministic rules decide what's eligible, a person decides, and everything is on record. And when nothing fits, NEXUS tells the manager exactly what would have to change, and what policy says about it."

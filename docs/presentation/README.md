@@ -3,7 +3,7 @@
 | Document | Purpose |
 |---|---|
 | [Walkthrough environment](../../backend/docs/walkthrough_environment.md) | Separate, resettable dataset: setup, reset and reload |
-| [Presentation script](presentation_script.md) | 13–14-minute talk: what to say, show, do and what judges see |
+| [Presentation script](presentation_script.md) | 14–15-minute talk (including the Recovery Advisor): what to say, show, do and what judges see |
 | [Technical checklist](demo_checklist.md) | Before, during and after the presentation |
 | [Recovery plan](recovery_plan.md) | Response times, Groq limits, restarts, reset, labelled backups |
 | [Verification record](verification.md) | The end-to-end run, states verified and test results |
