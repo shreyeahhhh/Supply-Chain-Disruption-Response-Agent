@@ -62,6 +62,8 @@ class ManifestDocument(_M):
     expiry_date: date | None
     supplier_scope: Literal["all"] | tuple[str, ...]
     fixture_purpose: Literal["superseded", "unapproved", "stale", "prompt_injection"] | None = None
+    # Who registered a draft (four-eyes rule: that person cannot approve it). Optional for approved documents.
+    prepared_by: str | None = None
     source_file: str
     pdf_file: str
     sections: tuple[ManifestSection, ...] = Field(min_length=1)

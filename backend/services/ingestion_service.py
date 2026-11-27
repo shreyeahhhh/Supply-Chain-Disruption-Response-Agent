@@ -37,6 +37,7 @@ from services.knowledge_manifest import (
     to_models,
 )
 from services.pdf_text import extract_sections, normalise
+from services.knowledge_governance import approved_drafts, decision_states, load_drafts, overlay_manifest
 from services.vector_index import VectorIndex, file_sha256
 
 DISTANCE = "inner_product_on_unit_vectors"
@@ -94,6 +95,7 @@ class IngestionService:
         sources: list[KnowledgeSource],
         *,
         allow_test_only: bool = False,
+        drafts_dir: Path | None = None,
     ):
         if not sources:
             raise IngestionError("at least one knowledge source is required")
@@ -102,14 +104,24 @@ class IngestionService:
         self.settings = settings
         self.sources = sources
         self.allow_test_only = allow_test_only
+        self.drafts_dir = drafts_dir
 
-    def build(self, *, activate: bool = True, built_at: datetime | None = None) -> IngestionReport:
+    def build(self, *, activate: bool = True, built_at: datetime | None = None,
+              pending: dict | None = None) -> IngestionReport:
+        """``pending``: an approval decision not yet recorded (the approval service records it only if this build
+        succeeds). Recorded Domain Expert decisions are always applied (services/knowledge_governance.py)."""
         t0 = time.perf_counter()
         built_at = built_at or datetime.now(timezone.utc)
-        manifests = load_sources(self.sources, allow_test_only=self.allow_test_only)
+        states = decision_states(self.repos.governance.knowledge_decisions(), pending)
+        manifests = [overlay_manifest(m, states) for m in load_sources(self.sources, allow_test_only=self.allow_test_only)]
+        sources = list(self.sources)
+        drafts = approved_drafts(load_drafts(self.drafts_dir), states)
+        if drafts is not None:
+            manifests.append(drafts)
+            sources.append(KnowledgeSource(Path(self.drafts_dir) / "manifest.json"))
         roles = {u.user_id: u.role for u in self.repos.reference.list_users()}
         docs: list[tuple[ManifestDocument, KnowledgeSource]] = []
-        for manifest, source in zip(manifests, self.sources):
+        for manifest, source in zip(manifests, sources):
             problems = manifest_problems(manifest, source.pack_dir, roles)
             if problems:
                 raise IngestionError("; ".join(problems))
@@ -119,9 +131,21 @@ class IngestionService:
             raise IngestionError("the same document version appears in more than one source")
 
         # 1. Verify PDFs against recorded checksums, then register every document version.
-        checksums = self._verified_checksums()
+        checksums = self._verified_checksums(sources)
+        if drafts is not None:  # an approved draft must still be the file the Domain Expert approved
+            for d in drafts.documents:
+                if checksums[sources[-1].manifest_path].get(d.pdf_file) != states[(d.doc_id, d.version)].pdf_sha256:
+                    raise IngestionError(f"{d.doc_id} v{d.version}: the PDF changed after it was approved")
+        # Keep registered rows in step with the decisions (status, approver, effective date).
+        for manifest in manifests:
+            for d in manifest.documents:
+                row = self.repos.governance.document_row(d.doc_id, d.version)
+                wanted = (d.approval_status.value, d.approved_by, d.effective_date.isoformat())
+                if row is not None and (row["approval_status"], row["approved_by"], row["effective_date"]) != wanted:
+                    self.repos.governance.set_document_status(d.doc_id, d.version, approval_status=wanted[0],
+                                                              approved_by=wanted[1], effective_date=wanted[2])
         report = IngestionReport(index_build_id="", activated=False)
-        for manifest, source in zip(manifests, self.sources):
+        for manifest, source in zip(manifests, sources):
             for model_source, sections, tags in to_models(manifest, registered_at=built_at,
                                                           checksums=checksums[source.manifest_path]):
                 self.repos.knowledge.register_document(model_source, sections, tags)
@@ -205,9 +229,9 @@ class IngestionService:
                             "index_write": t4 - t3, "persist_activate": t5 - t4, "total": t5 - t0}
         return report
 
-    def _verified_checksums(self) -> dict[Path, dict[str, str]]:
+    def _verified_checksums(self, sources: list[KnowledgeSource] | None = None) -> dict[Path, dict[str, str]]:
         out: dict[Path, dict[str, str]] = {}
-        for source in self.sources:
+        for source in sources or self.sources:
             path = source.pack_dir / "checksums.json"
             if not path.exists():
                 raise IngestionError(f"checksums.json missing in {source.pack_dir}; build the pack first")

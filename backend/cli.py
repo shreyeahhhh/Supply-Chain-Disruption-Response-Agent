@@ -53,7 +53,7 @@ def cmd_ingest(_: argparse.Namespace) -> int:
     db = Database.open(settings.app_db_path)
     try:
         report = IngestionService(Repositories.create(db), SentenceTransformerEmbedder(), settings,
-                                  [KnowledgeSource(PACK_MANIFEST)]).build()
+                                  [KnowledgeSource(PACK_MANIFEST)], drafts_dir=settings.knowledge_drafts_dir).build()
     except KnowledgeError as exc:
         print(f"ingestion failed: {exc}", file=sys.stderr)
         return 1

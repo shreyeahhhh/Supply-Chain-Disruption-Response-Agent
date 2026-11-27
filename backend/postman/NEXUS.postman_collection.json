@@ -2757,6 +2757,396 @@
           ]
         }
       ]
+    },
+    {
+      "name": "10 \u00b7 Administration and knowledge approval",
+      "item": [
+        {
+          "id": "e10942aa-1928-5599-b5ea-ce6fcff240fc",
+          "name": "Users (Administrator)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{adminId}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('seeded users listed, inactive ones included', () => pm.expect(pm.response.json().map((u) => u.user_id)).to.include.members(['U-ADM-01', 'U-MGR-02']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "33b74f75-bbab-58cd-93ba-777c68994c50",
+          "name": "Users as Supply-Chain Manager \u2192 403",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{managerId}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "879540aa-da92-5427-a10a-0e969bf0380e",
+          "name": "Add a user (fresh ID)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{adminId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{newUserId}}\",\n  \"display_name\": \"Postman Planner (synthetic)\",\n  \"role\": \"business_user\",\n  \"reason\": \"Created by the Postman collection.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('newUserId', `U-PM-${pm.collectionVariables.get('runStamp')}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('created active', () => pm.expect(pm.response.json().active).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "97da431b-4f7b-5509-b9e1-67201db02f59",
+          "name": "Deactivate yourself \u2192 403",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{adminId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/admin/users/{{adminId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "users",
+                "{{adminId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"active\": false,\n  \"reason\": \"Trying to lock myself out.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "90367e5a-f6c5-505d-aa10-b9c07150933b",
+          "name": "Settings with allowed values",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{adminId}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/admin/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "settings"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('five approved settings, key state only', () => { const j = pm.response.json(); pm.expect(Object.keys(j.spec)).to.have.length(5); pm.expect(j).to.have.property('api_key_configured'); pm.expect(JSON.stringify(j)).to.not.match(new RegExp('gsk' + '_')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "3fd33f01-edcb-5147-b1dd-1592f67cf5c0",
+          "name": "Evidence setting is not editable \u2192 422",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{adminId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/admin/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "settings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"values\": {\n    \"retrieval_min_similarity\": 0.1\n  },\n  \"reason\": \"Trying to loosen the evidence threshold.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "9943a604-6b50-56fa-b73d-d97b5d9181d8",
+          "name": "Administration history (Compliance)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{complianceId}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/admin/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "events"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the new user is recorded', () => pm.expect(pm.response.json().some((e) => e.action === 'user_created' && e.target === pm.collectionVariables.get('newUserId'))).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "fa4c08f0-8e83-539f-9891-2eaf824c5b59",
+          "name": "Drafts awaiting approval (Domain Expert)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{expertId}}"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/knowledge/drafts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "knowledge",
+                "drafts"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the renewed procedure draft is listed', () => pm.expect(pm.response.json().some((d) => d.doc_id === 'SOP-DISR-001' && d.version === 2)).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "3527f56e-8c55-56b5-8703-825a152f8e7e",
+          "name": "Approve as Administrator \u2192 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "{{adminId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "",
+            "url": {
+              "raw": "{{baseUrl}}/knowledge/drafts/SOP-DISR-001/2/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "knowledge",
+                "drafts",
+                "SOP-DISR-001",
+                "2",
+                "approve"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Administrators cannot approve knowledge.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
@@ -2798,6 +3188,10 @@
     },
     {
       "key": "recoveryEligible",
+      "value": ""
+    },
+    {
+      "key": "newUserId",
       "value": ""
     },
     {

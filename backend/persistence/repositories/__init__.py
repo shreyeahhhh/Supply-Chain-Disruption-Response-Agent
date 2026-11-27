@@ -19,6 +19,7 @@ from persistence.repositories.audit import AuditRepository, RunHistory
 from persistence.repositories.decisions import DecisionRepository
 from persistence.repositories.evidence import EvidenceRepository
 from persistence.repositories.generation import GenerationRepository
+from persistence.repositories.governance import GovernanceRepository
 from persistence.repositories.knowledge import KnowledgeRepository
 from persistence.repositories.recovery import RecoveryRepository
 from persistence.repositories.reference import ReferenceRepository
@@ -39,6 +40,7 @@ class Repositories:
     decisions: DecisionRepository
     reports: ReportRepository
     recovery: RecoveryRepository
+    governance: GovernanceRepository
 
     @classmethod
     def create(cls, db: Database) -> "Repositories":
@@ -46,12 +48,12 @@ class Repositories:
             reference=ReferenceRepository(db), knowledge=KnowledgeRepository(db), runs=RunRepository(db),
             audit=AuditRepository(db), evidence=EvidenceRepository(db), generation=GenerationRepository(db),
             scenarios=ScenarioRepository(db), decisions=DecisionRepository(db), reports=ReportRepository(db),
-            recovery=RecoveryRepository(db),
+            recovery=RecoveryRepository(db), governance=GovernanceRepository(db),
         )
 
 
 __all__ = [
-    "AuditRepository", "Database", "DecisionRepository", "EvidenceRepository", "GenerationRepository",
+    "AuditRepository", "Database", "DecisionRepository", "EvidenceRepository", "GenerationRepository", "GovernanceRepository",
     "KnowledgeRepository", "RecoveryRepository", "ReferenceRepository", "ReportRepository", "Repositories", "RunHistory",
     "RunRepository", "ScenarioRepository", "WriteResult",
 ]

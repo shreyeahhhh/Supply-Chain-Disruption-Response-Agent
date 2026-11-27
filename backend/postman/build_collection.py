@@ -321,6 +321,29 @@ folders = [
         notice("Empty notice → 422", user="{{businessUserId}}", text="   ",
                tests=[status(422), error_code("notice_missing")]),
     ]},
+    {"name": "10 · Administration and knowledge approval", "item": [
+        req("Users (Administrator)", "GET", "/admin/users", user="{{adminId}}",
+            tests=[status(200), "pm.test('seeded users listed, inactive ones included', () => pm.expect(pm.response.json().map((u) => u.user_id)).to.include.members(['U-ADM-01', 'U-MGR-02']));"]),
+        req("Users as Supply-Chain Manager → 403", "GET", "/admin/users", tests=[status(403)]),
+        req("Add a user (fresh ID)", "POST", "/admin/users", user="{{adminId}}",
+            pre=["pm.collectionVariables.set('newUserId', `U-PM-${pm.collectionVariables.get('runStamp')}`);"],
+            body={"user_id": "{{newUserId}}", "display_name": "Postman Planner (synthetic)", "role": "business_user",
+                  "reason": "Created by the Postman collection."},
+            tests=[status(201), "pm.test('created active', () => pm.expect(pm.response.json().active).to.eql(true));"]),
+        req("Deactivate yourself → 403", "PATCH", "/admin/users/{{adminId}}", user="{{adminId}}",
+            body={"active": False, "reason": "Trying to lock myself out."}, tests=[status(403)]),
+        req("Settings with allowed values", "GET", "/admin/settings", user="{{adminId}}",
+            tests=[status(200), "pm.test('five approved settings, key state only', () => { const j = pm.response.json(); pm.expect(Object.keys(j.spec)).to.have.length(5); pm.expect(j).to.have.property('api_key_configured'); pm.expect(JSON.stringify(j)).to.not.match(new RegExp('gsk' + '_')); });"]),
+        req("Evidence setting is not editable → 422", "PUT", "/admin/settings", user="{{adminId}}",
+            body={"values": {"retrieval_min_similarity": 0.1}, "reason": "Trying to loosen the evidence threshold."},
+            tests=[status(422)]),
+        req("Administration history (Compliance)", "GET", "/admin/events", user="{{complianceId}}",
+            tests=[status(200), "pm.test('the new user is recorded', () => pm.expect(pm.response.json().some((e) => e.action === 'user_created' && e.target === pm.collectionVariables.get('newUserId'))).to.eql(true));"]),
+        req("Drafts awaiting approval (Domain Expert)", "GET", "/knowledge/drafts", user="{{expertId}}",
+            tests=[status(200), "pm.test('the renewed procedure draft is listed', () => pm.expect(pm.response.json().some((d) => d.doc_id === 'SOP-DISR-001' && d.version === 2)).to.eql(true));"]),
+        req("Approve as Administrator → 403", "POST", "/knowledge/drafts/SOP-DISR-001/2/approve", user="{{adminId}}",
+            body={"reason": "Administrators cannot approve knowledge."}, tests=[status(403)]),
+    ]},
 ]
 
 collection = {
@@ -331,7 +354,7 @@ collection = {
              "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
     "item": folders,
     "variable": [{"key": k, "value": ""} for k in ("runStamp", "caseRef", "reviewCaseRef", "badCaseRef", "recoveryCaseRef",
-                                                    "runId", "scenarioId", "reviewRunId", "recoveryRunId", "recoveryEligible",
+                                                    "runId", "scenarioId", "reviewRunId", "recoveryRunId", "recoveryEligible", "newUserId",
                                                     "chunkId")]
                 + [{"key": "groqPauseMs", "value": "65000"}],
 }

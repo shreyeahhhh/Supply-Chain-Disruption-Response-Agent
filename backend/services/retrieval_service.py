@@ -43,6 +43,7 @@ from persistence.repositories import Repositories
 from services.embedding_service import Embedder
 from services.errors import EmbeddingError, KnowledgeError, RetrievalError, VectorIndexError
 from services.ingestion_service import KnowledgeSource, load_sources, sources_fingerprint
+from services.knowledge_governance import approved_drafts, decision_states, load_drafts
 from services.knowledge_manifest import DocumentStatus, KnowledgeCatalog, document_validity
 from services.vector_index import VectorIndex
 
@@ -149,12 +150,13 @@ def build_query_plan(
 # ---- retrieval -------------------------------------------------------------------------------------
 class RetrievalService:
     def __init__(self, repos: Repositories, embedder: Embedder, settings: Settings, sources: list[KnowledgeSource],
-                 *, allow_test_only: bool = False):
+                 *, allow_test_only: bool = False, drafts_dir=None):
         self.repos = repos
         self.embedder = embedder
         self.settings = settings
         self.sources = sources
         self.allow_test_only = allow_test_only
+        self.drafts_dir = drafts_dir  # drafts approved in this environment (services/knowledge_governance.py)
 
     def retrieve(
         self,
@@ -192,7 +194,10 @@ class RetrievalService:
             raise RetrievalError("index was built with a different embedding model")
         manifests = load_sources(self.sources, allow_test_only=self.allow_test_only)
         fingerprint = sources_fingerprint(self.sources)
-        catalog = KnowledgeCatalog(manifests, fingerprint)
+        # Drafts approved in this environment contribute their expiry and severity conditions too.
+        drafts = approved_drafts(load_drafts(self.drafts_dir),
+                                 decision_states(self.repos.governance.knowledge_decisions()))
+        catalog = KnowledgeCatalog(manifests + ([drafts] if drafts is not None else []), fingerprint)
 
         sources = {(s.doc_id, s.version): s for s in self.repos.knowledge.list_policy_sources()}
         latest = {s.doc_id: s for s in self.repos.knowledge.list_approved_policy_sources(latest_only=True)}

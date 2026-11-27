@@ -76,10 +76,11 @@ Doing this by hand is slow and error-prone, and hard to audit afterwards. A gene
 | Duplicate case-reference protection (409; retries allowed after failed, closed or escalated runs) | Implemented |
 | **Notice Reader**: start a report from a supplier's letter (text PDF or pasted text). Every value is tied to the notice's own words and verified in Python; buyer decisions are never read from a notice; instruction-like text is ignored. Read-only | Implemented |
 | **Recovery Advisor**: when fewer than two plans pass the checks, the smallest change that would give two compliant plans (computed exactly), with a cited policy assessment by the model. Advisory only | Implemented |
+| **Knowledge approval in the app**: the Domain Expert previews a draft document version, then approves (index rebuilt, new build active), rejects or retires it, each with a reason. Four eyes: whoever prepared a draft cannot approve it | Implemented |
+| **Administration in the app**: the Administrator adds users, changes roles, deactivates or reactivates (never deletes), and changes five approved model and workflow settings as new versions. Every change has a reason and an append-only record | Implemented |
 | React frontend with five role workspaces | Implemented |
 | Postman collection (`backend/postman/`) | Implemented |
 | Secure authentication (SSO / OAuth) | **Not implemented**: the `X-User-Id` header identifies, but doesn't authenticate |
-| User and configuration management in the UI | **Not implemented**: users come from a seed CSV, configuration from `.env` |
 | Predictive machine learning (e.g. delay forecasting) | **Not implemented** (an optional stretch item in the BRD) |
 | Optimisation (e.g. OR-Tools), multi-agent orchestration, ERP/WMS integration | **Not implemented** |
 | Production deployment (PostgreSQL, queues, monitoring, cloud) | **Not implemented**: a local single-process prototype |
@@ -194,7 +195,9 @@ Settings are read from environment variables or `backend/.env` (`backend/config/
 | `GROQ_API_KEY` | none | Required for drafting and Q&A. Held as a secret, never logged or returned |
 | `GROQ_MODEL` | `openai/gpt-oss-120b` | The one approved model |
 | `SUPPLY_CHAIN_STORAGE_DIR` | `backend/storage` | Where `app.db`, `checkpoints.db` and the FAISS index live (used for separate walkthrough or scratch environments) |
-| `MAX_SCENARIO_ATTEMPTS` / `MAX_MANUAL_REVIEW_RETRIES` | 2 / 2 | Bounds on redrafts and further-review retries |
+| `MAX_SCENARIO_ATTEMPTS` / `MAX_MANUAL_REVIEW_RETRIES` | 2 / 2 | Bounds on redrafts and further-review retries (defaults; the Administrator can save a new version in the app) |
+| `GROQ_APPROVED_MODELS` | the configured model | Comma-separated list the Administrator may choose from in the app |
+| `KNOWLEDGE_DRAFTS_DIR` | `backend/knowledge_drafts` | Draft document versions awaiting the Domain Expert |
 | `NEXUS_BACKEND_URL` (frontend) | `http://localhost:8000` | Backend the dev proxy forwards `/api` to |
 | `VITE_NEXUS_ENVIRONMENT` (frontend) | none | `walkthrough` labels the separate walkthrough dataset in the UI |
 
@@ -208,9 +211,9 @@ Pick an account on the entry page. These are seeded, synthetic identities (`back
 |---|---|---|
 | `U-BIZ-01` | Business User | Report disruptions; follow cases; read plans, evidence and reports; ask documents |
 | `U-MGR-01` | Supply-Chain Manager | Everything above, plus approve / reject / request changes, resolve manual reviews, record consultations, request recovery analyses |
-| `U-EXP-01` | Domain Expert | Read cases, evidence and documents; see consultations recorded with them |
-| `U-CMP-01` | Compliance Reviewer | Read-only: decisions, reports, evidence coverage, the full activity history |
-| `U-ADM-01` | Administrator | Read-only plus platform readiness (`/ready`) and non-secret configuration |
+| `U-EXP-01` | Domain Expert | Read cases, evidence and documents; see consultations recorded with them; approve, reject or retire knowledge documents |
+| `U-CMP-01` | Compliance Reviewer | Read-only: decisions, reports, evidence coverage, the full activity history, the administration and approval history |
+| `U-ADM-01` | Administrator | Platform readiness (`/ready`); manage users and the five approved settings (*System → Users / Settings*); see drafts but never approve them |
 | `U-MGR-02` | Supply-Chain Manager (deactivated) | Nothing: rejected with 401 |
 
 Roles are enforced by the backend on every request (403 when not permitted).
@@ -248,8 +251,9 @@ backend/            FastAPI app, LangGraph workflow, RAG, validation, persistenc
   graph/            state, nodes, routing table, runner (start, decide, review)
   services/         retrieval, ingestion, scenario generation, calculator, checks, comparison, Q&A, recovery advisor
   persistence/      SQLite database layer, repositories, migrations runner
-  db/migrations/    SQL schema (0001 initial, 0002 consultations, 0003 case-reference claims, 0004 recovery analyses)
+  db/migrations/    SQL schema (0001 initial, 0002 consultations, 0003 case-reference claims, 0004 recovery analyses, 0005 governance)
   knowledge_pack/   the three approved synthetic PDFs and their manifest
+  knowledge_drafts/ draft versions awaiting the Domain Expert (SOP-DISR-001 v2), with their own manifest
   data/             synthetic master data, official cases, walkthrough signals
   docs/             API reference and development reports (T7–T10), dataset procedures
 frontend/           React application (role workspaces, case workspace, knowledge, activity)
@@ -261,6 +265,7 @@ ARCHITECTURE.md     how the implementation works
 ## Security model
 
 - **Identity:** the frontend sends `X-User-Id`. The backend checks that the user exists and is active, and enforces the role on every route. **This is identification, not authentication**: anyone who can reach the API can claim any seeded identity. Production would need SSO / OAuth in front of the same role model.
+- **In-app administration makes the identity caveat sharper:** anyone who can reach the API can claim the Administrator ID and change users or settings. Every change is recorded with a reason, the API key is never editable or shown, evidence settings are not editable, and a running or paused case keeps its settings. Running `seed-db` after an in-app user change is refused as a conflict rather than overwriting it.
 - **Secrets:** the Groq key lives only in the gitignored `backend/.env`, as a `SecretStr`. It is excluded from logs, API responses and persisted configuration.
 - **Input:** uploads must be JSON of at most 64 KB with a strict schema (extra fields are rejected).
 - **Untrusted content:** document and question text is wrapped in delimited, untrusted blocks. The model's output schema restricts IDs to backend-allowed values. Routing never reads model or document text.
@@ -272,7 +277,8 @@ ARCHITECTURE.md     how the implementation works
 - **Narrow model role:** the model's choices are restricted to approved, evidence-backed suppliers and freight options, so with this data its decision space is small. The design deliberately trades model freedom for safety.
 - **Single provider:** Groq. The account limit of about 8,000 tokens a minute can delay or stop drafting. NEXUS then routes the case to manual review (`rate_limited`) rather than guessing.
 - **SQLite, single process:** one shared connection per process with explicit `BEGIN IMMEDIATE` transactions. Not designed for multi-instance deployment.
-- **No authentication;** no user or configuration management UI.
+- **No authentication.** User management is in the app, but identity is still identification only.
+- **Knowledge drafts are registered on disk** (PDF and manifest); there is no in-app upload or section and tag authoring.
 - **No predictive ML, optimisation or multi-agent orchestration.**
 - **Dashboard summaries cover recent cases only** (20 for dashboards, 40 for Activity History), because there is no aggregate endpoint.
 

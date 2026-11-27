@@ -150,6 +150,34 @@ export interface RunHistory {
   recovery_analyses?: RecoveryAnalysis[];
 }
 
+// ---- Administration and knowledge approval (docs/design/admin_and_expert.md) -------------------------------
+export interface AdminUser { user_id: string; display_name: string; role: Role; active: boolean }
+export interface SettingSpec { label: string; kind: "choice" | "int" | "number"; choices?: string[]; min?: number; max?: number }
+export interface AdminSettings {
+  values: Record<string, string | number>;
+  spec: Record<string, SettingSpec>;
+  version: number | null;
+  changed_by: string | null;
+  changed_at: string | null;
+  api_key_configured: boolean;
+}
+export interface SettingsVersion { version: number; values: Record<string, string | number>; changed_by: string; reason: string; created_at: string }
+export interface AdminEvent { event_seq: number; actor_id: string; action: string; target: string; before: Record<string, unknown> | null; after: Record<string, unknown>; reason: string; created_at: string }
+export interface KnowledgeDecision {
+  decision: "approve" | "reject" | "retire"; actor_id: string; actor_name?: string | null; reason: string; decided_at: string;
+  effective_date: string | null; index_build_id: string | null;
+}
+export interface KnowledgeDraft {
+  doc_id: string; version: number; title: string; doc_type: string;
+  status: "awaiting_approval" | "approved" | "rejected" | "retired";
+  planned_effective_date: string; review_due_date: string; expiry_date: string | null;
+  prepared_by: string | null; prepared_by_name: string | null;
+  replaces: { version: number; review_due_date: string } | null;
+  sections: Array<{ section_id: string; heading: string; tags: string[] }>;
+  decision: KnowledgeDecision | null;
+}
+export interface DraftPreview { doc_id: string; version: number; title: string; sections: Array<{ section_id: string; heading: string; page: number; text: string; tags: string[] }> }
+
 // ---- Notice Reader (docs/design/notice_reader.md) ------------------------------------------------------------
 export interface NoticeField {
   value: string | number | null;

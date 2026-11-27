@@ -155,6 +155,13 @@ sequenceDiagram
 6. Write a FAISS `IndexFlatIP` (`services/vector_index.py`) atomically, using the native format (no pickle) with a checksum.
 7. Activate the index build (`index_builds`). It records which document versions it contains.
 
+**Knowledge approval overlay** (`services/knowledge_governance.py`, `services/knowledge_approval.py`):
+- Draft versions live in a separate pack, `backend/knowledge_drafts/` (manifest, PDF, checksums). The approved pack's manifest is never edited.
+- The Domain Expert's decisions are stored per environment in `knowledge_approvals` (append-only). Ingestion and retrieval apply them over both manifests: an approved draft joins the index as an extra source and supersedes the earlier version; a retired version is withdrawn.
+- **Approve** (under a lock): the draft's PDF checksum is verified, the effective date is the later of the planned date and today, the index is rebuilt, and the decision is recorded only after the new build is active. If the rebuild fails, nothing is applied.
+- **Rules:** only the Domain Expert decides (route and trigger); whoever prepared a draft cannot approve it; one approve or reject per version; the only approved version of a document cannot be retired.
+- An approval changes the index's source versions, so the knowledge fingerprint changes and evidence reviews stopped for a stale source can *Search documents again*. Running cases keep the evidence they retrieved.
+
 **Retrieval** (`services/retrieval_service.py`):
 - **Query plan:** one query per permission the case needs (alternate sourcing, standard freight, expedited air freight, on-hand stock, allowlist, spend control), plus a coverage query for any document type not otherwise queried. These queries are **predefined per tag**, not generated from free text.
 - **Search:** the top 3 chunks by cosine score, restricted to the query's document type in the active index.
@@ -264,7 +271,7 @@ All checks **fail closed**: missing or inconsistent data fails them.
 
 ## 7. Persistence and audit (`backend/db/migrations/`)
 
-`app.db` holds 30 tables from four migrations, plus `schema_migrations` (maintained by the migration runner). The main groups:
+`app.db` holds 33 tables from five migrations, plus `schema_migrations` (maintained by the migration runner). The main groups:
 
 - **Reference:** `users`, `suppliers`, `inventory_items`, `logistics_options`.
 - **Knowledge:** `policy_sources`, `policy_sections`, `section_tags`, `index_builds`, `document_chunks`.
@@ -272,6 +279,7 @@ All checks **fail closed**: missing or inconsistent data fails them.
 - **Evidence:** `retrieved_evidence`, `evidence_assessments`.
 - **Generation and validation:** `generation_budgets`, `generation_attempts`, `response_scenarios`, `scenario_actions`, `constraint_results`, `evidence_checks`, `scenario_evidence`, `comparisons`.
 - **Decisions:** `manual_review_cases`, `review_consultations`, `recovery_analyses`, `manager_decisions`, `scenario_selections`, `reports`.
+- **Governance:** `knowledge_approvals`, `admin_events`, `runtime_settings` (append-only; triggers enforce the role rules, consecutive settings versions, and that users are never deleted and at least one active Administrator remains).
 
 ```mermaid
 erDiagram
@@ -330,6 +338,12 @@ erDiagram
 | `POST /notices/read` | Business User, Manager | Notice Reader: verified form values with source quotes from a supplier notice (text PDF, `.txt` or pasted text). Read-only |
 | `POST /runs/{id}/recovery-analysis` | Manager | Recovery Advisor analysis (201). 409 outside an open `insufficient_feasible_scenarios` review; 429 within 2 minutes of the last one |
 | `GET /runs/{id}/recovery-analyses` | all roles | Stored analyses, newest first (also in `GET /runs/{id}/history` as `recovery_analyses`) |
+| `GET /admin/users` · `POST /admin/users` · `PATCH /admin/users/{id}` | Administrator | List, add, change role or active state (reason required). Not on yourself; not the last active Administrator, nor the last active Manager while a case awaits a decision |
+| `GET /admin/settings` · `PUT /admin/settings` · `GET /admin/settings/history` | Administrator | Five approved settings with allowed values; a change is a new version (new runs only) |
+| `GET /admin/events` | Administrator, Compliance | Administration history (users, settings) |
+| `GET /knowledge/drafts` · `GET /knowledge/drafts/{doc}/{v}/preview` | Domain Expert, Administrator, Compliance | Drafts awaiting approval and their extracted sections |
+| `POST /knowledge/drafts/{doc}/{v}/approve` · `.../reject` · `POST /knowledge/sources/{doc}/{v}/retire` | Domain Expert | Decisions with reason; approve rebuilds the index |
+| `GET /knowledge/decisions` | all roles | Recorded knowledge decisions |
 | `GET /knowledge/sources` | all roles | Documents with validity for `as_of` |
 | `GET /knowledge/chunks/{chunk_id}` | all roles | A cited passage with validity |
 | `POST /knowledge/ask` | all roles | Grounded Q&A |
@@ -348,7 +362,7 @@ Role workspaces live in `features/overview`. The case workspace (`features/works
 - **Identity is not authentication.**
   - **What it is:** `X-User-Id` must name an active user (else 401). `require_roles` enforces the role on each route (else 403).
   - **What it isn't:** there are no credentials, tokens or sessions. Any client that can reach the API can claim any seeded identity.
-  - **Context:** acceptable for this local synthetic prototype (BRD decision A9). Not acceptable in production.
+  - **Context:** acceptable for this local synthetic prototype (BRD decision A9). Not acceptable in production. In-app user and settings management makes this sharper: anyone who can reach the API can act as the Administrator. Every change is recorded with a reason; secrets and evidence settings are not editable.
 - **Secrets:** `GROQ_API_KEY` is a `SecretStr` in `backend/.env` (gitignored). `public_dict()` excludes it; `/ready` reports only whether it is configured.
 - **Input validation:** a capped upload read, a strict signal schema, and Pydantic request models (`extra="forbid"`). Errors return typed codes without stack traces.
 - **Prompt injection:**

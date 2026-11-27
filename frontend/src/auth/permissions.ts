@@ -14,7 +14,11 @@ export type Capability =
   | "knowledge:read"
   | "knowledge:ask"
   | "activity:read"
-  | "system:read";
+  | "system:read"
+  | "knowledge:drafts"
+  | "knowledge:approve"
+  | "admin:manage"
+  | "admin:history";
 
 const ALL: Role[] = ["business_user", "supply_chain_manager", "domain_expert", "administrator", "compliance_reviewer"];
 
@@ -28,6 +32,10 @@ export const CAPABILITY_ROLES: Record<Capability, readonly Role[]> = {
   "knowledge:ask": ALL, //                                     POST /knowledge/ask
   "activity:read": ALL, //                                     GET /runs/{id}/history
   "system:read": ["administrator"], //                         GET /ready
+  "knowledge:drafts": ["domain_expert", "administrator", "compliance_reviewer"], // GET /knowledge/drafts
+  "knowledge:approve": ["domain_expert"], //                   POST /knowledge/drafts/{doc}/{v}/approve|reject, retire
+  "admin:manage": ["administrator"], //                        /admin/users, /admin/settings
+  "admin:history": ["administrator", "compliance_reviewer"], // GET /admin/events
 };
 
 export function can(role: Role | null | undefined, capability: Capability): boolean {

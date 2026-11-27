@@ -73,3 +73,4 @@
 @media (max-width: 1280px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .detailsBody { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .tiles { grid-template-columns: 1fr; } .detailsHint { display: none; } }
+.tabs { margin-bottom: var(--nx-space-4); }

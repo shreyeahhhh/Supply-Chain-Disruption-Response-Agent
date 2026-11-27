@@ -2,7 +2,7 @@
 
 | File | Contents |
 |---|---|
-| `NEXUS.postman_collection.json` | The API journey (Postman v2.1): 59 requests in 9 folders, with tests |
+| `NEXUS.postman_collection.json` | The API journey (Postman v2.1): 68 requests in 10 folders, with tests |
 | `NEXUS.postman_environment.json` | `baseUrl` and the synthetic user IDs |
 | `build_collection.py` | Regenerates both files: `python postman/build_collection.py` from `backend/` |
 
@@ -43,6 +43,7 @@ npx newman run NEXUS.postman_collection.json -e NEXUS.postman_environment.json -
 | 5 Manager decision | business user → 403; short rationale → 422; no scenario → 422; unknown scenario → 409; approve → completed; approve again → 409; final report 200; resubmitting the completed reference → 409 |
 | 6 Rejection, consultation, manual review | second case → reject → manual review; consultation by business user → 403; with a non-expert → 422; with the Domain Expert → 201; recovery analysis on a rejected case → 409; disallowed `retry_retrieval` → 409; report during review → 404; close → closed; close again → 409; **legitimate retry of the same reference after close → 201**; both runs listed |
 | 7 Document Q&A | evidenced question → `Evidenced` with citations; warranty question → `Not Evidenced` or `Insufficient Evidence`; too-short question → 422 |
+| 10 Administration and knowledge approval | users (admin 200, manager 403), add a user with a fresh ID → 201, deactivate yourself → 403, settings (five approved, key state only), evidence setting → 422, history shows the new user, drafts listed for the Domain Expert, approve as admin → 403. Approving a draft rebuilds the index, so it is covered by the automated tests rather than this re-runnable collection |
 | 9 Notice Reader | read the Aurora notice (pasted) → supplier, item, 0 units, 1 Dec 2026, every value's quote found in the text, no buyer decisions, quantity from the inventory record; compliance → 403; empty → 422 |
 | 8 Recovery Advisor | over-budget case ($30,000 limit) → further review; business user → 403; **analyse → 201** (two plans need $41,500, cheapest $38,000; unapproved supplier never permitted; citations present); again at once → 429; list and history show it; run unchanged; close; analysis after close → 409. If a live rate limit, timeout or invalid draft gives the case another review reason, the folder checks the designed refusal instead (analysis → 409, nothing stored) and the test names show the reason |
 

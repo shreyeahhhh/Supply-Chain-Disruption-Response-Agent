@@ -57,7 +57,7 @@ export function configureClient(options: { identity: IdentityGetter; onUnauthent
 }
 
 export interface RequestOptions {
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "PUT" | "PATCH";
   json?: unknown;
   form?: FormData;
   query?: Record<string, string | number | boolean | null | undefined>;

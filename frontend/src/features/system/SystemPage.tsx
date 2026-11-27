@@ -1,8 +1,9 @@
 /**
- * System Health (administrators only): a concise readiness overview from GET /ready, with the engineering detail
- * (component internals and non-secret configuration) in a collapsible "Technical details" section. The backend
- * never returns the API key; this page shows only what /ready reports.
+ * System Health (administrators only). Tabs: Health (readiness from GET /ready, engineering detail collapsed),
+ * Users, Settings and History (administration in the app; docs/design/admin_and_expert.md). The backend never
+ * returns the API key.
  */
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   BrainCircuit, CheckCircle2, ChevronRight, CircleAlert, CircleDashed, Database, History, KeyRound, Network,
@@ -11,7 +12,8 @@ import {
 import { systemApi } from "@/api/endpoints";
 import type { ReadyComponent } from "@/api/types";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Badge, Button, ErrorState, KeyValue, Panel, Skeleton, type Tone } from "@/components/ui";
+import { Badge, Button, ErrorState, KeyValue, Panel, Skeleton, Tabs, type TabDef, type Tone } from "@/components/ui";
+import { AdminHistoryPanel, SettingsPanel, UsersPanel } from "./AdminPanels";
 import { cx } from "@/lib/cx";
 import { formatDateTime, humanize } from "@/lib/format";
 import s from "./system.module.css";
@@ -55,7 +57,11 @@ function display(v: unknown): string {
   return typeof v === "object" && v !== null ? JSON.stringify(v) : String(v);
 }
 
+const TABS: TabDef[] = [{ key: "health", label: "Health" }, { key: "users", label: "Users" }, { key: "settings", label: "Settings" },
+  { key: "history", label: "History" }];
+
 export function SystemPage() {
+  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get("tab") ?? "health");
   const ready = useQuery({ queryKey: ["ready"], queryFn: ({ signal }) => systemApi.ready(signal) });
   const data = ready.data;
   const used = new Set<string>();
@@ -68,9 +74,14 @@ export function SystemPage() {
   return (
     <>
       <PageHeader eyebrow="Governance" title="System Health"
-                  info="Whether each service NEXUS needs is ready: database, workflow checkpoints, language model key, embedding model and document index. Configuration is shown without secrets."
-                  actions={<Button size="sm" icon={<RefreshCw size={14} />} onClick={() => void ready.refetch()}
-                                   loading={ready.isFetching}>Refresh</Button>} />
+                  info="Health: whether each service NEXUS needs is ready. Users and Settings: administration with a recorded reason for every change. History: who changed what, and why. Secrets are never shown."
+                  actions={tab === "health" ? <Button size="sm" icon={<RefreshCw size={14} />} onClick={() => void ready.refetch()}
+                                   loading={ready.isFetching}>Refresh</Button> : undefined} />
+      <div className={s.tabs}><Tabs tabs={TABS} active={tab} onChange={setTab} label="System sections" /></div>
+      {tab === "users" && <UsersPanel />}
+      {tab === "settings" && <SettingsPanel />}
+      {tab === "history" && <AdminHistoryPanel />}
+      {tab === "health" && <>
 
       {ready.isError && <Panel><ErrorState error={ready.error} title="Readiness could not be loaded" onRetry={() => void ready.refetch()} /></Panel>}
       {ready.isLoading && <div className={s.tiles}>{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} height={112} />)}</div>}
@@ -134,6 +145,7 @@ export function SystemPage() {
           </details>
         </>
       )}
+      </>}
     </>
   );
 }

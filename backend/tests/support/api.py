@@ -56,7 +56,8 @@ class Api:
 
     def ingest(self) -> None:
         IngestionService(self.repos, self.embedder, self.app.state.settings,
-                         [KnowledgeSource(self.pack_manifest)]).build()
+                         [KnowledgeSource(self.pack_manifest)],
+                         drafts_dir=self.app.state.settings.knowledge_drafts_dir).build()
 
     def close(self) -> None:
         self.client.__exit__(None, None, None)

@@ -1,0 +1,91 @@
+{
+  "pack_id": "SCDRA-KP-DRAFTS-2026.1",
+  "synthetic": true,
+  "test_only": false,
+  "notice": "Synthetic draft document versions awaiting Domain Expert approval. Not evidence until approved in an environment.",
+  "layout": "one PDF page per section; page number = section position (1-based)",
+  "documents": [
+    {
+      "doc_id": "SOP-DISR-001",
+      "version": 2,
+      "title": "Supply Disruption Response Procedure (synthetic)",
+      "doc_type": "sop",
+      "approval_status": "draft",
+      "approved_by": null,
+      "approval_date": null,
+      "effective_date": "2026-11-01",
+      "review_due_date": "2027-12-31",
+      "expiry_date": null,
+      "supplier_scope": "all",
+      "source_file": "source/SOP-DISR-001_v2.md",
+      "pdf_file": "SOP-DISR-001_v2.pdf",
+      "sections": [
+        {
+          "section_id": "s1",
+          "heading": "1. Purpose and applicability",
+          "tags": []
+        },
+        {
+          "section_id": "s2",
+          "heading": "2. Decision control and manual review",
+          "tags": []
+        },
+        {
+          "section_id": "s3",
+          "heading": "3. Allocation of on-hand inventory",
+          "tags": [
+            {
+              "tag": "use_on_hand_inventory",
+              "scope_supplier_ids": null,
+              "scope_modes": null,
+              "applicable_severities": null
+            }
+          ]
+        },
+        {
+          "section_id": "s4",
+          "heading": "4. Standard freight",
+          "tags": [
+            {
+              "tag": "standard_freight",
+              "scope_supplier_ids": null,
+              "scope_modes": [
+                "road",
+                "sea"
+              ],
+              "applicable_severities": null
+            }
+          ]
+        },
+        {
+          "section_id": "s5",
+          "heading": "5. Expedited air freight",
+          "tags": [
+            {
+              "tag": "expedited_air_freight",
+              "scope_supplier_ids": null,
+              "scope_modes": [
+                "air"
+              ],
+              "applicable_severities": [
+                "high",
+                "critical"
+              ]
+            }
+          ]
+        },
+        {
+          "section_id": "s6",
+          "heading": "6. Delivery dates and freight cost accounting",
+          "tags": []
+        },
+        {
+          "section_id": "s7",
+          "heading": "7. Term and review",
+          "tags": []
+        }
+      ],
+      "prepared_by": "U-ADM-01"
+    }
+  ]
+}

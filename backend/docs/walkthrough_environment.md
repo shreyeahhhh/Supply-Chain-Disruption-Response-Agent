@@ -13,13 +13,15 @@ The walkthrough environment is a **separate, resettable dataset** for presenting
 
 Both instances use the same application code, master data, approved knowledge pack (`backend/knowledge_pack/`), validation rules and Groq configuration. The Groq key stays in the gitignored `backend/.env` and is never printed.
 
+Knowledge approvals are stored per environment (`knowledge_approvals` in each `app.db`), so approving the draft SOP-DISR-001 v2 in one environment does not affect the other. **Do not approve it in the walkthrough before presenting:** the knowledge fingerprint would change and WALK-102 would offer *Search documents again* instead of *Draft new plans*. A reset clears any approval made there.
+
 ## What reset touches
 
 | Item | Reset by `walkthrough_data.py reset`? |
 |---|---|
 | `backend/storage_walkthrough/app.db`, `checkpoints.db` (with `-wal`/`-shm`), `index/` | **Yes** (walkthrough runtime files only) |
 | `backend/storage/` (official dataset) | **No**: the script refuses to run unless the storage directory is named `storage_walkthrough` |
-| `backend/knowledge_pack/` (approved PDFs, manifest) | No |
+| `backend/knowledge_pack/` (approved PDFs, manifest), `backend/knowledge_drafts/` | No |
 | `backend/data/` (master data CSVs, `cases/`, `walkthrough/` signals) | No |
 | `backend/tests/fixtures/`, application source | No |
 

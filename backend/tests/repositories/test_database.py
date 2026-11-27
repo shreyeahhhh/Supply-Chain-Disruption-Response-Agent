@@ -25,7 +25,7 @@ def add_user(conn, user_id, role="business_user"):
 
 def test_open_applies_migrations(db):
     with db.read() as conn:
-        assert current_version(conn) == 4
+        assert current_version(conn) == 5
 
 
 def test_commit_persists(db):

@@ -84,7 +84,13 @@ def test_route_inventory_has_no_bypass_endpoints(api):
         # recovery_analyses (no run, decision, selection or scenario change)
         "/runs/{run_id}/recovery-analysis": {"post"}, "/runs/{run_id}/recovery-analyses": {"get"},
         # Notice Reader (docs/design/notice_reader.md): read-only, submitters only, creates nothing
-        "/notices/read": {"post"}}
+        "/notices/read": {"post"},
+        # Administration and knowledge approval (docs/design/admin_and_expert.md): role-checked, reasons recorded
+        "/admin/users": {"get", "post"}, "/admin/users/{user_id}": {"patch"}, "/admin/settings": {"get", "put"},
+        "/admin/settings/history": {"get"}, "/admin/events": {"get"}, "/knowledge/drafts": {"get"},
+        "/knowledge/drafts/{doc_id}/{version}/preview": {"get"}, "/knowledge/drafts/{doc_id}/{version}/approve": {"post"},
+        "/knowledge/drafts/{doc_id}/{version}/reject": {"post"}, "/knowledge/sources/{doc_id}/{version}/retire": {"post"},
+        "/knowledge/decisions": {"get"}}
 
 
 def test_validation_errors_do_not_echo_input_and_have_locations(api):

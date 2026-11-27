@@ -12,7 +12,14 @@ import type {
   RunDetail,
   RunHistory,
   RunReport,
+  AdminEvent,
+  AdminSettings,
+  AdminUser,
+  DraftPreview,
+  KnowledgeDecision,
+  KnowledgeDraft,
   NoticeReading,
+  SettingsVersion,
   RecoveryAnalysis,
   RunSummary,
   WorkflowStatus,
@@ -65,6 +72,33 @@ export const knowledgeApi = {
   /** A6: the cited passage with document, version, section, page, tags and validity on ``as_of``. */
   chunk: (chunkId: string, asOf?: string, signal?: AbortSignal) =>
     request<ChunkDetail>(`/knowledge/chunks/${encodeURIComponent(chunkId)}`, { query: { as_of: asOf }, signal }),
+};
+
+/** Administration (Administrator): users and approved settings; every change needs a reason. */
+export const adminApi = {
+  users: (signal?: AbortSignal) => request<AdminUser[]>("/admin/users", { signal }),
+  createUser: (body: { user_id: string; display_name: string; role: string; reason: string }) =>
+    request<AdminUser>("/admin/users", { json: body }),
+  updateUser: (userId: string, body: { role?: string; active?: boolean; display_name?: string; reason: string }) =>
+    request<AdminUser>(`/admin/users/${encodeURIComponent(userId)}`, { method: "PATCH", json: body }),
+  settings: (signal?: AbortSignal) => request<AdminSettings>("/admin/settings", { signal }),
+  changeSettings: (body: { values: Record<string, string | number>; reason: string }) =>
+    request<AdminSettings>("/admin/settings", { method: "PUT", json: body }),
+  settingsHistory: (signal?: AbortSignal) => request<SettingsVersion[]>("/admin/settings/history", { signal }),
+  events: (signal?: AbortSignal) => request<AdminEvent[]>("/admin/events", { signal }),
+};
+
+/** Knowledge approval (Domain Expert decides; Administrator and Compliance can view). */
+export const approvalsApi = {
+  drafts: (signal?: AbortSignal) => request<KnowledgeDraft[]>("/knowledge/drafts", { signal }),
+  preview: (docId: string, version: number, signal?: AbortSignal) =>
+    request<DraftPreview>(`/knowledge/drafts/${encodeURIComponent(docId)}/${version}/preview`, { signal }),
+  approve: (docId: string, version: number, reason: string) =>
+    request<KnowledgeDecision>(`/knowledge/drafts/${encodeURIComponent(docId)}/${version}/approve`, { json: { reason } }),
+  reject: (docId: string, version: number, reason: string) =>
+    request<KnowledgeDecision>(`/knowledge/drafts/${encodeURIComponent(docId)}/${version}/reject`, { json: { reason } }),
+  retire: (docId: string, version: number, reason: string) =>
+    request<KnowledgeDecision>(`/knowledge/sources/${encodeURIComponent(docId)}/${version}/retire`, { json: { reason } }),
 };
 
 /** Notice Reader: read a supplier's notice (PDF/.txt file or pasted text). Read-only; creates nothing. */

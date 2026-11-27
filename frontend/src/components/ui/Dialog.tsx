@@ -49,7 +49,7 @@ export function Dialog({ open, title, onClose, children, footer }: {
 
 /** Confirmation for consequential actions. The action itself is performed (and validated) by the backend. */
 export function ConfirmDialog({ open, title, children, confirmLabel, confirmVariant = "primary", busy = false,
-  onConfirm, onCancel, busyLabel }: {
+  onConfirm, onCancel, busyLabel, confirmDisabled = false }: {
   open: boolean;
   title: string;
   children: ReactNode;
@@ -59,6 +59,8 @@ export function ConfirmDialog({ open, title, children, confirmLabel, confirmVari
   onConfirm: () => void;
   onCancel: () => void;
   busyLabel?: string;
+  /** Keep the confirm button disabled until the dialog's input is valid (e.g. a required reason). */
+  confirmDisabled?: boolean;
 }) {
   // Guard against a double click sending the action twice before ``busy`` re-renders: one confirm per opening.
   const sent = useRef(false);
@@ -69,7 +71,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, confirmVari
     <Dialog open={open} title={title} onClose={busy ? () => undefined : onCancel} footer={
       <>
         <Button variant="secondary" onClick={onCancel} disabled={busy}>Cancel</Button>
-        <Button variant={confirmVariant} onClick={confirm} loading={busy} loadingText={busyLabel}>{confirmLabel}</Button>
+        <Button variant={confirmVariant} onClick={confirm} loading={busy} loadingText={busyLabel} disabled={confirmDisabled}>{confirmLabel}</Button>
       </>
     }>
       {children}

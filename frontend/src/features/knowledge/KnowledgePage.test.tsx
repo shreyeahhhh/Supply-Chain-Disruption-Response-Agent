@@ -49,7 +49,7 @@ describe("Knowledge & Documents library", () => {
   it("is read-only: no upload, approve or delete controls", async () => {
     renderAs("U-ADM-01");
     await screen.findByRole("region", { name: "Contracts" }, { timeout: 5000 });
-    expect(screen.getByText("Read-only library")).toHaveAttribute("title", expect.stringMatching(/approved and indexed through the governed ingestion process/));
+    expect(screen.getByText("Read-only library")).toHaveAttribute("title", expect.stringMatching(/indexed through the governed ingestion process/));
     expect(screen.queryByRole("button", { name: /upload|approve|delete|retire/i })).not.toBeInTheDocument();
   });
 

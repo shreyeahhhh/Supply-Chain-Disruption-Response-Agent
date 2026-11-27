@@ -1,14 +1,21 @@
 /**
  * Knowledge & Documents: the company's document library of approved contracts, procedures and supplier policies.
- * Read-only: GET /knowledge/sources gives every registered document version with its approval, dates, validity
- * (computed by the backend for the chosen date) and whether it is in the active document index. Documents are
- * registered, approved and indexed by the governed ingestion pipeline; this page never changes them.
+ * GET /knowledge/sources gives every registered document version with its approval, dates, validity (computed by
+ * the backend for the chosen date) and whether it is in the active document index. The Domain Expert approves or
+ * rejects draft versions and retires approved ones here (DraftsPanel; the backend rebuilds the index); everyone
+ * else reads.
  */
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { CalendarClock, FileSearch, FileText, Library, Lock, RotateCcw, Search } from "lucide-react";
-import { identityApi, knowledgeApi } from "@/api/endpoints";
+import { ApiError } from "@/api/client";
+import { approvalsApi, identityApi, knowledgeApi } from "@/api/endpoints";
+import { useIdentity } from "@/auth/IdentityProvider";
+import { can } from "@/auth/permissions";
+import { Button } from "@/components/ui";
+import { ReasonDialog } from "@/components/ui/ReasonDialog";
+import { DraftsPanel } from "./DraftsPanel";
 import type { KnowledgeSource } from "@/api/types";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Badge, Disclosure, Drawer, EmptyState, ErrorState, Skeleton, TechnicalDetails } from "@/components/ui";
@@ -55,6 +62,9 @@ function relative(from: string, to: string): string {
 const plain = (n: string) => n.replace(/\s*\(synthetic\)/i, "");
 
 export function KnowledgePage() {
+  const { user } = useIdentity();
+  const canDecide = !!user && can(user.role, "knowledge:approve");
+  const seesDrafts = !!user && can(user.role, "knowledge:drafts");
   const [asOf, setAsOf] = useState("");
   const [search, setSearch] = useState("");
   const [type, setType] = useState("all");
@@ -78,7 +88,9 @@ export function KnowledgePage() {
     <div className={s.page}>
       <PageHeader eyebrow="Knowledge" title="Knowledge & Documents"
                   info="The approved documents NEXUS may rely on: contracts, procedures and supplier policies, with their version and whether they are valid evidence today. The library is read-only here."
-                  actions={<span className={s.readOnly} title="Documents are approved and indexed through the governed ingestion process."><Lock size={13} aria-hidden="true" /> Read-only library</span>} />
+                  actions={canDecide ? undefined : <span className={s.readOnly} title="Documents are approved by a Domain Expert and indexed through the governed ingestion process."><Lock size={13} aria-hidden="true" /> Read-only library</span>} />
+
+      {seesDrafts && <DraftsPanel canDecide={canDecide} userId={user?.user_id ?? null} />}
 
       <section className={s.libraryBar} aria-label="Library status">
         {q.isLoading ? <Skeleton width="50%" height={20} /> : q.isError ? null : (
@@ -152,7 +164,7 @@ export function KnowledgePage() {
 
           {!narrow && (
             <aside className={s.detailPane} aria-label="Document details">
-              {selected ? <DocumentDetail doc={selected} evaluatedOn={evaluatedOn} names={names} /> : q.isLoading ? <Skeleton height={300} /> : <EmptyState title="Select a document" />}
+              {selected ? <DocumentDetail doc={selected} evaluatedOn={evaluatedOn} names={names} canRetire={canDecide} /> : q.isLoading ? <Skeleton height={300} /> : <EmptyState title="Select a document" />}
             </aside>
           )}
         </div>
@@ -160,7 +172,7 @@ export function KnowledgePage() {
 
       {narrow && selected && (
         <Drawer open={drawerOpen} title={plain(selected.name)} subtitle={<>{selected.doc_id} · version {selected.current.version}</>} onClose={() => setDrawerOpen(false)}>
-          <DocumentDetail doc={selected} evaluatedOn={evaluatedOn} names={names} inDrawer />
+          <DocumentDetail doc={selected} evaluatedOn={evaluatedOn} names={names} canRetire={canDecide} inDrawer />
         </Drawer>
       )}
 
@@ -187,8 +199,15 @@ export function KnowledgePage() {
   );
 }
 
-function DocumentDetail({ doc, evaluatedOn, names, inDrawer }: { doc: DocumentEntry; evaluatedOn: string; names: Map<string, string>; inDrawer?: boolean }) {
+function DocumentDetail({ doc, evaluatedOn, names, inDrawer, canRetire }: { doc: DocumentEntry; evaluatedOn: string; names: Map<string, string>; inDrawer?: boolean; canRetire?: boolean }) {
   const c = doc.current;
+  const client = useQueryClient();
+  const [retiring, setRetiring] = useState<number | null>(null);
+  const retire = useMutation({
+    mutationFn: ({ version, reason }: { version: number; reason: string }) => approvalsApi.retire(doc.doc_id, version, reason),
+    onSuccess: () => { setRetiring(null); void client.invalidateQueries({ queryKey: ["knowledge"] }); },
+  });
+  const approvedCount = doc.versions.filter((x) => x.approval_status === "approved").length;
   const v = VALIDITY_META[c.validity];
   const shelf = SHELVES.find((x) => x.type === doc.doc_type);
   const reviewIn = evaluatedOn ? daysFrom(evaluatedOn, c.review_due_date) : null;
@@ -222,11 +241,21 @@ function DocumentDetail({ doc, evaluatedOn, names, inDrawer }: { doc: DocumentEn
               <span className={s.versionNo}>v{ver.version}</span>
               <span className={s.versionMain}>{ver.version === c.version ? "Current version" : "Earlier version"} · {humanize(ver.approval_status)} · in effect from {formatDate(ver.effective_date)}</span>
               <Badge tone={VALIDITY_META[ver.validity]?.tone ?? "neutral"}>{VALIDITY_META[ver.validity]?.label ?? humanize(ver.validity)}</Badge>
+              {canRetire && ver.approval_status === "approved" && approvedCount > 1 && (
+                <Button size="sm" variant="ghost" onClick={() => setRetiring(ver.version)}>Retire</Button>
+              )}
             </li>
           ))}
         </ul>
         {doc.versions.length === 1 && <p className={s.subtle}>Only one version is registered.</p>}
       </div>
+      <ReasonDialog open={retiring !== null} title={`Retire ${doc.doc_id} v${retiring ?? ""}?`} confirmLabel="Retire and rebuild index"
+                    confirmVariant="danger" busy={retire.isPending}
+                    error={retire.error instanceof ApiError ? retire.error.message : null}
+                    onCancel={() => { setRetiring(null); retire.reset(); }}
+                    onConfirm={(reason) => retiring !== null && retire.mutate({ version: retiring, reason })}>
+        <p className={s.subtle}>It stops being evidence for new cases. Cases already running keep the evidence they used.</p>
+      </ReasonDialog>
       <div className={s.detailActions}>
         <Link to={`/ask?q=${encodeURIComponent(`What does the ${plain(doc.name)} say about `)}`} className={s.askLink}>
           <FileSearch size={15} aria-hidden="true" /> Ask a question about this document</Link>

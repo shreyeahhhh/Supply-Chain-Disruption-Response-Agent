@@ -42,6 +42,8 @@ class Settings(BaseModel):
     app_db_filename: str = "app.db"
     checkpoint_db_filename: str = "checkpoints.db"
     index_dirname: str = "index"
+    # Draft knowledge versions awaiting Domain Expert approval (decisions are stored per environment).
+    knowledge_drafts_dir: Path = Field(default=BACKEND_ROOT / "knowledge_drafts")
 
     # --- API ---------------------------------------------------------------
     cors_origins: tuple[str, ...] = DEFAULT_CORS_ORIGINS
@@ -52,6 +54,8 @@ class Settings(BaseModel):
     # --- LLM (Groq only) ---------------------------------------------------
     groq_api_key: SecretStr | None = None
     groq_model: str = "openai/gpt-oss-120b"
+    # Models an Administrator may select in the app (comma-separated in .env); the configured model is always included.
+    groq_approved_models: tuple[str, ...] = ("openai/gpt-oss-120b",)
     groq_reasoning_effort: Literal["low", "medium", "high"] = "low"
     groq_timeout_s: float = Field(default=30.0, gt=0, le=120)
     groq_llm_time_budget_s: float = Field(default=45.0, gt=0, le=300)
@@ -87,6 +91,19 @@ class Settings(BaseModel):
         if not value.strip():
             raise ValueError("GROQ_MODEL must not be blank")
         return value.strip()
+
+    @field_validator("groq_approved_models", mode="before")
+    @classmethod
+    def _split_models(cls, value):
+        if isinstance(value, str):
+            value = value.split(",")
+        return tuple(dict.fromkeys(m.strip() for m in value if m and m.strip()))
+
+    @model_validator(mode="after")
+    def _configured_model_is_approved(self):
+        if self.groq_model not in self.groq_approved_models:
+            object.__setattr__(self, "groq_approved_models", (self.groq_model, *self.groq_approved_models))
+        return self
 
     @model_validator(mode="after")
     def _overlap_smaller_than_chunk(self):
@@ -143,6 +160,8 @@ _ENV_MAP = {
     "DEMO_IDENTITY_DIRECTORY": "demo_identity_directory",
     "GROQ_API_KEY": "groq_api_key",
     "GROQ_MODEL": "groq_model",
+    "GROQ_APPROVED_MODELS": "groq_approved_models",
+    "KNOWLEDGE_DRAFTS_DIR": "knowledge_drafts_dir",
     "GROQ_REASONING_EFFORT": "groq_reasoning_effort",
     "GROQ_TIMEOUT_S": "groq_timeout_s",
     "GROQ_LLM_TIME_BUDGET_S": "groq_llm_time_budget_s",
