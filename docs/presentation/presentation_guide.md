@@ -341,7 +341,7 @@ Permissions are enforced **by the backend on every request**. The UI only hides 
 
 ## Part 13 · Every feature in the interface
 
-**Entry page:** a hero with the value line; the response-flow diagram (Signal → Context → Evidence → Scenarios → Validation → Decision, with the four checks and the human decision); "How a case moves" in seven steps; the role picker with "Continue as {name}"; the identification-only notice; the environment label.
+**Entry page:** one screen over a container-port photograph (CHUTTERSNAP, Unsplash License): the value line *Disruption in. Approved response out.*; an animated example agent run (disruption received → supplier context → evidence → plans → rules checked → awaiting manager), labelled as an example on synthetic data; four facts (8 agent steps, 4 rule checks per plan, every claim checked against approved documents, no plan approved without a manager); the stack; and the account panel with "Continue as {name}", the identification-only notice and the environment label.
 
 **Shell:**
 - Navigation filtered by role.

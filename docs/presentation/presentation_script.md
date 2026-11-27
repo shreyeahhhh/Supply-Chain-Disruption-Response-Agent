@@ -23,13 +23,13 @@ Before you start: run through the [checklist](demo_checklist.md). Keep the [reco
 
 - **Screen:** http://localhost:5175 (entry page, top).
 - **Say:** "NEXUS handles supply-chain disruptions. A disruption comes in. NEXUS gathers the supplier context, finds the approved company documents that apply, drafts response plans, and checks every plan against company rules. A manager then makes the decision. Everything you'll see runs live on synthetic data."
-- **Do:** Point along the diagram: Signal → Context → Evidence → Scenarios → Validation → Decision. Point at the four checks panel.
-- **Judges see:** The product's purpose and its real workflow on one screen.
+- **Do:** Let the example agent run play through once (about 7 s): disruption received → context → evidence → plans → rules checked → awaiting manager. Point at the four facts: "Four rule checks on every plan, every claim checked against an approved document, and no plan is ever approved without a manager."
+- **Judges see:** The product's purpose, its real workflow and its guarantees on one screen.
 - **Capability:** The six workflow stages, deterministic validation and human approval (BRD workflow).
 
 ### 2 · A Business User reports the disruption (1:00–3:15)
 
-- **Screen:** Scroll to *Choose an account* → **Business User** → *Continue as Business User*. On the overview, click **Report a disruption**.
+- **Screen:** In the account panel on the right → **Business User** → *Continue as Business User*. On the overview, click **Report a disruption**.
 - **Say:** "Our business user has just received this letter from Aurora: a fire, force majeure, no V200 valves until further notice. Instead of retyping it, they drop it into NEXUS."
 - **Do (Notice Reader, ≈ 40 s):**
   1. On the card *Start from a supplier notice*, click **Choose file** and pick `backend/data/notices/aurora_force_majeure.pdf` (keep the folder open beforehand). It reads in about 3 seconds.
