@@ -1,5 +1,7 @@
 # Backend HTTP API (T10)
 
+> **Scope:** this is the API as delivered in T10. Endpoints added since then are listed with their roles in [ARCHITECTURE.md §8](../../ARCHITECTURE.md#8-api-and-frontend-interaction): `/me`, `/identities`, `/reference`, `/knowledge/chunks/{chunk_id}` (see [frontend_api_additions.md](frontend_api_additions.md)), `/notices/read`, `/runs/{id}/recovery-analysis(es)`, `/admin/*`, `/knowledge/drafts/*`, `/knowledge/sources/{doc}/{v}/retire` and `/knowledge/decisions`. The interactive schema below always reflects the running code.
+
 Base URL (local): `http://localhost:8000`. Interactive schema: `/docs` (Swagger UI) and `/openapi.json`.
 
 Start the backend from `backend/`:

@@ -41,6 +41,12 @@ Keep this open during the presentation. Never present a screenshot as a live res
 2. If the live case later lands in *further review* with reason *rate limited*, use it: "This shows what happens when a service fails: NEXUS stops safely and hands the case to a person."
 3. Leave the live case alone. It doesn't affect the prepared cases.
 
+## If the document approval is slow or fails
+
+- The rebuild takes about 20 s and uses no model call. If it takes longer, keep talking through the four-eyes rule; the dialog stays open until it finishes.
+- If it fails, NEXUS shows why and **applies nothing**: v1 stays current and the draft stays awaiting approval. Say: "The approval only counts once the new index is active, so a failed rebuild changes nothing." Move on to the close.
+- If SOP-DISR-001 v2 is already approved (a rehearsal wasn't followed by a reset), show the detail drawer instead: v2 current, v1 superseded, and the recorded approval.
+
 ## Restarting services
 
 Run each in its own PowerShell terminal.

@@ -29,6 +29,8 @@ Every row is a real record in the walkthrough environment, created through the a
 | Insufficient-evidence handling | Ask Documents: warranty question | n/a (live) | `POST /knowledge/ask` (status *Not Evidenced* / *Insufficient Evidence*) |
 | Role permissions | Role switcher; non-manager decision attempts refused (403) | All | Backend role checks |
 | Platform readiness, document index | Administrator overview; System Health | n/a | `GET /ready`, `GET /knowledge/sources` |
+| Knowledge approval (Domain Expert, four eyes, re-index) | Knowledge & Documents → Awaiting approval | SOP-DISR-001 v2 (approve last) | `POST /knowledge/drafts/{doc}/{v}/approve` |
+| User and settings administration | System Health → Users / Settings / History | n/a | `/admin/users`, `/admin/settings`, `/admin/events` |
 
 ## States that the workflow cannot produce on demand
 

@@ -1,7 +1,0 @@
-.cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.strong { font-weight: var(--nx-fw-semibold); }
-.sub { font-size: var(--nx-fs-xs); color: var(--nx-text-muted); }
-.muted { color: var(--nx-text-secondary); font-size: var(--nx-fs-sm); }
-.count { margin-left: auto; font-size: var(--nx-fs-xs); color: var(--nx-text-secondary); }
-.loading { display: flex; flex-direction: column; gap: var(--nx-space-2); padding: var(--nx-space-4) var(--nx-space-5); }
-

@@ -11,6 +11,7 @@
 | WALK-103 | Further review closed by the manager | A recorded further-review decision |
 | WALK-104 | Awaiting manager approval | Live approval (backup if the live submission is slow) |
 | *Live case* | Submitted during the talk | Submission, live progress, evidence, plans |
+| SOP-DISR-001 v2 | Draft awaiting the Domain Expert (**approve it only in section 10**) | Knowledge governance |
 
 Before you start: run through the [checklist](demo_checklist.md). Keep the [recovery plan](recovery_plan.md) open in a second window. For background and answers to judges' questions, see the [presentation guide](presentation_guide.md).
 
@@ -118,15 +119,18 @@ Before you start: run through the [checklist](demo_checklist.md). Keep the [reco
 - **Judges see:** The approval you just made at the top, with its reason; a complete event history.
 - **Capability:** Audit trail from recorded history; read-only role; decision traceability.
 
-### 10 · Ask the documents, plus the expert and admin views (13:00–14:30)
+### 10 · Ask the documents, then govern them (13:00–14:30)
 
 - **Screen:** **Ask Documents** (any role).
 - **Do and say:**
   1. Click the suggested question *"When is expedited air freight allowed during a supply disruption?"* (it is sent immediately). "The answer is built only from approved passages, and every statement is cited." Open one source.
   2. Click the suggestion under *Outside the documents*: *"What is the warranty period for the V200 control valve?"* (it is sent immediately). "The documents don't cover warranties, so NEXUS says so. It doesn't make up an answer."
-  3. *(If time)* Switch to **Domain Expert**: the consultation recorded on WALK-102, document validity and review dates. Then **Administrator**: service readiness and the document index.
-- **Capability:** Grounded Q&A with citations; the insufficient-evidence status; role-specific workspaces.
+  3. **Who decides what the documents say (≈ 45 s).** Account menu → **Domain Expert** → **Knowledge & Documents**. "Those answers come only from approved documents. So who approves them? The Domain Expert, here in the app." The *Awaiting approval* panel shows the renewed procedure, SOP-DISR-001 v2: *Replaces v1*, review date extended. Click **Approve**, type the reason *Renewal reviewed: same sections as v1, review date extended.* and confirm **Approve and rebuild index** (about 20 s, no model call). While it runs: "Approving rebuilds the search index. If the rebuild failed, nothing would change. And whoever prepared a draft can't approve it: four eyes." When it finishes, open **SOP-DISR-001**: v2 is the current version, v1 is superseded.
+  4. *(If time)* Switch to **Administrator** → **System Health** → **Users**: "Users are never deleted, only deactivated, so their decisions keep their name. You can't remove yourself or the last administrator." → **Settings**: "Five approved model and workflow settings. A change is a new version, with a reason, and only new cases use it. The API key is never shown, only whether it's configured."
+- **Judges see:** The approval with its reason, the new index build, v1 superseded; the users table and settings with the key state only.
+- **Capability:** Grounded Q&A with citations; the insufficient-evidence status; knowledge governance (expert approval, four eyes, re-index); administration with recorded reasons.
+- **Why last:** approving changes the document set, so WALK-102 would then offer *Search documents again*. After section 8 that no longer matters. Reset the walkthrough before the next rehearsal.
 
 ### Close (14:30–15:00)
 
-- **Say:** "One disruption, from report to an approved, evidence-backed decision. The model drafts options, deterministic rules decide what's eligible, a person decides, and everything is on record. And when nothing fits, NEXUS tells the manager exactly what would have to change, and what policy says about it."
+- **Say:** "One disruption, from report to an approved, evidence-backed decision. The model drafts options, deterministic rules decide what's eligible, a person decides, and everything is on record. When nothing fits, NEXUS tells the manager exactly what would have to change, and what policy says about it. And the documents behind it all are approved by the expert who owns them."

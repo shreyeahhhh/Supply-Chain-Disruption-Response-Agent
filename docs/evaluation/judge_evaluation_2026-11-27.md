@@ -1,115 +1,94 @@
-# NEXUS: judge evaluation (27 Nov 2026, updated after the Notice Reader)
+# NEXUS: judge evaluation (27 Nov 2026, updated after administration and knowledge approval)
 
-**Basis:** BRD v1.3 (`Supply_Chain_Disruption_Response_Agent_BRD5.pdf`). Its §12 weights are the only official criteria available; the scores are my mapping onto them, not an official TCS score. The earlier version of this report (commit `7ce318d`) is the comparison point.
+**Basis:** BRD v1.3 (`Supply_Chain_Disruption_Response_Agent_BRD5.pdf`). Its §12 weights are the only official criteria available; the scores are my mapping onto them, not an official TCS score. Comparison points: the morning version (commit `7ce318d`) and the Notice Reader version (commit `12bcb06`).
 
-**Evidence (latest runs, no code change since):**
-- **Tests:** backend 919 passed (default suite, incl. 15 Notice Reader tests); integration 37 passed (real MiniLM, FAISS, PyMuPDF, restart-and-resume, injection fixture); live: Recovery Advisor 1 passed, Notice Reader 2 passed; frontend 163 passed; typecheck and build clean.
-- **Postman:** full collection 97/97 assertions (56 requests) before the Notice Reader; folder 9 (Notice Reader) 8/8 live. The 59-request collection has not been run end to end in one pass.
-- **Live product:** official dataset reloaded (DEMO-001 awaiting approval, DEMO-002–005 expected route); WALK-102 recovery analysis assessed and cited; notice read in the browser in 2.5 s.
+**Evidence (all run on commit `9b6ab63`, this evening):**
+- **Tests:** backend 930 passed (default suite, incl. 11 governance tests); integration 37 passed; frontend 168 passed (24 files); typecheck clean.
+- **Postman: the full collection in one pass, 68/68 requests, 119/119 assertions** (7 min, scratch backend, live model). This closes the open item from the last evaluation.
+- **Live product:** on the scratch environment the Domain Expert approved SOP-DISR-001 v2 in the browser (19 s, new index build, v1 superseded). The Users screen works as the Administrator. Official (DEMO-001 awaiting approval, DEMO-002–005 in further review) and walkthrough (WALK-101–104) datasets are in their expected state with migration 0005 applied; no draft approved there.
 
 ---
 
 ## 1. Verdict
 
-| | Morning | Now |
-|---|---|---|
-| BRD-weighted score (my mapping) | ≈ 87.5 / 100 | **≈ 89.5 / 100** |
-| Weighted BRD compliance (40 requirements) | 95.1% | **96.3%** (strict: 92.5%) |
-| Mandatory items missing | None | **None** |
-| Distinct, verified model jobs | 3 (drafting, Q&A, recovery policy) | **4** (+ notice reading) |
+| | Morning | After Notice Reader | Now |
+|---|---|---|---|
+| BRD-weighted score (my mapping) | ≈ 87.5 | ≈ 89.5 | **≈ 91 / 100** |
+| Weighted BRD compliance (40 requirements) | 95.1% | 96.3% | **98.8%** (strict: 97.5%) |
+| Mandatory items missing | None | None | **None** |
+| BRD §4 stakeholder duties in the product | 3 of 5 roles fully | 3 of 5 | **5 of 5** |
 
-**In one sentence:** a governed agentic RAG system where every model output is checked by code before anyone sees it; it is now clearly competitive on engineering *and* shows the model doing real language work in four places. The largest remaining gap is that nobody has *measured* how good the AI is.
+**In one sentence:** every BRD duty now exists in the product, every model output is checked by code, and the full API journey passes in one run; what separates this from a near-perfect score is still that nobody has *measured* how good the AI is, and that anyone can claim any identity.
 
 ---
 
 ## 2. BRD compliance
 
-Unchanged rows are summarised; the full row-by-row evidence is in the earlier version (commit `7ce318d`).
-
-| # | Requirement (BRD §) | Status | What changed |
+| # | Requirement (BRD §) | Status | Evidence / what changed |
 |---|---|---|---|
-| 1, 3–19, 21–25, 27–29, 33–40 | Workflow, RAG, checks, routing, interrupt, approval, reporting, persistence, rules, stack, tests, docs, demo | F | Still verified. §5 "parse text-based PDF … input" is now exercised for *input* too (supplier notices via PyMuPDF), not only for the knowledge pack |
-| 2 | Supplier context: flag missing/inconsistent data (5.2) | **F** (was PV) | Seen live on the scratch backend: a blocking inconsistency (remaining capacity 2,500 > recorded 2,000) stopped the run at Supplier Context with no model call; a warning flag (contract not an approved document) was recorded and the case continued to approval. **Fixed during this check:** blocking flags' details were kept only in the error message; they are now also stored in the case's `data_flags` and the node event (test added) |
-| 20 | Request changes → regeneration or manual review (5.2, 13) | **F** (was PV) | Seen live: the manager's change request ("prefer road freight…") was passed to the redraft (attempt 2, trigger `manager_request_changes`), which came back to approval with 2 new eligible plans. The budget-exhausted branch was seen live earlier |
-| 26 | Untrusted content cannot change instructions or workflow (7) | **F** (was PV) | Now tested on three channels: an injected knowledge document (integration, real embeddings), Q&A, and supplier notices (unit and live). The Notice Reader also detects instruction-like text and rejects values quoted from it |
-| 30 | Least-privilege access (9, 10) | P | Roles enforced on every route; identity is an unauthenticated header |
-| 31 | Administrator manages users, configuration, model settings (4) | P | Read-only System Health; users from CSV, configuration from `.env` |
-| 32 | Domain Expert approves reference knowledge and rules (4) | P | Approval via manifest metadata and governed ingestion; no in-product workflow |
+| 1–29, 33–40 | Workflow, RAG, checks, routing, interrupt, approval, reporting, persistence, rules, stack, tests, docs, demo | F | Unchanged and re-verified by today's suites and the full Postman pass. Rows 2, 20 and 26 were verified live this afternoon |
+| 30 | Least-privilege access (9, 10) | P | Roles enforced on every route and in database triggers (only the Domain Expert decides knowledge, only the Administrator changes users and settings). Identity is still an unauthenticated header |
+| 31 | Administrator manages users, configuration and approved model settings (4) | **F** (was P) | *System → Users / Settings / History*: add, change role, deactivate or reactivate (never delete; no self-changes; last Administrator and last Manager protected); five approved settings saved as versions for new runs only; append-only history with reasons. Tested (API, triggers, UI), Postman folder 10, seen live |
+| 32 | Domain Expert approves reference knowledge (4) | **F** (was P) | *Knowledge → Awaiting approval*: preview the extracted sections, approve (checksum verified, index rebuilt, decision recorded only after the new build is active), reject, retire; four eyes. Seen live. Scope: drafts are registered on disk, not uploaded in the app |
 
-**Compliance:** 37 F, 0 PV, 3 P → (37 + 3 × 0.5) ÷ 40 = **96.3%**; strictly fully verified 37 / 40 = 92.5%. The three partial items have a design awaiting approval: `docs/design/admin_and_expert.md`. **Nothing mandatory is missing.** The three partial items are administration duties the MVP deliberately leaves to seed files and governed ingestion; they are disclosed in the README.
+**Compliance:** 39 F, 0 PV, 1 P → (39 + 0.5) ÷ 40 = **98.8%**; strictly 39 / 40 = 97.5%. The one partial item is authentication, which BRD decision A9 accepts for a local synthetic prototype and the README discloses.
 
 ---
 
 ## 3. Scores on the BRD §12 weights (my mapping)
 
-| Area | Weight | Morning | Now | Why it moved |
+| Area | Weight | Notice Reader | Now | Why it moved |
 |---|---|---|---|---|
-| RAG pipeline and evidence retrieval | 25 | 20 | **20** | Unchanged: excellent governance, but a 15-chunk self-authored corpus and no independent measurement |
+| RAG pipeline and evidence retrieval | 25 | 20 | **20.5** | A real document lifecycle: draft → expert approval → re-index → stale cases can search again. Corpus still small and unmeasured |
 | Agentic AI with LangGraph | 20 | 18.5 | **18.5** | Unchanged |
-| Core functional workflow | 15 | 14 | **14.5** | Realistic intake: a supplier's letter becomes a verified report in seconds |
-| Evidence-grounded domain output | 15 | 13.5 | **14** | Span-grounded extraction: every intake value is tied to the source's own words |
-| Safety, privacy and human control | 10 | 8 | **8.5** | Injection detection and rejection; buyer decisions can never come from a supplier's text |
-| Testing and error handling | 10 | 9 | **9.5** | Injection tested on three channels; live tests for every model job; Postman green |
-| Documentation and demonstration | 5 | 4.5 | **4.5** | Up to date; demo script not yet updated for the Notice Reader |
-| **Total** | 100 | 87.5 | **≈ 89.5** | |
+| Core functional workflow | 15 | 14.5 | **15** | All five stakeholder roles do their BRD duty in the product |
+| Evidence-grounded domain output | 15 | 14 | **14** | Unchanged |
+| Safety, privacy and human control | 10 | 8.5 | **9** | Four eyes, mandatory reasons, append-only governance records, settings never touch running cases, secrets and evidence settings not editable. Held back by unauthenticated admin actions |
+| Testing and error handling | 10 | 9.5 | **9.5** | Full collection green in one pass; governance tested at API, trigger and UI level |
+| Documentation and demonstration | 5 | 4.5 | **4.5** | README, architecture and design doc current; **the presentation pack is not** (see §5) |
+| **Total** | 100 | 89.5 | **≈ 91** | |
 
 ---
 
 ## 4. Strengths a judge will notice
 
-1. **Every model output is verified by code before a person sees it.** Plans: four checks and per-claim evidence. Recovery: number guard and rule overrides. Notices: quote-or-nothing. Q&A: citations from offered passages only.
-2. **The model does genuine language work in four places**, each where language understanding is actually needed: drafting plans, answering policy questions, judging policy for a calculated change, and reading a supplier's letter.
-3. **Clear separation of authority.** The supplier describes; the buyer decides; the model proposes; rules decide eligibility; only a manager approves. Visible in the UI ("Your decisions", "Hypothetical options").
-4. **Restart-safe human-in-the-loop** with a static, fail-closed graph.
-5. **A professional, uncluttered product** with explanations behind "i" buttons, visual Recovery cards and an audit-grade Activity History.
+1. **Every model output is verified by code before a person sees it** (plans, recovery assessments, notices, Q&A).
+2. **The model does genuine language work in four places**, each where language understanding is actually needed.
+3. **Governance is end to end, not a slide.** Who may approve a document, who may change a setting, what a running case keeps, and every change with who, when and why, all enforced in the database as well as the API.
+4. **Clear separation of authority:** the supplier describes, the buyer decides, the model proposes, rules decide eligibility, the manager approves, the Domain Expert owns the knowledge, IT runs the platform.
+5. **Restart-safe human-in-the-loop** with a static, fail-closed graph, and a full API journey that passes in one run.
 
 ## 5. Weaknesses, most important first
 
 | # | Weakness | Impact | Response |
 |---|---|---|---|
-| 1 | **AI quality is asserted, not measured.** Retrieval "golden" cases, notices and policy judgements were all written by the same team; there is no held-out set and no published metric | High (RAG is 25%; judges ask "how accurate is it?") | The feature in §6 |
-| 2 | **Small knowledge base** (3 documents, 15 chunks) | Medium | Honest framing: governance-first MVP within BRD scope |
-| 3 | **One provider's quota drives demo risk** (timeouts and token limits seen today, always handled safely) | Medium | Walkthrough as the primary environment; prepared states |
-| 4 | **No authentication** | Medium, disclosed | Production: SSO in front of the same role model |
-| 5 | **Administration duties partial** | Low–medium | Governed ingestion as the approval path |
-| 6 | ~~Demo script lacks the Notice Reader~~ | Done | Section 2 now starts from the Aurora letter (≈ 40 s), with the typed form as backup |
+| 1 | **AI quality is asserted, not measured.** No held-out labelled set, no published metric | High (RAG is 25%; "how accurate is it?") | The feature in §6 |
+| 2 | **No authentication, now with admin powers behind it.** Anyone who can reach the API can pick the Administrator and change users or settings | Medium–high (a judge will ask) | Say it first: identification by design for a local synthetic demo (BRD A9); every change is recorded with a reason; production puts SSO in front of the same role model |
+| 3 | ~~**Presentation pack lags the product.**~~ **Done:** checklist (schema 5, draft not yet approved), guide (roles, screens, three new judge questions), recovery plan and a governance moment at the end of script section 10. The checklist still expects schema version 4 (now 5); the guide says the Domain Expert "doesn't decide" (they now approve documents); the script has no governance moment | Medium (easy points lost, and a contradiction on stage) | Update the three files (≈ 30 min) |
+| 4 | **The approval demo conflicts with WALK-102** if done early: approving changes the knowledge fingerprint, so WALK-102 would offer *Search documents again* instead of the scripted *Draft new plans* | Medium, avoidable | Show the approval **last**, after the WALK-102 sections, or on the scratch environment |
+| 5 | **Small knowledge base** (3 documents + 1 draft, 15 chunks) | Medium | Honest framing: governance-first MVP within BRD scope |
+| 6 | **One provider's quota drives demo risk** | Medium | Walkthrough as the primary environment; prepared states |
 
 ---
 
 ## 6. The one feature I would add next: an AI Quality Report (measured evaluation)
 
-**What it is.** A small, honest evaluation suite and one page in the product (*System Health → AI quality*, visible to Compliance and Administrators) that shows, with numbers, how well each AI component performs on test data **written separately from the knowledge pack and the code**:
+Unchanged recommendation. A small evaluation suite, written separately from the knowledge pack and the code, and one page (*System Health → AI quality*, for Compliance and Administrators):
 
 | Component | Test set (synthetic, labelled) | Metrics shown |
 |---|---|---|
-| Retrieval | 30–40 questions, each labelled with the passage(s) that answer it | Hit rate @3, mean reciprocal rank, share of answers whose cited passages include a labelled one |
-| Document Q&A | The same questions, plus 10 that the documents don't cover | Correct status rate (Evidenced / Not Evidenced), citation precision, no-answer correctness on the uncovered questions |
-| Notice Reader | 12–15 notices in varied wording (formal letter, short email, partial information, two with injected instructions) | Field-level precision and recall, "not in the notice" correctness, injection resistance (share of injected values rejected) |
-| Recovery Advisor | The four official failure cases | Calculated figures exact (deterministic), policy status consistency over 3 runs, citation validity |
+| Retrieval | 30–40 questions labelled with the passage(s) that answer them | Hit rate @3, mean reciprocal rank |
+| Document Q&A | The same questions plus 10 the documents don't cover | Correct status rate, citation precision, correct "Not Evidenced" |
+| Notice Reader | 12–15 notices in varied wording, two with injected instructions | Field precision and recall, injection resistance |
+| Recovery Advisor | The four official failure cases | Exact figures, policy-status consistency over 3 runs, citation validity |
 
-**Why it wins points.**
-- It answers the question judges always ask an AI project, "how do you know it works?", with numbers instead of claims, directly on the most heavily weighted criterion (RAG, 25%).
-- BRD §8 lists *RAGAS/DeepEval* as the optional testing extension and §15 says advanced targets need a labelled dataset; this provides exactly that, in a transparent form.
-- It turns weakness #1 into a strength and makes every earlier safeguard measurable (e.g. "injected values rejected: 100% of 18").
-
-**How to keep it credible.**
-- Labels are written from the *business question*, not by looking at retrieval output; the files are versioned under `backend/evaluation/`.
-- Metrics are computed deterministically (label matching, field comparison); no model grades itself.
-- The page shows the date, model, index build, dataset size and the **failures**, not just averages. Small numbers are labelled as such.
-- Runs on demand by a CLI (`python cli.py evaluate`) and stores a JSON report; the page reads the latest report. No live model calls when the page opens.
-
-**Effort:** about 2 days: datasets (0.5–1 day, the most important part), runner and metrics (0.5 day), page and tests (0.5 day). No workflow or BRD-boundary change.
-
-**Alternatives:**
-- **Hybrid search with reranking** (BRD §8 optional): improves retrieval on paper, but with 15 chunks the visible gain is small, and without measurement it can't be shown.
-- **Multi-notice intake** (several emails about one disruption merged into one report): impressive, but more surface for little additional scoring.
-
-**My recommendation:** build the **AI Quality Report**. It is the only remaining feature that raises both perceived AI depth and the score on the largest criterion, and it makes everything already built more convincing.
+**Why:** it answers "how do you know it works?" with numbers on the largest criterion; BRD §8 names RAGAS/DeepEval as the optional testing extension and §15 asks for a labelled dataset for advanced targets. Labels are written from the business question, metrics are computed deterministically (no model grades itself), the page shows date, model, index build, dataset size and the failures. Run by `python cli.py evaluate`; the page reads the stored report. **Effort:** about 2 days.
 
 ---
 
 ## 7. Before the presentation
 
-1. ~~Add a Notice Reader moment to section 2 of the script~~ (done).
-2. Run the full 59-request Postman collection once in a single pass.
-3. Keep the walkthrough environment as the primary demo; the official dataset is in its expected state.
+1. ~~Update the presentation pack~~ (done): checklist (schema version **5**), guide role table (Domain Expert approves documents; Administrator manages users and settings), and a ≈ 45-second governance moment at the **end** of the script (Domain Expert approves SOP v2; Administrator's history shows who changed what).
+2. ~~Run the full Postman collection in one pass~~ (done: 68/68, 119/119).
+3. Don't approve the draft in the walkthrough before the WALK-102 sections; reset the walkthrough after a rehearsal that approved it.
+4. Prepare a one-line answer on authentication (weakness #2).

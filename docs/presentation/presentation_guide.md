@@ -329,11 +329,11 @@ Permissions are enforced **by the backend on every request**. The UI only hides 
 |---|---|---|
 | **Business User** | Reports disruptions; follows their cases with a progress tracker; reads plans, evidence and reports; asks the documents | **Doesn't approve, reject or resolve reviews.** Separation of duties: the person who raises a problem shouldn't approve the spend to fix it. Approval needs budget authority and accountability. **Doesn't see the System Health page** (an admin concern) |
 | **Supply-Chain Manager** | The only decision-maker: approves an eligible plan, rejects, requests changes; resolves further reviews; records consultations; can also report a disruption | **Can't approve an ineligible plan.** Only plans passing all four checks and evidence support are selectable, and the backend refuses others. **Can't skip giving a reason.** Accountability and audit. **Can't change validation rules or documents.** Governance: rules come from approved policy, not from the person deciding |
-| **Domain Expert** | Read access to cases, evidence and documents; sees **consultations actually recorded with them**; checks document validity and review dates; asks the documents | **Doesn't decide or record their own consultation.** Their role is advisory: the manager records the advice and stays accountable. **No inbox of incoming requests.** The backend has no consultation-request workflow, and NEXUS doesn't fake one |
+| **Domain Expert** | Read access to cases, evidence and documents; sees **consultations actually recorded with them**; checks document validity and review dates; asks the documents; **approves, rejects or retires document versions** (approval rebuilds the index) | **Doesn't decide cases or record their own consultation.** On cases their role is advisory: the manager records the advice and stays accountable. **Can't approve a draft they prepared** (four eyes). **No inbox of incoming requests.** The backend has no consultation-request workflow, and NEXUS doesn't fake one |
 | **Compliance Reviewer** | Read-only audit view: recorded decisions with reasons, approvals against rejections, evidence coverage, final reports, the full activity trail | **Changes nothing.** An auditor must be independent of what they audit. Read-only access keeps the record trustworthy |
-| **Administrator** | Platform readiness (database, workflow state, model key configured, embedding model, document index), the index build, workflow statistics, failed reports | **Doesn't make business decisions or approve plans.** IT operates the platform; the business owns decisions. **Never sees the API key.** Only "configured: yes/no" is shown |
+| **Administrator** | Platform readiness (database, workflow state, model key configured, embedding model, document index), the index build, workflow statistics, failed reports; **manages users** (add, change role, deactivate; never delete) and **five approved settings** (model from an approved list, reasoning effort, attempt and retry limits, time budget), each change with a reason | **Doesn't make business decisions, approve plans or approve documents.** IT operates the platform; the business owns decisions and knowledge. **Can't change themselves or remove the last administrator.** **Never sees the API key** (only "configured") and **can't change evidence settings** (top-k, similarity threshold, embedding model) |
 
-**Why can't anyone edit documents in NEXUS?** Documents enter only through the governed ingestion process, with approval, version and dates. Editing them inside the decision tool would let someone change the rules a plan is checked against.
+**Why can't anyone edit documents in NEXUS?** A new version arrives as a registered draft (PDF and metadata). The Domain Expert previews the text NEXUS will index and approves, rejects or retires it, with a reason; approval rebuilds the index and counts only once the new build is active. Nobody edits document text inside the decision tool, because that would let someone change the rules a plan is checked against.
 
 **Why is the identity selector not a login?** This is an MVP in a synthetic environment (BRD decision A9). The selector *identifies* the user; the backend still checks that user's role on every request. Real authentication (SSO or OAuth) is a production step, and the UI says so honestly on the entry page.
 
@@ -380,7 +380,9 @@ Permissions are enforced **by the backend on every request**. The UI only hides 
 
 **Activity History:** grouped by day and case, with category filters, search, user and period filters, and a technical-details switch.
 
-**System Health** (Administrator only): component readiness and non-secret configuration.
+**System Health** (Administrator; History also for Compliance): tabs *Health* (component readiness and non-secret configuration), *Users*, *Settings* and *History* (every user and settings change with who, when and why).
+
+**Knowledge & Documents → Awaiting approval** (Domain Expert decides; Administrator and Compliance can view): draft versions with what they replace, a section-by-section preview, approve or reject with a reason.
 
 ---
 
@@ -487,6 +489,9 @@ Permissions are enforced **by the backend on every request**. The UI only hides 
 34. **"Is the search optimal?"** It's exhaustive over which suppliers and which freight to use, and cheapest-first within that, which is cost-optimal for a given set of shipments. It doesn't explore every possible split of quantities between suppliers; the design document says so. An optimiser (for example OR-Tools) would be the next step for larger supplier sets.
 35. **"Why offer the unapproved supplier at all?"** Because it's the first thing a manager would ask about. Showing it as *not permitted*, with the policy citation, answers the question before it's asked.
 36. **"What if the model is unavailable?"** The analysis is still stored and shown with the calculated options and *policy assessment unavailable*. Nothing is guessed.
+37. **"Can't anyone just pick the Administrator and change things?"** Yes, in this demo: the selector identifies, it doesn't authenticate (BRD decision A9), and we say so. What we did build is the part that stays in production: role checks on every request and in the database, a reason for every change, an append-only history, no self-changes, the last administrator protected, and no access to the API key or evidence settings. Production puts SSO in front of the same roles.
+38. **"What happens to running cases when a setting or document changes?"** Nothing. A case keeps the settings it started with and the evidence it retrieved. A new document version can only help a case stopped for a document problem, which may then *search the documents again*.
+39. **"Why doesn't the Administrator approve documents?"** Separation of duties: IT runs the platform, the business owns its knowledge. The Domain Expert decides, and not on a draft they prepared themselves.
 
 ---
 

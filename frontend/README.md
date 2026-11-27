@@ -34,7 +34,9 @@ src/
   auth/         IdentityProvider (demo identity), permissions (mirrors the backend role matrix), guards
   app/          App (providers, routes), navigation registry, shared hooks
   components/   ui/ (design-system primitives), layout/ (shell, sidebar, header, page header, logo)
-  features/     identity/, system/, shared/ (plus the workspaces added in later stages)
+  features/     identity/ (entry page), overview/ (role dashboards), cases/ (register, report a disruption, Notice Reader),
+                workspace/ (case workspace, decisions, Recovery Advisor), approvals/, evidence/, knowledge/ (library, approvals),
+                ask/, activity/, system/ (health, users, settings, history), explore/, shared/
   styles/       tokens.css (design tokens), base.css
   test/         fetch-level backend fake for component tests
 ```

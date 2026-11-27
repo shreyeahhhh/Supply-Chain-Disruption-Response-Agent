@@ -257,7 +257,11 @@ backend/            FastAPI app, LangGraph workflow, RAG, validation, persistenc
   data/             synthetic master data, official cases, walkthrough signals
   docs/             API reference and development reports (T7–T10), dataset procedures
 frontend/           React application (role workspaces, case workspace, knowledge, activity)
+  docs/             frontend development reports (stages 2–5, UX refinement, redesign) with their screenshots
 docs/               baseline record, development reports (T1–T6), presentation pack
+  design/           designs of the Recovery Advisor, Notice Reader, administration and knowledge approval
+  evaluation/       judge-style evaluation against the BRD
+  repository_audit.md  file audit and cleanup record
 legacy/             the original third-party repository this project started from (not used by NEXUS)
 ARCHITECTURE.md     how the implementation works
 ```
