@@ -29,15 +29,18 @@ Before you start: run through the [checklist](demo_checklist.md). Keep the [reco
 ### 2 · A Business User reports the disruption (1:00–3:15)
 
 - **Screen:** Scroll to *Choose an account* → **Business User** → *Continue as Business User*. On the overview, click **Report a disruption**.
-- **Say:** "Our business user has just heard that the Aurora plant is shut. They don't need to know how NEXUS works. They describe the problem in four short steps."
-- **Do:**
-  1. *What happened:* click **Supplier plant shutdown**. Choose **Aurora Precision Valves**, enter **0** units it can still deliver, choose the **V200 valve**, and set severity **High**. Point out the hint showing stock on hand and the protected minimum.
-  2. *What you need:* enter **1000** units. For *Required delivery date*, enter **the presentation date + 20 days**. Leave *Date you learned about it* as today.
-  3. *Budget:* enter **50000**, then click **Suggest a reference**.
-  4. *Review:* click **Submit disruption report**.
+- **Say:** "Our business user has just received this letter from Aurora: a fire, force majeure, no V200 valves until further notice. Instead of retyping it, they drop it into NEXUS."
+- **Do (Notice Reader, ≈ 40 s):**
+  1. On the card *Start from a supplier notice*, click **Choose file** and pick `backend/data/notices/aurora_force_majeure.pdf` (keep the folder open beforehand). It reads in about 3 seconds.
+  2. Hover **Can still deliver: 0 units**: the words "unable to ship any units" light up in the letter. "Every value NEXUS filled in is tied to the letter's own words, checked by code. If it can't find the words, it leaves the field empty."
+  3. Point at **Your decisions**: "The required date, the budget and the reference are ours. NEXUS never takes them from a supplier's letter." Point at *Suggests high*: "Severity is only a suggestion, because it decides whether air freight is allowed."
+  4. Click **High**. Required date: **the presentation date + 20 days**. Spend limit: **50000**. Reference: **Suggest**. Click **Continue**.
+  5. On the review step, click **Submit disruption report**.
 - **Judges see:** The live progress list: *Check the report → Gather supplier data → Find supporting documents → Draft response plans → Check plans against company rules → Compare plans*. Each step turns *Done* as the backend records it. Then the page opens the new case with a confirmation.
 - **Say while it runs (30–90 s):** "These steps are not an animation. Each one appears when the backend records it. Plan drafting uses a language model; everything after it is deterministic."
-- **Capability:** Guided intake with validation; the real LangGraph workflow; recorded node events.
+- **Capability:** Notice Reader (span-grounded extraction with verification, buyer decisions never from the notice); guided intake with validation; the real LangGraph workflow; recorded node events.
+- **If the notice can't be read** (model busy): say "The reader is busy, so we'll type it, which takes a minute," and use the form: *What happened*: **Supplier plant shutdown**, **Aurora Precision Valves**, **0** units, **V200 valve**, severity **High** · *What you need*: **1000**, required date **+20 days** · *Budget*: **50000**, **Suggest a reference** · *Review*: **Submit**.
+- **Note:** reading the notice and drafting plans share the Groq per-minute window. If the submission waits a little longer than usual, keep talking over the progress list; it is the backend waiting for the window, not a fault.
 - **If it takes longer than 2 minutes:** say "The model service is busy, so let's continue with the same disruption reported earlier this morning," and open **WALK-104**. See the recovery plan.
 
 ### 3 · Approved evidence (3:15–4:30)

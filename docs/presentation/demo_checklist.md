@@ -19,11 +19,13 @@
 - [ ] Close the Explore guide if it's open. Sign out ("All accounts") so the talk starts on the entry page.
 - [ ] Open in a second window: [presentation script](presentation_script.md), [recovery plan](recovery_plan.md).
 - [ ] Note the required delivery date to type: **presentation date + 20 days**.
+- [ ] Open `backend/data/notices/` in a file window, so `aurora_force_majeure.pdf` can be picked quickly for section 2.
 
 ## During the presentation: what to verify on screen
 
 | Step | Must be visible |
 |---|---|
+| Notice Reader | *5 of 5 read from the notice*; hovering a value highlights its words; *Your decisions* empty; severity not pre-selected |
 | Live submission | Progress steps turning *Done*; the case opens with "Your disruption report was submitted" |
 | Evidence | At least one passage from CTR-AURORA-2026, SOP-DISR-001 or POL-SUPPLIER-003, with version and validity |
 | Plans | Two or more plans with cost, delivery date, risk and comparison rank |

@@ -98,6 +98,13 @@ def test_blocking_flag_routes_to_controlled_error_before_retrieval(world):
     assert [(e.node.value, e.error_code) for e in errors] == [("supplier_context", "BLOCKING_DATA_FLAG")]
     assert [h["node"] for h in snap.values["node_history"]] == ["signal_intake", "supplier_context", "controlled_error"]
     assert world.count("retrieved_evidence", snap.run_id) == 0 and world.llm.calls == []
+    # the blocking flag's details are kept where reviewers look: shared state and the recorded node event
+    (flag,) = snap.values["data_flags"]
+    assert (flag["code"], flag["entity_id"], flag["field"], flag["detail"]) == (
+        "REMAINING_CAPACITY_EXCEEDS_MASTER_CAPACITY", "SUP-AURORA", "affected_supplier_remaining_capacity",
+        "signal 5000 > recorded 2000")
+    event = next(e for e in world.repos.audit.list_node_events(snap.run_id) if e.node.value == "supplier_context")
+    assert event.detail["data_flags"][0]["code"] == "REMAINING_CAPACITY_EXCEEDS_MASTER_CAPACITY"
 
 
 def test_missing_logistics_data_is_blocking_in_the_graph(world, monkeypatch):

@@ -24,6 +24,11 @@ Keep this open during the presentation. Never present a screenshot as a live res
   - Make only **one** live submission. Leave at least a minute between that submission and the Ask questions (sections 2 and 10 of the script are about 9 minutes apart).
   - Close other sessions that use the same key.
 
+## If the Notice Reader can't read the notice
+
+- A busy model shows *The language model is busy* on the card; the form below is unaffected. Say "We'll type it instead," and follow the backup steps in section 2 of the script.
+- Expected time: about 3 seconds (live: 2.5–3.9 s). Reading and drafting share the per-minute token window, so the submission right after a reading can wait up to about 30 seconds longer.
+
 ## If the recovery analysis shows "Policy assessment unavailable"
 
 - The figures and plans are still exact: they come from the calculator and the four checks, not the model. Say: "The model service is busy, so NEXUS shows only the calculated options. It never guesses a policy judgement."

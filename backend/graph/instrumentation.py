@@ -59,11 +59,18 @@ def instrumented(node: NodeName, deps: GraphDeps) -> Callable:
                 message = _secret_free(str(exc) or type(exc).__name__, deps)[:MAX_ERROR_MESSAGE]
                 error = {"code": code, "message": message, "node": node.value, "step": step,
                          "type": type(exc).__name__}
-                if getattr(exc, "flags", None):
-                    error["flags"] = exc.flags
+                flags = getattr(exc, "flags", None)
+                event_detail: dict = {"error_code": code}
+                update_on_error: dict = {}
+                if flags:
+                    # Blocking data flags are recorded like warning flags: in the event and in shared state, so the
+                    # case page and the audit trail show which record and field stopped the run.
+                    error["flags"] = flags
+                    event_detail["data_flags"] = flags
+                    update_on_error["data_flags"] = flags
                 repos.audit.record_node_finished(run_id, step, node, NodeEventStatus.FAILED, finished_at=deps.clock(),
-                                                 route="controlled_error", detail={"error_code": code})
-                return {"route": "controlled_error", "error": error,
+                                                 route="controlled_error", detail=event_detail)
+                return {"route": "controlled_error", "error": error, **update_on_error,
                         "node_history": [{"node": node.value, "step": step, "route": "controlled_error",
                                           "status": "failed"}]}
             route = update.get("route")
