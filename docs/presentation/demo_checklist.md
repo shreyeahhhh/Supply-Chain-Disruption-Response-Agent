@@ -4,7 +4,7 @@
 
 - [ ] Reset and prepare the walkthrough environment ([procedure](../../backend/docs/walkthrough_environment.md)). It takes about 7 minutes and uses Groq.
 - [ ] `walkthrough_data.py status` reports **all prepared states as expected** (exit code 0).
-- [ ] The walkthrough backend runs the current code (commit `9b6ab63` or later). On its first start it applies the database migrations up to **0005** (governance). As Administrator on http://localhost:5175, readiness shows schema version **5**.
+- [ ] The walkthrough backend runs the current code (commit `13195f2` or later). On its first start it applies the database migrations up to **0005** (governance). As Administrator on http://localhost:5175, readiness shows schema version **5**.
 - [ ] As Domain Expert on http://localhost:5175 → Knowledge & Documents: **Awaiting approval** shows SOP-DISR-001 v2, **not yet approved**. If a rehearsal approved it, reset and prepare the walkthrough again.
 - [ ] **Prepare the recovery analysis on WALK-102:** as the Supply-Chain Manager, open WALK-102 → **Further review** → **Analyse recovery options** (one model call, about 5 s). Expected: *Spend limit $30,000 → $41,500 (cheapest compliant plan $38,000)*; *800 of 1,000 units*; Dunmore *Not permitted*. If it shows *Policy check unavailable* (Groq limit), wait at least 2 minutes and click **Analyse again**: the newest analysis is the one shown. Do this at least an hour before the talk, after `prepare`, because of the Groq daily allowance.
 - [ ] The official dataset is unchanged: on http://localhost:5173 as any role, Disruption cases shows DEMO-001 (awaiting approval) and DEMO-002 to DEMO-005 (further review).

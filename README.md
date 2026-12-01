@@ -287,6 +287,6 @@ ARCHITECTURE.md     how the implementation works
 
 ## Legacy baseline and attribution
 
-This repository started from the public project **[Parthkh28/supply-chain-genai-agent](https://github.com/Parthkh28/supply-chain-genai-agent)** (commit `8936869`). It is recorded unmodified in commit `7cc84db`; its file-by-file integrity record (sizes and SHA-256 hashes) is kept in Git history: `git show 49ecf5f:docs/baseline_repository_state.md`.
+This repository started from the public project **[Parthkh28/supply-chain-genai-agent](https://github.com/Parthkh28/supply-chain-genai-agent)** (commit `8936869`). It is recorded unmodified in commit `8a61e68`; its file-by-file integrity record (sizes and SHA-256 hashes) is kept in Git history: `git show feceb8c:docs/baseline_repository_state.md`.
 
 Its files, including its XGBoost models, notebook and original README, are kept unchanged in **[`legacy/`](legacy/LEGACY_NOTICE.md)**. Credit for them belongs to their original author. **They are not used by NEXUS**, and NEXUS makes no claim to their features. NEXUS is the code in `backend/` and `frontend/`.

@@ -4,8 +4,8 @@ This folder holds the **original repository this project started from**, with it
 
 - **Source:** https://github.com/Parthkh28/supply-chain-genai-agent, commit `8936869`.
 - **Author:** that repository's original author. All credit for these files belongs to them.
-- **Baseline commit in this repository:** `7cc84db`, "Baseline: original supply-chain-genai-agent repository (unmodified)". Git history is preserved; the files were moved here with `git mv`, so `git log --follow legacy/<path>` shows their full history.
-- **Integrity record:** kept in Git history: `git show 49ecf5f:docs/baseline_repository_state.md`.
+- **Baseline commit in this repository:** `8a61e68`, "Baseline: original supply-chain-genai-agent repository (unmodified)". Git history is preserved; the files were moved here with `git mv`, so `git log --follow legacy/<path>` shows their full history.
+- **Integrity record:** kept in Git history: `git show feceb8c:docs/baseline_repository_state.md`.
 
 **These files are not used by NEXUS.** The NEXUS application, built against BRD v1.3, lives in `backend/` and `frontend/` at the repository root.
 

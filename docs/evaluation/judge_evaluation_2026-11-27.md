@@ -2,7 +2,7 @@
 
 **Basis:** BRD v1.3 (`Supply_Chain_Disruption_Response_Agent_BRD5.pdf`). Its §12 weights are the only official criteria available; the scores are my mapping onto them, not an official TCS score. Comparison points: the morning version (commit `7ce318d`) and the Notice Reader version (commit `12bcb06`).
 
-**Evidence (all run on commit `9b6ab63`, this evening):**
+**Evidence (all run on commit `13195f2`, this evening):**
 - **Tests:** backend 930 passed (default suite, incl. 11 governance tests); integration 37 passed; frontend 168 passed (24 files); typecheck clean.
 - **Postman: the full collection in one pass, 68/68 requests, 119/119 assertions** (7 min, scratch backend, live model). This closes the open item from the last evaluation.
 - **Live product:** on the scratch environment the Domain Expert approved SOP-DISR-001 v2 in the browser (19 s, new index build, v1 superseded). The Users screen works as the Administrator. Official (DEMO-001 awaiting approval, DEMO-002–005 in further review) and walkthrough (WALK-101–104) datasets are in their expected state with migration 0005 applied; no draft approved there.
