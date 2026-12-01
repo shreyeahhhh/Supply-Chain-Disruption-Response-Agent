@@ -70,8 +70,8 @@ class Settings(BaseModel):
     # --- RAG ---------------------------------------------------------------
     chunk_size: int = Field(default=700, ge=500, le=800)
     chunk_overlap: int = Field(default=80, ge=50, le=100)
-    # Minimum cosine score for a retrieved chunk to count as usable evidence (calibrated in T5,
-    # see docs/t5_report.md §5). Below it the chunk is kept but marked below_threshold.
+    # Minimum cosine score for a retrieved chunk to count as usable evidence (calibrated in T5 with
+    # scripts/evaluate_retrieval.py). Below it the chunk is kept but marked below_threshold.
     retrieval_min_similarity: float = Field(default=0.30, ge=0.0, le=1.0)
 
     # --- workflow limits ---------------------------------------------------

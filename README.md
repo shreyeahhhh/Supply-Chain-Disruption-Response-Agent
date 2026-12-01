@@ -255,13 +255,12 @@ backend/            FastAPI app, LangGraph workflow, RAG, validation, persistenc
   knowledge_pack/   the three approved synthetic PDFs and their manifest
   knowledge_drafts/ draft versions awaiting the Domain Expert (SOP-DISR-001 v2), with their own manifest
   data/             synthetic master data, official cases, walkthrough signals
-  docs/             API reference and development reports (T7–T10), dataset procedures
+  docs/             API reference, log of API additions, dataset and walkthrough procedures
 frontend/           React application (role workspaces, case workspace, knowledge, activity)
-  docs/             frontend development reports (stages 2–5, UX refinement, redesign) with their screenshots
-docs/               baseline record, development reports (T1–T6), presentation pack
+  docs/screenshots/ UI screenshots taken during development (the product set is a presentation backup)
+docs/               presentation pack
   design/           designs of the Recovery Advisor, Notice Reader, administration and knowledge approval
   evaluation/       judge-style evaluation against the BRD
-  repository_audit.md  file audit and cleanup record
 legacy/             the original third-party repository this project started from (not used by NEXUS)
 ARCHITECTURE.md     how the implementation works
 ```
@@ -277,7 +276,7 @@ ARCHITECTURE.md     how the implementation works
 
 ## Limitations
 
-- **Toy-scale data:** synthetic data and a small knowledge pack (3 documents, 15 chunks). Retrieval metrics in the development reports were measured on that self-authored pack and are **not** a general accuracy claim.
+- **Toy-scale data:** synthetic data and a small knowledge pack (3 documents, 15 chunks). Retrieval metrics (`backend/scripts/evaluate_retrieval.py`) are measured on that self-authored pack and are **not** a general accuracy claim.
 - **Narrow model role:** the model's choices are restricted to approved, evidence-backed suppliers and freight options, so with this data its decision space is small. The design deliberately trades model freedom for safety.
 - **Single provider:** Groq. The account limit of about 8,000 tokens a minute can delay or stop drafting. NEXUS then routes the case to manual review (`rate_limited`) rather than guessing.
 - **SQLite, single process:** one shared connection per process with explicit `BEGIN IMMEDIATE` transactions. Not designed for multi-instance deployment.
@@ -288,6 +287,6 @@ ARCHITECTURE.md     how the implementation works
 
 ## Legacy baseline and attribution
 
-This repository started from the public project **[Parthkh28/supply-chain-genai-agent](https://github.com/Parthkh28/supply-chain-genai-agent)** (commit `8936869`). It is recorded unmodified in commit `7cc84db` and documented in [`docs/baseline_repository_state.md`](docs/baseline_repository_state.md).
+This repository started from the public project **[Parthkh28/supply-chain-genai-agent](https://github.com/Parthkh28/supply-chain-genai-agent)** (commit `8936869`). It is recorded unmodified in commit `7cc84db`; its file-by-file integrity record (sizes and SHA-256 hashes) is kept in Git history: `git show 49ecf5f:docs/baseline_repository_state.md`.
 
 Its files, including its XGBoost models, notebook and original README, are kept unchanged in **[`legacy/`](legacy/LEGACY_NOTICE.md)**. Credit for them belongs to their original author. **They are not used by NEXUS**, and NEXUS makes no claim to their features. NEXUS is the code in `backend/` and `frontend/`.

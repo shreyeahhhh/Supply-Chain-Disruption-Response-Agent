@@ -201,7 +201,7 @@ class KnowledgeCatalog:
 
     Constructed from manifest files whose combined SHA-256 must equal the active index build's
     ``manifest_sha256``; otherwise callers must treat the index as outdated. This keeps expiry
-    and severity conditions enforceable without a schema change (see docs/t5_report.md §3).
+    and severity conditions enforceable without a schema change.
     """
 
     def __init__(self, manifests: list[Manifest], manifest_sha256: str):

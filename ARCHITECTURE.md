@@ -377,7 +377,7 @@ Role workspaces live in `features/overview`. The case workspace (`features/works
 
 ## 10. Assumptions and limitations
 
-- **Synthetic, small data:** one item, five suppliers, three logistics options, three documents (15 chunks), seeded users. Retrieval metrics in `docs/t5_report.md` were measured on this self-authored pack and are not general accuracy claims.
+- **Synthetic, small data:** one item, five suppliers, three logistics options, three documents (15 chunks), seeded users. Retrieval metrics from `backend/scripts/evaluate_retrieval.py` are measured on this self-authored pack and are not general accuracy claims.
 - **Narrow model role by design:** with this data, the schema leaves the model a small choice (two approved alternate suppliers, three freight options, an on-hand quantity).
 - **Single LLM provider (Groq)** with an account limit of about 8,000 tokens a minute. Under contention, drafting stops safely with `rate_limited` and the case goes to manual review.
 - **SQLite and one process:**

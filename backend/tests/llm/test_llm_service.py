@@ -186,6 +186,6 @@ def test_rate_header_filter_keeps_only_rate_limit_keys():
 
 
 def test_estimate_is_conservative_against_live_sample():
-    # Live T7 sample: 3,499 Groq prompt tokens for a prompt whose estimate was 4,079 (report §4).
+    # Live T7 sample: 3,499 Groq prompt tokens for a prompt whose estimate was 4,079.
     msgs = [{"role": "user", "content": "a" * 10_000}]
     assert estimate_prompt_tokens(msgs, {}) >= 10_000 / 2.86
