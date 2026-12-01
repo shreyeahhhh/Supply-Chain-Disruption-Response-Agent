@@ -1,6 +1,6 @@
 /**
- * Entry page: a full-bleed photo hero (headline, an animated example agent run, four facts about how NEXUS works) with
- * the account panel on the right. Accounts come from GET /identities; a typed user id is verified with GET /me before
+ * Entry page, one screen: a full-bleed port photograph under a navy shade; the NEXUS brand lockup, the value line, an
+ * animated example agent run and four facts on the left; the account panel on the right. Accounts come from GET /identities; a typed user id is verified with GET /me before
  * it is used. Selecting an account identifies the user to the backend; it is NOT authentication, and the page says so.
  * The data in this environment is synthetic, which is disclosed once. After Continue every user lands on Overview.
  */
@@ -16,7 +16,7 @@ import { identityApi } from "@/api/endpoints";
 import type { Identity, Role } from "@/api/types";
 import { useIdentity } from "@/auth/IdentityProvider";
 import { ROLE_LABELS, ROLE_ORDER, ROLE_SUMMARIES } from "@/auth/permissions";
-import { Wordmark } from "@/components/layout/Logo";
+import { LogoMark } from "@/components/layout/Logo";
 import { Button, Callout, ErrorState, Skeleton, TextField } from "@/components/ui";
 import { cx } from "@/lib/cx";
 import { ENVIRONMENT, IS_WALKTHROUGH } from "@/lib/environment";
@@ -56,8 +56,6 @@ const FACTS: Array<{ value: string; label: string }> = [
   { value: "100%", label: "of claims checked against approved documents" },
   { value: "0", label: "plans approved without a manager" },
 ];
-
-const STACK = ["LangGraph", "FAISS", "MiniLM", "Groq", "FastAPI", "React"];
 
 function useRunStep(length: number) {
   const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -143,15 +141,21 @@ export function IdentifyPage() {
       <div className={s.photo} aria-hidden="true" />
       <div className={s.shade} aria-hidden="true" />
 
+      <div className={s.grain} aria-hidden="true" />
+
       <header className={s.topbar}>
-        <Wordmark inverse />
+        <span className={s.topMark}><LogoMark size={26} /><span className={s.topName}>NEXUS</span></span>
         <span className={s.env} title={ENVIRONMENT.title}>{IS_WALKTHROUGH ? ENVIRONMENT.label : "Synthetic environment"}</span>
       </header>
 
       <main className={s.main}>
         <section className={s.intro} aria-labelledby="hero-title">
           <p className={s.eyebrow}><span className={s.eyebrowDot} />Agentic AI for supply-chain disruption</p>
-          <h1 id="hero-title" className={s.title}>Disruption in.<br /><span className={s.titleAccent}>Approved response out.</span></h1>
+          <div className={s.brand}>
+            <p className={s.brandName}>NEXUS</p>
+            <p className={s.brandTag}><span className={s.brandRule} />Supply Chain Intelligence</p>
+          </div>
+          <h1 id="hero-title" className={s.title}>Disruption in. <span className={s.titleAccent}>Approved response out.</span></h1>
           <p className={s.sub}>An AI agent that gathers the evidence, drafts response plans and checks every one against your rules. Your managers decide.</p>
 
           <AgentRun />
@@ -161,8 +165,6 @@ export function IdentifyPage() {
               <div key={f.label} className={s.fact}><dt className={s.factValue}>{f.value}</dt><dd className={s.factLabel}>{f.label}</dd></div>
             ))}
           </dl>
-
-          <p className={s.stack}><span className={s.stackLabel}>Built on</span>{STACK.map((t) => <span key={t} className={s.stackItem}>{t}</span>)}</p>
         </section>
 
         <form className={s.panel} onSubmit={onSubmit} aria-labelledby="identify-title">
