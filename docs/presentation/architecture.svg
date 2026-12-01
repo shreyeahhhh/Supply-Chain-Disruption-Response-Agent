@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" style="width:100vw;height:100vh;display:block;background:#0a1626" font-family="Inter, 'Segoe UI', system-ui, sans-serif">
+  <title>NEXUS architecture</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1626"/><stop offset="0.6" stop-color="#10233a"/><stop offset="1" stop-color="#0f2a33"/>
+    </linearGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9dfd0"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5fd3a3" stop-opacity="0.8"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.08"/><stop offset="1" stop-color="#6cc3d1" stop-opacity="0.7"/>
+    </linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6cc3d1"/>
+    </marker>
+    <marker id="arrM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f2b84b"/>
+    </marker>
+    <style>
+      .t { fill: #ffffff; font-weight: 600; }
+      .s { fill: rgba(255,255,255,0.62); font-size: 13px; }
+      .xs { fill: rgba(255,255,255,0.5); font-size: 12px; }
+      .card { fill: rgba(255,255,255,0.05); stroke: url(#hair); stroke-width: 1.2; }
+      .det { fill: rgba(47,158,120,0.16); stroke: #2f9e78; stroke-width: 1.2; }
+      .llm { fill: rgba(242,184,75,0.12); stroke: #f2b84b; stroke-width: 1.2; }
+      .hum { fill: rgba(255,255,255,0.92); stroke: #ffffff; stroke-width: 1.2; }
+      .line { stroke: #6cc3d1; stroke-width: 1.6; fill: none; }
+      .lineM { stroke: #f2b84b; stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; }
+      .lineD { stroke: rgba(255,255,255,0.35); stroke-width: 1.2; fill: none; stroke-dasharray: 3 4; }
+      .cap { fill: rgba(255,255,255,0.45); font-size: 11.5px; letter-spacing: 0.18em; font-weight: 600; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)"/>
+
+  <!-- header -->
+  <text x="60" y="78" font-size="44" font-weight="800" letter-spacing="5" fill="url(#brand)">NEXUS</text>
+  <text x="250" y="76" class="s" font-size="16" letter-spacing="4">ARCHITECTURE</text>
+  <text x="1540" y="62" text-anchor="end" font-size="20" class="t">The model proposes · code checks · people decide</text>
+  <text x="1540" y="86" text-anchor="end" class="s">Every figure is recalculated, every claim cited, every decision recorded</text>
+
+  <!-- legend -->
+  <g transform="translate(60,112)">
+    <rect width="14" height="14" rx="3" class="det"/><text x="22" y="12" class="xs">Deterministic code</text>
+    <rect x="160" width="14" height="14" rx="3" class="llm"/><text x="182" y="12" class="xs">Language model (strict JSON schema)</text>
+    <rect x="420" width="14" height="14" rx="3" class="hum"/><text x="442" y="12" class="xs">Human decision</text>
+  </g>
+
+  <!-- column 1: frontend + API -->
+  <text x="60" y="180" class="cap">USERS</text>
+  <rect x="60" y="192" width="250" height="150" rx="14" class="card"/>
+  <text x="80" y="224" font-size="17" class="t">React frontend</text>
+  <text x="80" y="248" class="s">5 role workspaces</text>
+  <text x="80" y="270" class="s">Business User · Manager</text>
+  <text x="80" y="290" class="s">Domain Expert · Compliance</text>
+  <text x="80" y="310" class="s">Administrator</text>
+  <text x="80" y="330" class="xs">TypeScript · TanStack Query</text>
+
+  <rect x="60" y="392" width="250" height="132" rx="14" class="card"/>
+  <text x="80" y="424" font-size="17" class="t">FastAPI</text>
+  <text x="80" y="448" class="s">Role checked on every request</text>
+  <text x="80" y="470" class="s">Strict schemas, typed errors</text>
+  <text x="80" y="492" class="s">Notice Reader · Q&amp;A · Admin</text>
+  <text x="80" y="512" class="xs">Python · Pydantic</text>
+  <path d="M185 342 V388" class="line" marker-end="url(#arr)"/>
+  <text x="194" y="370" class="xs">/api · X-User-Id</text>
+
+  <!-- column 2: LangGraph agent -->
+  <text x="370" y="180" class="cap">LANGGRAPH AGENT · 8 STEPS · RESTART-SAFE</text>
+  <rect x="360" y="192" width="560" height="560" rx="18" class="card"/>
+
+  <g font-size="15">
+    <rect x="390" y="216" width="230" height="52" rx="10" class="det"/><text x="410" y="240" class="t">1 Signal intake</text><text x="410" y="258" class="xs">validate, store</text>
+    <rect x="660" y="216" width="230" height="52" rx="10" class="det"/><text x="680" y="240" class="t">2 Supplier context</text><text x="680" y="258" class="xs">capacity, stock, data flags</text>
+    <rect x="390" y="300" width="230" height="52" rx="10" class="det"/><text x="410" y="324" class="t">3 Policy retrieval</text><text x="410" y="342" class="xs">approved docs, top-3, validity</text>
+    <rect x="660" y="300" width="230" height="52" rx="10" class="llm"/><text x="680" y="324" class="t">4 Scenario generation</text><text x="680" y="342" class="xs">≥ 2 plans, citations as enums</text>
+    <rect x="390" y="384" width="230" height="52" rx="10" class="det"/><text x="410" y="408" class="t">5 Constraint validation</text><text x="410" y="426" class="xs">4 checks + per-claim evidence</text>
+    <rect x="660" y="384" width="230" height="52" rx="10" class="det"/><text x="680" y="408" class="t">6 Risk comparison</text><text x="680" y="426" class="xs">rank only, never selects</text>
+    <rect x="390" y="468" width="230" height="52" rx="10" class="hum"/><text x="410" y="492" fill="#10233a" font-weight="600">7 Manager approval</text><text x="410" y="510" fill="#5b6675" font-size="12">interrupt · reason required</text>
+    <rect x="660" y="468" width="230" height="52" rx="10" class="det"/><text x="680" y="492" class="t">8 Reporting</text><text x="680" y="510" class="xs">only after approval</text>
+  </g>
+  <path d="M620 242 H656" class="line" marker-end="url(#arr)"/>
+  <path d="M775 268 V280 H505 V296" class="line" marker-end="url(#arr)"/>
+  <path d="M620 326 H656" class="line" marker-end="url(#arr)"/>
+  <path d="M775 352 V364 H505 V380" class="line" marker-end="url(#arr)"/>
+  <path d="M620 410 H656" class="line" marker-end="url(#arr)"/>
+  <path d="M775 436 V448 H505 V464" class="line" marker-end="url(#arr)"/>
+  <path d="M620 494 H656" class="line" marker-end="url(#arr)"/>
+  <path d="M612 386 L668 354" class="lineD" marker-end="url(#arr)"/>
+  <text x="628" y="384" class="xs">redraft ≤ 2</text>
+
+  <rect x="390" y="556" width="500" height="74" rx="10" class="hum" fill-opacity="0.12" style="fill:rgba(255,255,255,0.06)"/>
+  <text x="410" y="582" class="t" font-size="15">Further review (manual)</text>
+  <text x="410" y="602" class="xs">Missing evidence or &lt; 2 eligible plans: search again · redraft · close · escalate</text>
+  <text x="410" y="620" class="xs">Recovery Advisor: exact "what would it take?" + cited policy view (advisory)</text>
+  <rect x="390" y="646" width="500" height="44" rx="10" class="card"/>
+  <text x="410" y="673" class="s">Controlled error: invalid input stops safely, nothing guessed</text>
+  <text x="380" y="722" class="xs">Static graph · routing from deterministic results only</text>
+  <text x="380" y="740" class="xs">Paused cases resume after a restart (SQLite checkpointer)</text>
+
+  <!-- column 3: engines and stores -->
+  <text x="980" y="180" class="cap">SERVICES</text>
+  <rect x="980" y="192" width="270" height="128" rx="14" class="det"/>
+  <text x="1000" y="224" font-size="17" class="t">Retrieval (RAG)</text>
+  <text x="1000" y="248" class="s">MiniLM embeddings · FAISS</text>
+  <text x="1000" y="270" class="s">Top-3, approved &amp; valid only</text>
+  <text x="1000" y="292" class="s">36/36 labelled queries hit@1</text>
+  <text x="1000" y="310" class="xs">PyMuPDF · 700/80 chunks</text>
+
+  <rect x="980" y="340" width="270" height="150" rx="14" class="llm"/>
+  <text x="1000" y="372" font-size="17" class="t">Groq · gpt-oss-120b</text>
+  <text x="1000" y="396" class="s">Draft plans</text>
+  <text x="1000" y="418" class="s">Read supplier notices</text>
+  <text x="1000" y="440" class="s">Answer policy questions</text>
+  <text x="1000" y="462" class="s">Judge policy for a change</text>
+  <text x="1000" y="482" class="xs">output verified by code, every time</text>
+
+  <rect x="980" y="510" width="270" height="128" rx="14" class="det"/>
+  <text x="1000" y="542" font-size="17" class="t">Rule engine</text>
+  <text x="1000" y="566" class="s">Cost, dates, risk recalculated</text>
+  <text x="1000" y="588" class="s">Stock · date · spend · supplier</text>
+  <text x="1000" y="610" class="s">Citation &amp; number guards</text>
+  <text x="1000" y="628" class="xs">fail closed</text>
+
+  <rect x="1290" y="192" width="250" height="210" rx="14" class="card"/>
+  <text x="1310" y="224" font-size="17" class="t">SQLite</text>
+  <text x="1310" y="248" class="s">app.db: 33 tables</text>
+  <text x="1310" y="270" class="s">append-only audit trail</text>
+  <text x="1310" y="292" class="s">rules also in triggers</text>
+  <text x="1310" y="322" class="s">checkpoints.db:</text>
+  <text x="1310" y="344" class="s">paused cases survive</text>
+  <text x="1310" y="366" class="s">a restart</text>
+  <text x="1310" y="390" class="xs">5 forward-only migrations</text>
+
+  <rect x="1290" y="422" width="250" height="216" rx="14" class="card"/>
+  <text x="1310" y="454" font-size="17" class="t">Knowledge</text>
+  <text x="1310" y="478" class="s">3 approved documents</text>
+  <text x="1310" y="500" class="s">versions, dates, review due</text>
+  <text x="1310" y="530" class="s">Drafts approved in-app</text>
+  <text x="1310" y="552" class="s">by the Domain Expert</text>
+  <text x="1310" y="574" class="s">(four eyes, re-index)</text>
+  <text x="1310" y="604" class="xs">FAISS index checksum-</text>
+  <text x="1310" y="622" class="xs">verified, no pickle</text>
+
+  <!-- connectors from agent to services -->
+  <path d="M920 326 H976" class="line" marker-end="url(#arr)"/>
+  <path d="M890 342 C940 342 940 410 976 410" class="lineM" marker-end="url(#arrM)"/>
+  <path d="M920 420 C950 420 950 574 976 574" class="line" marker-end="url(#arr)"/>
+  <path d="M1250 256 H1286" class="line" marker-end="url(#arr)"/>
+  <path d="M1250 256 C1270 256 1270 520 1286 520" class="lineD"/>
+  <path d="M310 458 H356" class="line" marker-end="url(#arr)"/>
+
+  <!-- bottom strip: governance -->
+  <rect x="60" y="780" width="1480" height="74" rx="14" class="card"/>
+  <text x="84" y="812" class="cap">GOVERNANCE</text>
+  <text x="84" y="836" class="s">Roles enforced by the backend and the database · Domain Expert approves documents · Administrator: users and 5 approved settings (versioned, new cases only) · Compliance: read-only audit · API key never shown</text>
+</svg>

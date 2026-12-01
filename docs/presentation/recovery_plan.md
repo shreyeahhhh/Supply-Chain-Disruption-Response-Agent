@@ -29,7 +29,7 @@ Keep this open during the presentation. Never present a screenshot as a live res
 - A busy model shows *The language model is busy* on the card; the form below is unaffected. Say "We'll type it instead," and follow the backup steps in section 2 of the script.
 - Expected time: about 3 seconds (live: 2.5–3.9 s). Reading and drafting share the per-minute token window, so the submission right after a reading can wait up to about 30 seconds longer.
 
-## If the recovery analysis shows "Policy assessment unavailable"
+## If the recovery analysis shows "Policy check unavailable"
 
 - The figures and plans are still exact: they come from the calculator and the four checks, not the model. Say: "The model service is busy, so NEXUS shows only the calculated options. It never guesses a policy judgement."
 - A second request within 2 minutes is refused (*wait … s*); don't keep clicking.

@@ -13,13 +13,13 @@
 | *Live case* | Submitted during the talk | Submission, live progress, evidence, plans |
 | SOP-DISR-001 v2 | Draft awaiting the Domain Expert (**approve it only in section 10**) | Knowledge governance |
 
-Before you start: run through the [checklist](demo_checklist.md). Keep the [recovery plan](recovery_plan.md) open in a second window. For background and answers to judges' questions, see the [presentation guide](presentation_guide.md).
+Before you start: run through the [checklist](demo_checklist.md). Keep the [recovery plan](recovery_plan.md) open in a second window, and [architecture.svg](architecture.svg) in a browser tab next to the app. For background and answers to judges' questions, see the [presentation guide](presentation_guide.md); if the jury gives a change request, use the [change-request playbook](change_request_playbook.md).
 
 **The principle to repeat at every step:** the model proposes, deterministic rules decide what's eligible, a person decides what happens, and everything is recorded with its evidence.
 
 ---
 
-### 1 · Entry page and product value (0:00–1:00)
+### 1 · Entry page and product value (0:00–0:45)
 
 - **Screen:** http://localhost:5175 (entry page, top).
 - **Say:** "NEXUS handles supply-chain disruptions. A disruption comes in. NEXUS gathers the supplier context, finds the approved company documents that apply, drafts response plans, and checks every plan against company rules. A manager then makes the decision. Everything you'll see runs live on synthetic data."
@@ -27,7 +27,15 @@ Before you start: run through the [checklist](demo_checklist.md). Keep the [reco
 - **Judges see:** The product's purpose, its real workflow and its guarantees on one screen.
 - **Capability:** The six workflow stages, deterministic validation and human approval (BRD workflow).
 
-### 2 · A Business User reports the disruption (1:00–3:15)
+### 1b · How it's built (0:45–1:30)
+
+- **Screen:** Switch to the browser tab with `docs/presentation/architecture.svg`.
+- **Say:** "Three layers. A React front end with one workspace per role, and a FastAPI back end that checks the role on every request. In the middle, a LangGraph agent with eight steps: it pauses for the manager and resumes even after a restart. On the right, the services. Green is plain code: retrieval over approved documents with FAISS, and the rule engine that recalculates every figure. Amber is the language model, used in four places where language really matters: drafting plans, reading supplier notices, answering policy questions, and judging policy for a change. White is a person. Everything is recorded in SQLite, and the key rules are enforced in the database too."
+- **Do:** Trace the eight steps with the cursor; point at amber (model), green (code) and white (manager). End on the headline: *The model proposes · code checks · people decide.*
+- **Judges see:** The architecture and the main design choice on one screen.
+- **Capability:** Architecture understanding; why AI is used only where it adds value.
+
+### 2 · A Business User reports the disruption (1:30–3:15)
 
 - **Screen:** In the account panel on the right → **Business User** → *Continue as Business User*. On the overview, click **Report a disruption**.
 - **Say:** "Our business user has just received this letter from Aurora: a fire, force majeure, no V200 valves until further notice. Instead of retyping it, they drop it into NEXUS."
@@ -48,6 +56,7 @@ Before you start: run through the [checklist](demo_checklist.md). Keep the [reco
 
 - **Screen:** The new case (or WALK-104) → **Supporting documents** tab.
 - **Say:** "NEXUS only uses approved, current documents: the supplier contract, the disruption procedure and the supplier policy. Every passage it relies on is listed, with its document, version and section."
+- **Say (one line):** "We measure retrieval: on 36 labelled questions, the right passage came first every time. It's a small, self-written set, so we treat that as a regression check, not a general accuracy claim."
 - **Do:** Point at the "topics backed" summary (6 of 6 in the verified run), then click **Read passage** on the Aurora contract (section 3, *Force majeure and alternate sourcing*). A side panel shows the exact text, approval and validity.
 - **Judges see:** Retrieved passages with document ID, version and validity; the full passage in a drawer, without leaving the case.
 - **Capability:** Retrieval over the approved knowledge pack (FAISS + MiniLM), document governance, source traceability.
@@ -108,7 +117,7 @@ Before you start: run through the [checklist](demo_checklist.md). Keep the [reco
 - **Say:** "NEXUS didn't relax a single rule. It calculated exactly what would have to change, checked those changes against policy with citations, and handed the choice back to the manager. Any number the model writes must match the calculation, or its explanation is rejected."
 - **Judges see:** Exact figures, cited policy judgements, a rule override, and nothing approvable.
 - **Capability:** Deterministic search plus constrained LLM reasoning over policy (strict schema, citation enums, number guard, rule overrides); advisory only, stored for audit.
-- **Live or prepared:** the analysis was run once during preparation, so it's already on screen. Present it as "run before the session", which is true. Click **Analyse again** live only if the live submission in step 2 was quick and at least two minutes have passed since any other model call. If a live re-run shows *Policy assessment unavailable*, say: "The model service is busy, so NEXUS shows only the calculated options. It never guesses." The figures stay exact.
+- **Live or prepared:** the analysis was run once during preparation, so it's already on screen. Present it as "run before the session", which is true. Click **Analyse again** live only if the live submission in step 2 was quick and at least two minutes have passed since any other model call. If a live re-run shows *Policy check unavailable*, say: "The model service is busy, so NEXUS shows only the calculated options. It never guesses." The figures stay exact.
 - **WALK-103** *(skip if short of time)*: show the closed outcome with the manager's reason.
 
 ### 9 · Compliance: decisions and audit history (11:45–13:00)

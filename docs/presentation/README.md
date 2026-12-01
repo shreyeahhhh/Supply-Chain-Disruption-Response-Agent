@@ -6,6 +6,8 @@
 | [Presentation script](presentation_script.md) | 14–15-minute talk (including the Recovery Advisor): what to say, show, do and what judges see |
 | [Technical checklist](demo_checklist.md) | Before, during and after the presentation |
 | [Recovery plan](recovery_plan.md) | Response times, Groq limits, restarts, reset, labelled backups |
+| [Architecture diagram](architecture.svg) | One-screen architecture for section 1b (opens in any browser) |
+| [Change-request playbook](change_request_playbook.md) | Where each likely change lives, how to make it safely, what to say; one change rehearsed |
 | [Verification record](verification.md) | The end-to-end run, states verified and test results |
 | [Presentation guide](presentation_guide.md) | The whole project explained, from the business problem to the formulas, plus judge questions with answers |
 

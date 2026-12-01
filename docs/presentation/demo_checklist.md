@@ -6,7 +6,7 @@
 - [ ] `walkthrough_data.py status` reports **all prepared states as expected** (exit code 0).
 - [ ] The walkthrough backend runs the current code (commit `9b6ab63` or later). On its first start it applies the database migrations up to **0005** (governance). As Administrator on http://localhost:5175, readiness shows schema version **5**.
 - [ ] As Domain Expert on http://localhost:5175 → Knowledge & Documents: **Awaiting approval** shows SOP-DISR-001 v2, **not yet approved**. If a rehearsal approved it, reset and prepare the walkthrough again.
-- [ ] **Prepare the recovery analysis on WALK-102:** as the Supply-Chain Manager, open WALK-102 → **Further review** → **Analyse recovery options** (one model call, about 5 s). Expected: *Spend limit $30,000 → $41,500 (cheapest compliant plan $38,000)*; *800 of 1,000 units*; Dunmore *Not permitted*. If it shows *Policy assessment unavailable* (Groq limit), wait at least 2 minutes and click **Analyse again**: the newest analysis is the one shown. Do this at least an hour before the talk, after `prepare`, because of the Groq daily allowance.
+- [ ] **Prepare the recovery analysis on WALK-102:** as the Supply-Chain Manager, open WALK-102 → **Further review** → **Analyse recovery options** (one model call, about 5 s). Expected: *Spend limit $30,000 → $41,500 (cheapest compliant plan $38,000)*; *800 of 1,000 units*; Dunmore *Not permitted*. If it shows *Policy check unavailable* (Groq limit), wait at least 2 minutes and click **Analyse again**: the newest analysis is the one shown. Do this at least an hour before the talk, after `prepare`, because of the Groq daily allowance.
 - [ ] The official dataset is unchanged: on http://localhost:5173 as any role, Disruption cases shows DEMO-001 (awaiting approval) and DEMO-002 to DEMO-005 (further review).
 - [ ] Backend tests pass: `.\.venv\Scripts\python.exe -m pytest -q` from `backend/`.
 
@@ -21,6 +21,8 @@
 - [ ] Open in a second window: [presentation script](presentation_script.md), [recovery plan](recovery_plan.md).
 - [ ] Note the required delivery date to type: **presentation date + 20 days**.
 - [ ] Open `backend/data/notices/` in a file window, so `aurora_force_majeure.pdf` can be picked quickly for section 2.
+- [ ] Open `docs/presentation/architecture.svg` in a browser tab next to the app (section 1b).
+- [ ] Have `docs/presentation/change_request_playbook.md` open, the code editor ready on a branch (`git switch -c cr-live`), and the backend tests runnable (`pytest -q` takes about 80 s).
 
 ## During the presentation: what to verify on screen
 

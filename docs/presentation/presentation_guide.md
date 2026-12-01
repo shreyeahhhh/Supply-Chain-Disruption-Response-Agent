@@ -188,7 +188,7 @@ When a case is in further review because fewer than two plans passed the checks 
 2. **Policy assessment (the model).** For each change, the model reads the run's approved passages and returns one of four statuses: *permitted*, *needs new authorisation*, *not permitted* or *not addressed by the documents*. It adds a short explanation and citations. The schema allows only this case's option IDs and passage IDs.
 3. **Python checks the model:**
    - citations must be usable passages of the run, and every status except *not addressed* needs one;
-   - **number guard:** any number in an explanation must appear in the calculated facts, the case or the passages, or the explanation is rejected (one re-ask, then *policy assessment unavailable*);
+   - **number guard:** any number in an explanation must appear in the calculated facts, the case or the passages, or the explanation is rejected (one re-ask, then *Policy check unavailable*);
    - **rule overrides:** a non-approved supplier is always *not permitted*; a change to a value fixed by the disruption report (limit, date, quantity) is never *permitted*. The model's original answer and the override reason are both stored.
 
 **WALK-102 / DEMO-004 ($30,000 limit), calculated on the walkthrough data:**
@@ -341,7 +341,7 @@ Permissions are enforced **by the backend on every request**. The UI only hides 
 
 ## Part 13 · Every feature in the interface
 
-**Entry page:** one screen over a container-port photograph (CHUTTERSNAP, Unsplash License): the value line *Disruption in. Approved response out.*; an animated example agent run (disruption received → supplier context → evidence → plans → rules checked → awaiting manager), labelled as an example on synthetic data; four facts (8 agent steps, 4 rule checks per plan, every claim checked against approved documents, no plan approved without a manager); the stack; and the account panel with "Continue as {name}", the identification-only notice and the environment label.
+**Entry page:** one screen, no scrolling, over a container-port photograph (CHUTTERSNAP, Unsplash License): the NEXUS brand lockup; the value line *Disruption in. Approved response out.*; an animated example agent run (disruption received → supplier context → evidence → plans → rules checked → awaiting manager), labelled as an example on synthetic data; four facts (8 agent steps, 4 rule checks per plan, every claim checked against approved documents, no plan approved without a manager); and the account panel with "Continue as {name}", the identification-only notice and the environment label.
 
 **Shell:**
 - Navigation filtered by role.
@@ -488,10 +488,12 @@ Permissions are enforced **by the backend on every request**. The UI only hides 
     - two hard rules override it: an unapproved supplier is never permitted, and a notice-bound value is never "permitted".
 34. **"Is the search optimal?"** It's exhaustive over which suppliers and which freight to use, and cheapest-first within that, which is cost-optimal for a given set of shipments. It doesn't explore every possible split of quantities between suppliers; the design document says so. An optimiser (for example OR-Tools) would be the next step for larger supplier sets.
 35. **"Why offer the unapproved supplier at all?"** Because it's the first thing a manager would ask about. Showing it as *not permitted*, with the policy citation, answers the question before it's asked.
-36. **"What if the model is unavailable?"** The analysis is still stored and shown with the calculated options and *policy assessment unavailable*. Nothing is guessed.
+36. **"What if the model is unavailable?"** The analysis is still stored and shown with the calculated options and *Policy check unavailable*. Nothing is guessed.
 37. **"Can't anyone just pick the Administrator and change things?"** Yes, in this demo: the selector identifies, it doesn't authenticate (BRD decision A9), and we say so. What we did build is the part that stays in production: role checks on every request and in the database, a reason for every change, an append-only history, no self-changes, the last administrator protected, and no access to the API key or evidence settings. Production puts SSO in front of the same roles.
 38. **"What happens to running cases when a setting or document changes?"** Nothing. A case keeps the settings it started with and the evidence it retrieved. A new document version can only help a case stopped for a document problem, which may then *search the documents again*.
 39. **"Why doesn't the Administrator approve documents?"** Separation of duties: IT runs the platform, the business owns its knowledge. The Domain Expert decides, and not on a draft they prepared themselves.
+40. **"How accurate is it?"** Retrieval is measured with `backend/scripts/evaluate_retrieval.py` on 36 labelled questions: the right passage came first every time (hit@1 = 1.0, MRR = 1.0), and the evidence status agreed with the labels on every question. The set and the documents are small and self-written, so we use it as a regression check, not a general claim. Everything after the model is deterministic and covered by more than 1,100 automated tests.
+41. **"How would you make a change without breaking anything?"** Put the rule in one place (the rule engine, the workflow or one screen), start with a test, keep a new rule off until it's switched on deliberately, and run the full suites (about 80 s backend, 90 s frontend). The database also enforces the key rules, so a mistake in code can't make an ineligible plan approvable. See the change-request playbook.
 
 ---
 
